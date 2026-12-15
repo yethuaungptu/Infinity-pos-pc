@@ -812,7 +812,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
               )}
 
               {/* Retail toggle */}
-              {formData.type === 'RETAIL' && (
+              {formData.type === 'REGULAR' && (
                 <div className="flex items-center">
                   <input
                     type="checkbox"

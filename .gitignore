@@ -35,3 +35,14 @@ assets/agripos.db
 assets/agripos.db-journal
 assets/agripos.db-wal
 assets/agripos.db-shm
+
+# Local databases (dev data, never commit)
+prisma/agripos.db
+prisma/agripos.db-journal
+prisma/agripos.db-wal
+prisma/agripos.db-shm
+release/app/agripos.db
+*.db-journal
+
+# License signing keys - private key must NEVER be committed or shipped
+license-keys/

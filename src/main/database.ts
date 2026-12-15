@@ -135,6 +135,10 @@ export class DatabaseService {
     return this.localPrisma as PrismaClient;
   }
 
+  getDbPath(): string {
+    return this.resolveDbPath();
+  }
+
   // -------------------
   // Generic Operations
   // -------------------

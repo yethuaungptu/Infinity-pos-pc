@@ -7,6 +7,7 @@ import path from 'path';
 import { merge } from 'webpack-merge';
 import baseConfig from './webpack.config.base.js';
 import webpackPaths from './webpack.paths.js';
+import { rendererModuleRules } from './webpack.config.renderer.rules.js';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
@@ -28,10 +29,9 @@ const configuration: webpack.Configuration = {
 
   externals: ['fsevents', 'crypto-browserify'],
 
-  /**
-   * Use `module` from `webpack.config.renderer.dev.js`
-   */
-  module: require('./webpack.config.renderer.dev.js').default.module,
+  module: {
+    rules: rendererModuleRules,
+  },
 
   entry: {
     renderer: Object.keys(dependencies || {}),

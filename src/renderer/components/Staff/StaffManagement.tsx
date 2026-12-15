@@ -13,6 +13,7 @@ import {
   XCircleIcon,
 } from '@heroicons/react/24/outline';
 import { Staff, StaffPermission } from '../../types/core';
+import { errorMessage } from '../../utils/errors';
 
 const StaffManagement: React.FC = () => {
   const [staff, setStaff] = useState<Staff[]>([]);
@@ -163,37 +164,40 @@ const StaffManagement: React.FC = () => {
     setShowPermissionsModal(true);
   };
 
+  const reloadStaff = async () => {
+    try {
+      setStaff(await window.api.getStaffs());
+    } catch (e) {
+      console.log('Error fetching staff');
+    }
+  };
+
+  const nextEmployeeId = () => {
+    const max = staff.reduce((m, s) => {
+      const n = parseInt(String(s.employeeId || '').replace(/\D/g, ''), 10);
+      return Number.isFinite(n) && n > m ? n : m;
+    }, 0);
+    return `EMP${String(max + 1).padStart(3, '0')}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     try {
       if (editingStaff) {
-        // Update existing staff
-        const updatedStaff = {
+        // Only send a password when a new one was typed.
+        const { createdAt, updatedAt, ...rest } = {
           ...editingStaff,
           ...formData,
-          updatedAt: new Date(),
-        } as Staff;
-
-        setStaff((prev) =>
-          prev.map((s) => (s.id === editingStaff.id ? updatedStaff : s)),
-        );
-        await window.api.updateStaff(updatedStaff);
-        console.log('Updated staff:', updatedStaff);
+        } as any;
+        await window.api.updateStaff(rest);
       } else {
-        // Create new staff
-        const newStaff: Staff = {
-          employeeId: `EMP${String(staff.length + 1).padStart(3, '0')}`,
+        await window.api.createStaffData({
           ...(formData as Staff),
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        };
-
-        setStaff((prev) => [...prev, newStaff]);
-        await window.api.createStaffData(newStaff);
-        console.log('Created staff:', newStaff);
+          employeeId: formData.employeeId || nextEmployeeId(),
+        });
       }
-
+      await reloadStaff();
       closeModal();
       alert(
         editingStaff
@@ -202,19 +206,27 @@ const StaffManagement: React.FC = () => {
       );
     } catch (error) {
       console.error('Error saving staff:', error);
-      alert('Failed to save staff. Please try again.');
+      alert(errorMessage(error, 'Failed to save staff. Please try again.'));
     }
   };
 
+  // Staff are linked to sales history, so they are deactivated, not deleted.
   const handleDelete = async (staffId: string) => {
-    if (window.confirm('Are you sure you want to delete this staff member?')) {
+    const member = staff.find((s) => s.id === staffId);
+    if (!member) return;
+    if (
+      window.confirm(
+        `Deactivate ${member.firstName} ${member.lastName}? They will no longer be able to log in. Their sales history is kept.`,
+      )
+    ) {
       try {
-        setStaff((prev) => prev.filter((s) => s.id !== staffId));
-        console.log('Deleted staff:', staffId);
-        alert('Staff deleted successfully!');
+        const { createdAt, updatedAt, password, ...rest } = member as any;
+        await window.api.updateStaff({ ...rest, active: false });
+        await reloadStaff();
+        alert('Staff member deactivated.');
       } catch (error) {
-        console.error('Error deleting staff:', error);
-        alert('Failed to delete staff. Please try again.');
+        console.error('Error deactivating staff:', error);
+        alert(errorMessage(error, 'Failed to deactivate staff.'));
       }
     }
   };
@@ -710,7 +722,9 @@ const StaffManagement: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Password *
+                      {editingStaff
+                        ? 'New password (leave blank to keep current)'
+                        : 'Password * (at least 6 characters)'}
                     </label>
                     <input
                       type="password"

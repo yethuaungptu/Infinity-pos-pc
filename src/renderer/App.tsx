@@ -16,6 +16,7 @@ import {
   CurrencyDollarIcon,
 } from '@heroicons/react/24/outline';
 import './App.css';
+import { TAB_PERMISSIONS } from '../shared/permissions';
 
 // Import components
 import EnhancedPOSInterface from './components/POS/EnhancedPOSInterface';
@@ -76,64 +77,136 @@ const App: React.FC = () => {
     isSyncing: false,
     notifications: [],
     currentUser: {
-      id: '1',
-      name: 'Admin User',
-      role: 'Manager',
-      permissions: ['all'],
+      id: '',
+      name: '',
+      role: '',
+      permissions: [],
     },
   });
   const [user, setUser] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [salesSummary, setSalesSummary] = useState<any>(null);
+  const [syncStatus, setSyncStatus] = useState<any>(null);
+
+  const canOpen = (tabId: string, perms = appState.currentUser.permissions) =>
+    perms.includes(TAB_PERMISSIONS[tabId]);
+
+  const applyUser = (u: any) => {
+    setUser(u);
+    if (!u) return;
+    const permissions: string[] = u.permissions || [];
+    const order: TabType[] = ['pos', 'eggs', 'customers', 'inventory', 'reports'];
+    const firstTab =
+      order.find((t) => permissions.includes(TAB_PERMISSIONS[t])) || 'pos';
+    setAppState((prev) => ({
+      ...prev,
+      activeTab: permissions.includes(TAB_PERMISSIONS[prev.activeTab])
+        ? prev.activeTab
+        : firstTab,
+      currentUser: {
+        id: u.id,
+        name:
+          `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.username,
+        role: u.position,
+        permissions,
+      },
+    }));
+  };
 
   useEffect(() => {
     const checkSession = async () => {
-      const u: any = await window.api.check();
-      setUser(u);
-      setLoading(false);
-      if (u) {
-        setAppState((prev) => ({
-          ...prev,
-          currentUser: {
-            id: u.id,
-            name: u.username,
-            role: u.position,
-            permissions: ['all'],
-          },
-        }));
+      try {
+        applyUser(await window.api.check());
+      } finally {
+        setLoading(false);
       }
     };
     checkSession();
-    console.log(user);
   }, []);
+
   const fetchSalesSummary = async () => {
     try {
       const summary = await window.api.getTodaySalesSummary();
       setSalesSummary(summary);
     } catch (error) {
       console.error('Failed to fetch sales summary', error);
+      // Don't leave the app stuck on "Loading dashboard..."
+      setSalesSummary((prev: any) => prev || {});
     }
   };
+
+  // Sidebar numbers: load after login, refresh on changes and every minute.
   useEffect(() => {
-    console.log('Fetching sales summary...');
+    if (!user) return undefined;
     fetchSalesSummary();
-  }, []);
+    const interval = setInterval(fetchSalesSummary, 60 * 1000);
+    const offData = window.api.onDataChanged?.(fetchSalesSummary);
+    return () => {
+      clearInterval(interval);
+      offData?.();
+    };
+  }, [user]);
+
+  // Real sync status from the main process.
+  useEffect(() => {
+    if (!user) return undefined;
+    window.api
+      .getSyncStatus?.()
+      .then(setSyncStatus)
+      .catch(() => {});
+    const off = window.api.onSyncStatus?.((status: any) => {
+      setSyncStatus(status);
+      if (status.state === 'idle' && status.lastSuccessAt) fetchSalesSummary();
+    });
+    return () => off?.();
+  }, [user]);
+
+  // Add notification helper
+  const removeNotification = (id: string) => {
+    setAppState((prev) => ({
+      ...prev,
+      notifications: prev.notifications.filter((n) => n.id !== id),
+    }));
+  };
+
+  const addNotification = (
+    type: 'success' | 'warning' | 'error' | 'info',
+    message: string,
+  ) => {
+    const notification = {
+      id: `${Date.now()}-${Math.random()}`,
+      type,
+      message,
+      timestamp: new Date(),
+    };
+    setAppState((prev) => ({
+      ...prev,
+      notifications: [...prev.notifications, notification],
+    }));
+    setTimeout(() => removeNotification(notification.id), 5000);
+  };
+
+  const syncNow = async () => {
+    try {
+      const status = await window.api.syncNow();
+      if (status?.state === 'idle') {
+        addNotification('success', 'Data synchronized successfully');
+      } else if (status?.state === 'offline') {
+        addNotification('warning', 'Cloud not reachable - will retry later');
+      } else if (status?.state === 'error') {
+        addNotification('error', `Sync failed: ${status.lastError}`);
+      }
+    } catch (error) {
+      console.error('Sync failed', error);
+    }
+  };
 
   // Monitor network status
   useEffect(() => {
     const handleOnline = () => {
       setAppState((prev) => ({ ...prev, isOnline: true }));
       addNotification('success', 'Connection restored - syncing data...');
-
-      // Trigger sync when coming back online
-      setTimeout(() => {
-        setAppState((prev) => ({ ...prev, isSyncing: true }));
-        // Simulate sync process
-        setTimeout(() => {
-          setAppState((prev) => ({ ...prev, isSyncing: false }));
-          addNotification('success', 'Data synchronized successfully');
-        }, 3000);
-      }, 1000);
+      if (user) syncNow();
     };
 
     const handleOffline = () => {
@@ -151,55 +224,7 @@ const App: React.FC = () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, []);
-
-  // Add notification helper
-  const addNotification = (
-    type: 'success' | 'warning' | 'error' | 'info',
-    message: string,
-  ) => {
-    const notification = {
-      id: Date.now().toString(),
-      type,
-      message,
-      timestamp: new Date(),
-    };
-
-    setAppState((prev) => ({
-      ...prev,
-      notifications: [...prev.notifications, notification],
-    }));
-
-    // Auto-remove notification after 5 seconds
-    setTimeout(() => {
-      removeNotification(notification.id);
-    }, 5000);
-  };
-
-  const removeNotification = (id: string) => {
-    setAppState((prev) => ({
-      ...prev,
-      notifications: prev.notifications.filter((n) => n.id !== id),
-    }));
-  };
-
-  // Simulate periodic sync check
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (appState.isOnline && !appState.isSyncing) {
-        // Random chance to show sync activity (for demo)
-        if (Math.random() < 0.05) {
-          // 5% chance every 10 seconds
-          setAppState((prev) => ({ ...prev, isSyncing: true }));
-          setTimeout(() => {
-            setAppState((prev) => ({ ...prev, isSyncing: false }));
-          }, 2000);
-        }
-      }
-    }, 10000);
-
-    return () => clearInterval(interval);
-  }, [appState.isOnline, appState.isSyncing]);
+  }, [user]);
 
   const tabs = [
     {
@@ -267,7 +292,16 @@ const App: React.FC = () => {
     },
   ];
 
+  const visibleTabs = tabs.filter((tab) => canOpen(tab.id));
+
   const renderActiveComponent = () => {
+    if (!canOpen(appState.activeTab)) {
+      return (
+        <div className="p-10 text-center text-gray-600">
+          You do not have access to this screen.
+        </div>
+      );
+    }
     switch (appState.activeTab) {
       case 'pos':
         return <EnhancedPOSInterface onDataChanged={fetchSalesSummary} />;
@@ -377,7 +411,13 @@ const App: React.FC = () => {
 
       if (tabMap[event.key]) {
         event.preventDefault();
-        setAppState((prev) => ({ ...prev, activeTab: tabMap[event.key] }));
+        setAppState((prev) =>
+          prev.currentUser.permissions.includes(
+            TAB_PERMISSIONS[tabMap[event.key]],
+          )
+            ? { ...prev, activeTab: tabMap[event.key] }
+            : prev,
+        );
       }
     };
 
@@ -404,15 +444,16 @@ const App: React.FC = () => {
     return tabNames[tabId] || tabId;
   };
 
-  // Mock daily stats
-  const dailyStats = {
-    sales: 1247.5,
-    transactions: 23,
-    itemsSold: 156,
-    eggsCollected: 480,
-    creditOutstanding: 15650,
-    vendorPaymentsDue: 8500,
-  };
+  const stat = (key: string) => Number(salesSummary?.[key]) || 0;
+  const isSyncing = syncStatus?.state === 'syncing';
+  let syncLabel = 'Not synced yet';
+  if (syncStatus?.state === 'disabled') syncLabel = 'Auto-sync off';
+  else if (syncStatus?.state === 'error') syncLabel = 'Sync failed';
+  else if (syncStatus?.lastSuccessAt)
+    syncLabel = `Synced ${new Date(syncStatus.lastSuccessAt).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    })}`;
 
   if (loading) {
     return (
@@ -423,7 +464,7 @@ const App: React.FC = () => {
   }
 
   if (!user) {
-    return <LoginPage onLogin={setUser} />;
+    return <LoginPage onLogin={applyUser} />;
   }
 
   if (!salesSummary) {
@@ -464,11 +505,22 @@ const App: React.FC = () => {
                 {appState.isOnline ? 'Online' : 'Offline'}
               </span>
             </div>
-            {appState.isSyncing && (
+            {isSyncing ? (
               <div className="flex items-center">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600" />
                 <span className="ml-2 text-xs text-gray-600">Syncing...</span>
               </div>
+            ) : (
+              <button
+                type="button"
+                onClick={syncNow}
+                title={syncStatus?.lastError || 'Sync now'}
+                className={`text-xs hover:underline ${
+                  syncStatus?.state === 'error' ? 'text-red-600' : 'text-gray-500'
+                }`}
+              >
+                {syncLabel}
+              </button>
             )}
           </div>
         </div>
@@ -498,7 +550,7 @@ const App: React.FC = () => {
         {/* Navigation */}
         <nav className="flex-1 mt-6 px-3">
           <div className="space-y-1">
-            {tabs.map((tab) => (
+            {visibleTabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() =>
@@ -527,48 +579,58 @@ const App: React.FC = () => {
         <div className="p-6 border-t border-gray-200 bg-gray-50">
           <div className="text-center mb-4">
             <div className="text-2xl font-bold text-gray-900">
-              {salesSummary.totalSales.toLocaleString()} MMK
+              {Math.round(stat('totalSales')).toLocaleString()} MMK
             </div>
             <div className="text-sm text-gray-600">Today's Sales</div>
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="text-center">
               <div className="font-semibold text-gray-900">
-                {salesSummary.totalTransactions}
+                {stat('totalTransactions')}
               </div>
               <div className="text-gray-600">Transactions</div>
             </div>
             <div className="text-center">
               <div className="font-semibold text-gray-900">
-                {salesSummary.totalItemsSold}
+                {stat('totalItemsSold')}
               </div>
               <div className="text-gray-600">Items Sold</div>
             </div>
             <div className="text-center">
               <div className="font-semibold text-yellow-600">
-                {dailyStats.eggsCollected}
+                {stat('eggsCollected').toLocaleString()}
               </div>
               <div className="text-gray-600">Eggs Today</div>
             </div>
             <div className="text-center">
               <div className="font-semibold text-red-600">
-                {salesSummary.creditOutToday.toLocaleString()} MMK
+                {Math.round(stat('creditOutToday')).toLocaleString()} MMK
               </div>
-              <div className="text-gray-600">Credit Out</div>
+              <div className="text-gray-600">Credit Given Today</div>
             </div>
           </div>
 
           {/* Quick Action Alerts */}
-          {dailyStats.vendorPaymentsDue > 0 && (
+          {stat('creditOutstanding') > 0 && (
+            <div className="mt-3 p-2 bg-red-50 border border-red-200 rounded-lg text-xs">
+              <div className="font-medium text-red-800">
+                Customers owe
+              </div>
+              <div className="text-red-700">
+                {Math.round(stat('creditOutstanding')).toLocaleString()} MMK
+              </div>
+            </div>
+          )}
+          {stat('vendorPaymentsDue') > 0 && (
             <div className="mt-3 p-2 bg-yellow-100 border border-yellow-300 rounded-lg">
               <div className="flex items-center">
                 <CurrencyDollarIcon className="w-4 h-4 text-yellow-600 mr-2" />
                 <div className="text-xs">
                   <div className="font-medium text-yellow-800">
-                    Payments Due
+                    We owe vendors
                   </div>
                   <div className="text-yellow-700">
-                    {Math.round(dailyStats.vendorPaymentsDue).toLocaleString()} MMK
+                    {Math.round(stat('vendorPaymentsDue')).toLocaleString()} MMK
                   </div>
                 </div>
               </div>
@@ -719,7 +781,7 @@ const App: React.FC = () => {
         <div className="text-sm">
           <div className="font-medium mb-2">Keyboard Shortcuts</div>
           <div className="space-y-1">
-            {tabs.slice(0, 6).map((tab) => (
+            {visibleTabs.slice(0, 6).map((tab) => (
               <div key={tab.id} className="flex justify-between">
                 <span>{tab.name}</span>
                 <span className="text-gray-400">{tab.shortcut}</span>

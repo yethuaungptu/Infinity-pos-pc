@@ -129,6 +129,58 @@ contextBridge.exposeInMainWorld('api', {
   getLicenseStatus: () => ipcRenderer.invoke('license:status'),
   activateLicense: (key: string) => ipcRenderer.invoke('license:activate', key),
   restoreFromCloud: () => ipcRenderer.invoke('license:restore'),
+
+  // Auth
+  changePassword: (data: { currentPassword: string; newPassword: string }) =>
+    ipcRenderer.invoke('auth:changePassword', data),
+
+  // Sales
+  checkout: (data: any) => ipcRenderer.invoke('sales:checkout', data),
+  refundTransaction: (data: {
+    transactionId: string;
+    items?: { itemId: string; quantity: number }[];
+    reason?: string;
+  }) => ipcRenderer.invoke('sales:refund', data),
+  getDailyReport: (date?: string) => ipcRenderer.invoke('sales:dailyReport', date),
+  recordCustomerPayment: (data: any) =>
+    ipcRenderer.invoke('db:recordCustomerPayment', data),
+
+  // Printing
+  printReceipt: (id: string, reprint = false) =>
+    ipcRenderer.invoke('print:receipt', { id, reprint }),
+  printDailyReport: (report: any) =>
+    ipcRenderer.invoke('print:dailyReport', report),
+  testPrint: () => ipcRenderer.invoke('print:test'),
+  getPrinters: () => ipcRenderer.invoke('print:getPrinters'),
+
+  // Settings & backup
+  getAppSettings: () => ipcRenderer.invoke('settings:get'),
+  saveAppSettings: (settings: any) =>
+    ipcRenderer.invoke('settings:save', settings),
+  createBackup: () => ipcRenderer.invoke('backup:create'),
+  restoreBackup: () => ipcRenderer.invoke('backup:restore'),
+  listBackups: () => ipcRenderer.invoke('backup:list'),
+
+  // Cloud (MongoDB Atlas)
+  getCloudSettings: () => ipcRenderer.invoke('sync:getCloudSettings'),
+  saveCloudSettings: (data: { uri?: string; dbName?: string }) =>
+    ipcRenderer.invoke('sync:saveCloudSettings', data),
+  testCloudConnection: (data?: { uri?: string; dbName?: string }) =>
+    ipcRenderer.invoke('sync:testCloud', data),
+  restoreFromCloudSettings: () => ipcRenderer.invoke('sync:restoreFromCloud'),
+
+  // Sync status
+  getSyncStatus: () => ipcRenderer.invoke('sync:status'),
+  onSyncStatus: (callback: (status: any) => void) => {
+    const listener = (_e: IpcRendererEvent, status: any) => callback(status);
+    ipcRenderer.on('sync:statusChanged', listener);
+    return () => ipcRenderer.removeListener('sync:statusChanged', listener);
+  },
+  onDataChanged: (callback: () => void) => {
+    const listener = () => callback();
+    ipcRenderer.on('app:dataChanged', listener);
+    return () => ipcRenderer.removeListener('app:dataChanged', listener);
+  },
 });
 
 export type ElectronHandler = typeof electronHandler;

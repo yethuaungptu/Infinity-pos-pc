@@ -15,8 +15,12 @@
     "link-modules": "node --loader ts-node/esm ../../.erb/scripts/link-modules.ts"
   },
   "dependencies": {
-    "better-sqlite3": "^12.10.0",
-    "@prisma/adapter-better-sqlite3": "^7.5.0",
-    "@prisma/driver-adapter-utils": "^7.5.0"
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/driver-adapter-utils": "^7.10.1",
+    "better-sqlite3": "^13.2.0",
+    "mongodb": "^7.10.0"
+  },
+  "overrides": {
+    "better-sqlite3": "^13.2.0"
   }
 }

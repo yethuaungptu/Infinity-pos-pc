@@ -1,49 +1,65 @@
-// POS Service - Handles all point-of-sale operations
-// Includes sales transactions, credit management, and inventory updates
+// Staff Service - staff accounts. Password hashes never leave this process.
 
-import { Staff } from '../../../src/renderer/types/core';
-import { databaseService } from '../database';
 import bcrypt from 'bcryptjs';
+import { databaseService } from '../database';
+import { audit } from './appSettingsService';
+import { sanitizeStaff } from './authService';
+
+const hash = (plain: string) => bcrypt.hashSync(plain, bcrypt.genSaltSync(10));
 
 export class StaffServiceClass {
-  // Retrieve held transaction
-  async createStaff(data: any): Promise<Staff> {
+  async createStaff(data: any, actorId?: string): Promise<any> {
     try {
-      const updateData = {
+      const plain = typeof data.password === 'string' ? data.password : '';
+      if (plain.length < 6) {
+        throw new Error('Password must be at least 6 characters.');
+      }
+      const staff = await databaseService.create('staff', {
         ...data,
-        password: bcrypt.hashSync(data.password, bcrypt.genSaltSync(10)),
-      };
-      const staff = await databaseService.create('staff', updateData);
-      return staff; // Replace with actual vendor object
-    } catch (error) {
+        password: hash(plain),
+      });
+      await audit('staff', staff.id, 'CREATE', actorId, {
+        username: staff.username,
+        position: staff.position,
+      });
+      return sanitizeStaff(staff);
+    } catch (error: any) {
       console.error('Failed to create staff', error);
-      throw new Error('Failed to create staff');
+      throw new Error(error?.message || 'Failed to create staff');
     }
   }
-  async getStaffs(): Promise<Staff[]> {
+
+  async getStaffs(): Promise<any[]> {
     try {
       const staffs = await databaseService.findMany('staff');
-      return staffs as Staff[];
+      return (staffs as any[]).map(sanitizeStaff);
     } catch (error) {
       console.error('Failed to fetch staffs', error);
       throw new Error('Failed to fetch staffs');
     }
   }
-  async updateStaff(data: any): Promise<any> {
+
+  async updateStaff(data: any, actorId?: string): Promise<any> {
     try {
-      const { password, ...noPasswordData } = data;
-      const updateData =
-        data.password != ''
-          ? {
-              ...data,
-              password: bcrypt.hashSync(data.password, bcrypt.genSaltSync(10)),
-            }
-          : noPasswordData;
+      // Only change the password when a new non-empty one is given.
+      const { password, createdAt, updatedAt, ...rest } = data;
+      const updateData: any = { ...rest };
+      if (typeof password === 'string' && password.trim() !== '') {
+        if (password.length < 6) {
+          throw new Error('Password must be at least 6 characters.');
+        }
+        updateData.password = hash(password);
+      }
       const staff = await databaseService.update('staff', data.id, updateData);
-      return staff as Staff;
-    } catch (error) {
+      await audit('staff', staff.id, 'UPDATE', actorId, {
+        position: staff.position,
+        active: staff.active,
+        passwordChanged: !!updateData.password,
+      });
+      return sanitizeStaff(staff);
+    } catch (error: any) {
       console.error('Failed to update staff', error);
-      throw new Error('Failed to update staff');
+      throw new Error(error?.message || 'Failed to update staff');
     }
   }
 }

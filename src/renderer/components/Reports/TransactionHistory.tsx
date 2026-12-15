@@ -1,12 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import {
-  CalendarIcon,
   MagnifyingGlassIcon,
   PrinterIcon,
   EyeIcon,
   ArrowDownTrayIcon,
-  FunnelIcon,
+  DocumentChartBarIcon,
 } from '@heroicons/react/24/outline';
+import { errorMessage } from '../../utils/errors';
+
+const REFUND_PREFIX = 'REFUND_OF:';
+const fmt = (n: number) => Math.round(n || 0).toLocaleString();
+const csvCell = (v: any) => {
+  const text = String(v ?? '');
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+};
 
 interface TransactionItem {
   id: string;
@@ -26,15 +33,17 @@ interface Transaction {
   subtotal: number;
   tax: number;
   total: number;
-  paymentMethod: 'cash' | 'card' | 'digital';
+  discount?: number;
+  paidAmount?: number;
+  balanceAmount?: number;
+  paymentMethod: string;
   customer?: any;
   vendor?: any;
   staff?: any;
   userId: string;
   userEmail: string;
   timestamp: Date;
-  status: 'completed' | 'refunded' | 'partial_refund';
-  refundAmount?: number;
+  status: 'COMPLETED' | 'REFUNDED' | 'PARTIAL_REFUND' | 'PENDING' | 'CANCELLED';
   notes?: string;
   synced: boolean;
 }
@@ -54,29 +63,69 @@ const TransactionHistory: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(20);
 
-  // Mock data - replace with actual API calls
-  useEffect(() => {
-    const fetchTransactions = async () => {
-      try {
-        const data = await window.api.getTransactions();
-        console.log('Fetched Transactions:', data); // --- IGNORE ---
-        if (data && Array.isArray(data)) {
-          setTransactions(
-            data.map((t: any) => ({
+  const [canRefund, setCanRefund] = useState(false);
+  const [refundTarget, setRefundTarget] = useState<Transaction | null>(null);
+  const [refundQty, setRefundQty] = useState<Record<string, number>>({});
+  const [refundReason, setRefundReason] = useState('');
+  const [refunding, setRefunding] = useState(false);
+  const [report, setReport] = useState<any | null>(null);
+  const [reportDate, setReportDate] = useState(
+    new Date().toISOString().split('T')[0],
+  );
+  const [busyMessage, setBusyMessage] = useState<string | null>(null);
+
+  const fetchTransactions = async () => {
+    try {
+      const data = await window.api.getTransactions();
+      if (data && Array.isArray(data)) {
+        setTransactions(
+          data
+            .map((t: any) => ({
               ...t,
               timestamp: new Date(t.timestamp),
-            })),
-          );
-        } else {
-          setTransactions([]);
-        }
-      } catch (error) {
-        console.error('Failed to fetch transactions:', error);
+            }))
+            .sort(
+              (a: any, b: any) => b.timestamp.getTime() - a.timestamp.getTime(),
+            ),
+        );
+      } else {
         setTransactions([]);
       }
-    };
+    } catch (error) {
+      console.error('Failed to fetch transactions:', error);
+      setTransactions([]);
+    }
+  };
+
+  useEffect(() => {
     fetchTransactions();
+    window.api
+      .check()
+      .then((u: any) => setCanRefund(!!u?.permissions?.includes('refund')))
+      .catch(() => setCanRefund(false));
   }, []);
+
+  // Quantity of each product already refunded for a sale.
+  const refundedQty = (saleId: string) => {
+    const map: Record<string, number> = {};
+    transactions
+      .filter(
+        (t) => t.type === 'REFUND' && t.notes?.startsWith(`${REFUND_PREFIX}${saleId}`),
+      )
+      .forEach((r) =>
+        r.items.forEach((i) => {
+          map[i.productId] = (map[i.productId] || 0) + i.quantity;
+        }),
+      );
+    return map;
+  };
+
+  const refundTotalFor = (saleId: string) =>
+    transactions
+      .filter(
+        (t) => t.type === 'REFUND' && t.notes?.startsWith(`${REFUND_PREFIX}${saleId}`),
+      )
+      .reduce((sum, r) => sum + r.total, 0);
 
   const filteredTransactions = transactions.filter((transaction) => {
     const matchesSearch =
@@ -127,44 +176,88 @@ const TransactionHistory: React.FC = () => {
     const totalPurchaseTransactions = filteredTransactions.filter(
       (t) => t.type === 'PURCHASE',
     ).length;
+    const totalRefund = filteredTransactions
+      .filter((t) => t.type === 'REFUND')
+      .reduce((sum, t) => sum + t.total, 0);
 
     return {
-      totalSale,
+      totalSale: totalSale - totalRefund,
       totalPurchase,
       totalSaleTransactions,
       totalPurchaseTransactions,
     };
   };
 
-  const handleRefund = async (transactionId: string, amount?: number) => {
-    const transaction = transactions.find((t) => t.id === transactionId);
-    if (!transaction) return;
+  const openRefund = (transaction: Transaction) => {
+    const done = refundedQty(transaction.id);
+    const qty: Record<string, number> = {};
+    transaction.items.forEach((i) => {
+      qty[i.id] = Math.max(i.quantity - (done[i.productId] || 0), 0);
+    });
+    setRefundQty(qty);
+    setRefundReason('');
+    setRefundTarget(transaction);
+  };
 
-    const refundAmount = amount || transaction.total;
-    const confirmed = window.confirm(
-      `Are you sure you want to refund ${Math.round(refundAmount).toLocaleString()} MMK for transaction ${transaction.receiptNumber}?`,
-    );
+  const submitRefund = async () => {
+    if (!refundTarget) return;
+    const items = Object.entries(refundQty)
+      .filter(([, q]) => q > 0)
+      .map(([itemId, quantity]) => ({ itemId, quantity }));
+    if (!items.length) {
+      alert('Choose at least one item to refund.');
+      return;
+    }
+    setRefunding(true);
+    try {
+      const result = await window.api.refundTransaction({
+        transactionId: refundTarget.id,
+        items,
+        reason: refundReason || undefined,
+      });
+      setRefundTarget(null);
+      await fetchTransactions();
+      const parts = [`Refunded ${fmt(result.refundAmount)} MMK.`];
+      if (result.cashOut > 0) parts.push(`Give back ${fmt(result.cashOut)} MMK.`);
+      if (result.creditReduction > 0)
+        parts.push(`${fmt(result.creditReduction)} MMK taken off the customer's balance.`);
+      parts.push('Stock has been returned.');
+      alert(parts.join(' '));
+    } catch (error) {
+      alert(errorMessage(error, 'Refund failed. Please try again.'));
+    } finally {
+      setRefunding(false);
+    }
+  };
 
-    if (confirmed) {
-      try {
-        const updatedTransaction = {
-          ...transaction,
-          status: (refundAmount === transaction.total
-            ? 'refunded'
-            : 'partial_refund') as Transaction['status'],
-          refundAmount: refundAmount,
-        };
+  const printReceipt = async (transaction: Transaction) => {
+    setBusyMessage('Printing...');
+    try {
+      await window.api.printReceipt(transaction.id, true);
+    } catch (error) {
+      alert(errorMessage(error, 'Printing failed.'));
+    } finally {
+      setBusyMessage(null);
+    }
+  };
 
-        setTransactions((prev) =>
-          prev.map((t) => (t.id === transactionId ? updatedTransaction : t)),
-        );
-        alert(
-          `Refund of ${Math.round(refundAmount).toLocaleString()} MMK processed successfully!`,
-        );
-      } catch (error) {
-        console.error('Refund failed:', error);
-        alert('Refund failed. Please try again.');
-      }
+  const loadReport = async (date = reportDate) => {
+    try {
+      setReport(await window.api.getDailyReport(date));
+    } catch (error) {
+      alert(errorMessage(error, 'Could not load the report.'));
+    }
+  };
+
+  const printReport = async () => {
+    if (!report) return;
+    setBusyMessage('Printing...');
+    try {
+      await window.api.printDailyReport(report);
+    } catch (error) {
+      alert(errorMessage(error, 'Printing failed.'));
+    } finally {
+      setBusyMessage(null);
     }
   };
 
@@ -194,7 +287,9 @@ const TransactionHistory: React.FC = () => {
           t.total,
           t.paymentMethod,
           t.status,
-        ].join(','),
+        ]
+          .map(csvCell)
+          .join(','),
       ),
     ].join('\n');
 
@@ -222,26 +317,37 @@ const TransactionHistory: React.FC = () => {
               View and manage all sales transactions
             </p>
           </div>
-          <button
-            onClick={exportTransactions}
-            className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700 flex items-center"
-          >
-            <ArrowDownTrayIcon className="w-5 h-5 mr-2" />
-            Export CSV
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => loadReport()}
+              className="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 flex items-center"
+            >
+              <DocumentChartBarIcon className="w-5 h-5 mr-2" />
+              End of Day Report
+            </button>
+            <button
+              type="button"
+              onClick={exportTransactions}
+              className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700 flex items-center"
+            >
+              <ArrowDownTrayIcon className="w-5 h-5 mr-2" />
+              Export CSV
+            </button>
+          </div>
         </div>
 
         {/* Stats Cards */}
         <div className="grid grid-cols-4 gap-4 mb-6">
           <div className="bg-white p-4 rounded-lg shadow">
             <h3 className="text-2xl font-bold text-green-600">
-              {totals.totalSale} MMK
+              {fmt(totals.totalSale)} MMK
             </h3>
-            <p className="text-gray-600">Total Sale</p>
+            <p className="text-gray-600">Net Sales (after refunds)</p>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <h3 className="text-2xl font-bold text-blue-600">
-              {totals.totalPurchase} MMK
+              {fmt(totals.totalPurchase)} MMK
             </h3>
             <p className="text-gray-600">Total Purchase</p>
           </div>
@@ -318,6 +424,8 @@ const TransactionHistory: React.FC = () => {
                 <option value="all">All Methods</option>
                 <option value="CASH">Cash</option>
                 <option value="CREDIT">Credit</option>
+                <option value="BANK_TRANSFER">Bank Transfer</option>
+                <option value="DIGITAL">Mobile Pay</option>
               </select>
             </div>
 
@@ -332,6 +440,7 @@ const TransactionHistory: React.FC = () => {
               >
                 <option value="all">All Status</option>
                 <option value="SALE">Sale</option>
+                <option value="REFUND">Refund</option>
                 <option value="PURCHASE">Purchase</option>
               </select>
             </div>
@@ -416,36 +525,42 @@ const TransactionHistory: React.FC = () => {
                       {transaction.items.length !== 1 ? 's' : ''}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      <div className="font-medium">{transaction.total} MMK</div>
-                      {/* <div className="text-gray-500">
-                        Tax: ${Math.round(transaction.tax).toLocaleString()} MMK
-                      </div> */}
+                      <div
+                        className={`font-medium ${transaction.type === 'REFUND' ? 'text-red-600' : ''}`}
+                      >
+                        {transaction.type === 'REFUND' ? '-' : ''}
+                        {fmt(transaction.total)} MMK
+                      </div>
+                      {(transaction.balanceAmount || 0) > 0 && (
+                        <div className="text-xs text-red-600">
+                          {fmt(transaction.balanceAmount || 0)} on credit
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
                         className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                          transaction.paymentMethod === 'cash'
+                          transaction.paymentMethod === 'CASH'
                             ? 'bg-green-100 text-green-800'
-                            : transaction.paymentMethod === 'card'
-                              ? 'bg-blue-100 text-blue-800'
+                            : transaction.paymentMethod === 'CREDIT'
+                              ? 'bg-red-100 text-red-800'
                               : 'bg-purple-100 text-purple-800'
                         }`}
                       >
-                        {transaction.paymentMethod.charAt(0).toUpperCase() +
-                          transaction.paymentMethod.slice(1)}
+                        {transaction.paymentMethod.replace('_', ' ')}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
                         className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                          transaction.status === 'completed'
+                          transaction.status === 'COMPLETED'
                             ? 'bg-green-100 text-green-800'
-                            : transaction.status === 'refunded'
+                            : transaction.status === 'REFUNDED'
                               ? 'bg-red-100 text-red-800'
                               : 'bg-yellow-100 text-yellow-800'
                         }`}
                       >
-                        {transaction.status.replace('_', ' ').toUpperCase()}
+                        {transaction.status.replace('_', ' ')}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -463,15 +578,24 @@ const TransactionHistory: React.FC = () => {
                         >
                           <EyeIcon className="h-4 w-4" />
                         </button>
-                        <button
-                          className="text-green-600 hover:text-green-900"
-                          title="Print Receipt"
-                        >
-                          <PrinterIcon className="h-4 w-4" />
-                        </button>
-                        {transaction.status === 'completed' && (
+                        {['SALE', 'REFUND'].includes(transaction.type) && (
                           <button
-                            onClick={() => handleRefund(transaction.id)}
+                            type="button"
+                            onClick={() => printReceipt(transaction)}
+                            className="text-green-600 hover:text-green-900"
+                            title="Reprint Receipt"
+                          >
+                            <PrinterIcon className="h-4 w-4" />
+                          </button>
+                        )}
+                        {canRefund &&
+                          transaction.type === 'SALE' &&
+                          ['COMPLETED', 'PARTIAL_REFUND'].includes(
+                            transaction.status,
+                          ) && (
+                          <button
+                            type="button"
+                            onClick={() => openRefund(transaction)}
                             className="text-red-600 hover:text-red-900"
                             title="Process Refund"
                           >
@@ -495,29 +619,38 @@ const TransactionHistory: React.FC = () => {
                               <dl className="space-y-1 text-sm">
                                 <div className="flex justify-between">
                                   <dt className="text-gray-600">Cashier:</dt>
-                                  <dd>{transaction.staff.username}</dd>
+                                  <dd>{transaction.staff?.username || '-'}</dd>
                                 </div>
                                 <div className="flex justify-between">
                                   <dt className="text-gray-600">Subtotal:</dt>
-                                  <dd>{transaction.subtotal} MMK</dd>
+                                  <dd>{fmt(transaction.subtotal)} MMK</dd>
                                 </div>
-                                <div className="flex justify-between">
-                                  <dt className="text-gray-600">Other:</dt>
-                                  <dd>
-                                    {transaction.total - transaction.subtotal}{' '}
-                                    MMK
-                                  </dd>
-                                </div>
+                                {!!transaction.discount && (
+                                  <div className="flex justify-between">
+                                    <dt className="text-gray-600">Discount:</dt>
+                                    <dd>-{fmt(transaction.discount)} MMK</dd>
+                                  </div>
+                                )}
+                                {!!transaction.tax && (
+                                  <div className="flex justify-between">
+                                    <dt className="text-gray-600">Tax:</dt>
+                                    <dd>{fmt(transaction.tax)} MMK</dd>
+                                  </div>
+                                )}
                                 <div className="flex justify-between font-medium">
                                   <dt className="text-gray-900">Total:</dt>
-                                  <dd>{transaction.total} MMK</dd>
+                                  <dd>{fmt(transaction.total)} MMK</dd>
                                 </div>
-                                {transaction.refundAmount && (
+                                {transaction.type === 'SALE' && (
+                                  <div className="flex justify-between">
+                                    <dt className="text-gray-600">Paid:</dt>
+                                    <dd>{fmt(transaction.paidAmount || 0)} MMK</dd>
+                                  </div>
+                                )}
+                                {refundTotalFor(transaction.id) > 0 && (
                                   <div className="flex justify-between text-red-600">
                                     <dt>Refunded:</dt>
-                                    <dd>
-                                      -${Math.round(transaction.refundAmount).toLocaleString()} MMK
-                                    </dd>
+                                    <dd>-{fmt(refundTotalFor(transaction.id))} MMK</dd>
                                   </div>
                                 )}
                               </dl>
@@ -626,6 +759,189 @@ const TransactionHistory: React.FC = () => {
           </div>
         )}
       </div>
+
+      {busyMessage && (
+        <div className="fixed bottom-4 right-4 bg-gray-800 text-white px-4 py-2 rounded-lg shadow">
+          {busyMessage}
+        </div>
+      )}
+
+      {/* Refund modal */}
+      {refundTarget && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-16 mx-auto p-5 border w-[640px] shadow-lg rounded-md bg-white">
+            <h3 className="text-lg font-medium text-gray-900 mb-1">
+              Refund {refundTarget.receiptNumber}
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Choose how many of each item are coming back. Stock is returned
+              and the customer&apos;s balance is reduced first if the sale was
+              on credit.
+            </p>
+            <div className="space-y-2 max-h-80 overflow-y-auto">
+              {refundTarget.items.map((item) => {
+                const done = refundedQty(refundTarget.id)[item.productId] || 0;
+                const max = Math.max(item.quantity - done, 0);
+                return (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between p-2 border rounded"
+                  >
+                    <div>
+                      <div className="font-medium text-sm">{item.productName}</div>
+                      <div className="text-xs text-gray-600">
+                        Sold {item.quantity} × {fmt(item.unitPrice)} MMK
+                        {done > 0 && ` • ${done} already refunded`}
+                      </div>
+                    </div>
+                    <input
+                      type="number"
+                      min={0}
+                      max={max}
+                      disabled={max === 0}
+                      value={refundQty[item.id] ?? 0}
+                      onChange={(e) =>
+                        setRefundQty((prev) => ({
+                          ...prev,
+                          [item.id]: Math.min(
+                            Math.max(Math.floor(Number(e.target.value) || 0), 0),
+                            max,
+                          ),
+                        }))
+                      }
+                      className="w-20 px-2 py-1 border border-gray-300 rounded text-center"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+            <input
+              type="text"
+              placeholder="Reason (optional)"
+              value={refundReason}
+              onChange={(e) => setRefundReason(e.target.value)}
+              className="w-full mt-4 px-3 py-2 border border-gray-300 rounded-lg"
+            />
+            <div className="flex justify-end gap-2 mt-4">
+              <button
+                type="button"
+                onClick={() => setRefundTarget(null)}
+                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={submitRefund}
+                disabled={refunding}
+                className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:bg-gray-400"
+              >
+                {refunding ? 'Processing...' : 'Confirm Refund'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* End of day report modal */}
+      {report && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-10 mx-auto p-5 border w-[720px] shadow-lg rounded-md bg-white">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-medium text-gray-900">
+                End of Day Report
+              </h3>
+              <input
+                type="date"
+                value={reportDate}
+                onChange={(e) => {
+                  setReportDate(e.target.value);
+                  loadReport(e.target.value);
+                }}
+                className="px-3 py-1 border border-gray-300 rounded"
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-3 mb-4">
+              {[
+                ['Net sales', `${fmt(report.netSales)} MMK`],
+                ['Sales', String(report.salesCount)],
+                ['Items sold', String(report.itemsSold)],
+                ['Gross sales', `${fmt(report.grossSales)} MMK`],
+                ['Discounts', `-${fmt(report.discounts)} MMK`],
+                ['Tax', `${fmt(report.tax)} MMK`],
+                [`Refunds (${report.refundsCount})`, `-${fmt(report.refunds)} MMK`],
+                ['Credit given', `${fmt(report.creditGiven)} MMK`],
+                ['Debt payments in', `${fmt(report.customerPayments)} MMK`],
+              ].map(([label, value]) => (
+                <div key={label} className="bg-gray-50 p-3 rounded">
+                  <div className="text-xs text-gray-600">{label}</div>
+                  <div className="font-semibold">{value}</div>
+                </div>
+              ))}
+            </div>
+            <div className="p-3 bg-green-50 border border-green-200 rounded mb-4">
+              <span className="text-sm text-green-900">
+                Expected cash in drawer:{' '}
+              </span>
+              <span className="font-bold text-green-900">
+                {fmt(report.expectedCash)} MMK
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <h4 className="font-medium mb-2">By payment method</h4>
+                {Object.entries<any>(report.byPaymentMethod || {}).map(
+                  ([method, m]) => (
+                    <div key={method} className="flex justify-between">
+                      <span>
+                        {method.replace('_', ' ')} ({m.count})
+                      </span>
+                      <span>{fmt(m.total)} MMK</span>
+                    </div>
+                  ),
+                )}
+                <h4 className="font-medium mt-3 mb-2">By staff</h4>
+                {(report.byStaff || []).map((st: any) => (
+                  <div key={st.name} className="flex justify-between">
+                    <span>
+                      {st.name} ({st.count})
+                    </span>
+                    <span>{fmt(st.total)} MMK</span>
+                  </div>
+                ))}
+              </div>
+              <div>
+                <h4 className="font-medium mb-2">Top products</h4>
+                {(report.topProducts || []).map((p: any) => (
+                  <div key={p.name} className="flex justify-between">
+                    <span>
+                      {p.name} × {p.quantity}
+                    </span>
+                    <span>{fmt(p.total)} MMK</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 mt-6">
+              <button
+                type="button"
+                onClick={() => setReport(null)}
+                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={printReport}
+                className="px-4 py-2 bg-gray-700 text-white rounded-md hover:bg-gray-800 flex items-center"
+              >
+                <PrinterIcon className="w-4 h-4 mr-2" />
+                Print
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

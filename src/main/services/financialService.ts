@@ -97,7 +97,8 @@ export class FinancialServiceClass {
     return databaseService.findMany('transaction', {
       where: {
         timestamp: { gte: startDate, lte: endDate },
-        status: 'COMPLETED',
+        // Refunded sales still count; their REFUND records are subtracted below.
+        status: { in: ['COMPLETED', 'PARTIAL_REFUND', 'REFUNDED'] },
       },
       include: {
         customer: true,
@@ -150,6 +151,15 @@ export class FinancialServiceClass {
           revenue.farmerSales += transaction.total;
         } else {
           revenue.regularSales += transaction.total;
+        }
+      }
+
+      if (transaction.type === 'REFUND') {
+        revenue.total -= transaction.total;
+        if (transaction.customer?.type === 'FARMER') {
+          revenue.farmerSales -= transaction.total;
+        } else {
+          revenue.regularSales -= transaction.total;
         }
       }
 

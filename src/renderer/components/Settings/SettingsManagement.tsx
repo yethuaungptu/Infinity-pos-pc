@@ -11,6 +11,7 @@ import {
   CheckIcon,
   CurrencyDollarIcon,
 } from '@heroicons/react/24/outline';
+import { errorMessage } from '../../utils/errors';
 
 interface StoreSettings {
   name: string;
@@ -46,6 +47,8 @@ interface PrinterSettings {
   printLogo: boolean;
   autoOpenDrawer: boolean;
   printDuplicates: boolean;
+  systemPrinterName: string;
+  silentPrint: boolean;
 }
 
 interface SyncSettings {
@@ -54,6 +57,8 @@ interface SyncSettings {
   cloudBackup: boolean;
   offlineMode: boolean;
   conflictResolution: 'server_wins' | 'local_wins' | 'manual';
+  localAutoBackup: boolean;
+  backupRetentionDays: number;
 }
 
 interface NotificationSettings {
@@ -95,16 +100,16 @@ const SettingsManagement: React.FC = () => {
 
   // Store Settings
   const [storeSettings, setStoreSettings] = useState<StoreSettings>({
-    name: 'My Coffee Shop',
-    address: '123 Main Street, Anytown, CA 90210',
-    phone: '+1 (555) 123-4567',
-    email: 'info@mycoffeeshop.com',
-    website: 'https://mycoffeeshop.com',
-    taxRate: 8.25,
+    name: '',
+    address: '',
+    phone: '',
+    email: '',
+    website: '',
+    taxRate: 0,
     currency: 'MMK',
-    timezone: 'America/Los_Angeles',
-    receiptHeader: 'Thank you for visiting!',
-    receiptFooter: 'Please visit us again!',
+    timezone: 'Asia/Yangon',
+    receiptHeader: 'Thank you for your purchase!',
+    receiptFooter: 'Please come again.',
   });
 
   // Payment Settings
@@ -123,14 +128,29 @@ const SettingsManagement: React.FC = () => {
 
   // Printer Settings
   const [printerSettings, setPrinterSettings] = useState<PrinterSettings>({
-    thermalPrinterEnabled: true,
-    printerIpAddress: '192.168.1.100',
+    thermalPrinterEnabled: false,
+    printerIpAddress: '',
     printerPort: '9100',
-    paperWidth: 58, // mm
-    printLogo: true,
-    autoOpenDrawer: true,
+    paperWidth: 80, // mm
+    printLogo: false,
+    autoOpenDrawer: false,
     printDuplicates: false,
+    systemPrinterName: '',
+    silentPrint: true,
   });
+  const [printers, setPrinters] = useState<{ name: string; displayName: string }[]>([]);
+  const [backups, setBackups] = useState<any[]>([]);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [cloud, setCloud] = useState<{
+    configured: boolean;
+    host: string | null;
+    dbName: string;
+    source: string | null;
+  } | null>(null);
+  const [cloudUri, setCloudUri] = useState('');
+  const [cloudDb, setCloudDb] = useState('infinity_pos');
+  const [cloudMsg, setCloudMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [cloudBusy, setCloudBusy] = useState(false);
 
   // Sync Settings
   const [syncSettings, setSyncSettings] = useState<SyncSettings>({
@@ -139,6 +159,8 @@ const SettingsManagement: React.FC = () => {
     cloudBackup: true,
     offlineMode: false,
     conflictResolution: 'server_wins',
+    localAutoBackup: true,
+    backupRetentionDays: 14,
   });
   const [syncLogs, setSyncLogs] = useState<any[]>([]);
   const [showSyncLogs, setShowSyncLogs] = useState(false);
@@ -208,6 +230,118 @@ const SettingsManagement: React.FC = () => {
     };
   }, []);
 
+  // Load saved settings (each group falls back to the defaults above).
+  useEffect(() => {
+    window.api
+      .getAppSettings()
+      .then((saved: any) => {
+        if (saved?.store) setStoreSettings((p) => ({ ...p, ...saved.store }));
+        if (saved?.payment)
+          setPaymentSettings((p) => ({ ...p, ...saved.payment }));
+        if (saved?.printer)
+          setPrinterSettings((p) => ({ ...p, ...saved.printer }));
+        if (saved?.sync) setSyncSettings((p) => ({ ...p, ...saved.sync }));
+        if (saved?.notifications)
+          setNotificationSettings((p) => ({ ...p, ...saved.notifications }));
+      })
+      .catch((error: unknown) => console.error('Failed to load settings', error));
+    window.api
+      .getPrinters()
+      .then(setPrinters)
+      .catch(() => setPrinters([]));
+    window.api
+      .listBackups()
+      .then(setBackups)
+      .catch(() => setBackups([]));
+    window.api
+      .getCloudSettings()
+      .then((c: any) => {
+        setCloud(c);
+        if (c?.dbName) setCloudDb(c.dbName);
+      })
+      .catch(() => setCloud(null));
+  }, []);
+
+  const testCloud = async () => {
+    setCloudBusy(true);
+    setCloudMsg(null);
+    try {
+      const res = await window.api.testCloudConnection({
+        uri: cloudUri || undefined,
+        dbName: cloudDb || undefined,
+      });
+      setCloudMsg({ ok: res.ok, text: res.message });
+    } catch (error) {
+      setCloudMsg({ ok: false, text: errorMessage(error, 'Connection failed.') });
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
+  const saveCloud = async () => {
+    setCloudBusy(true);
+    setCloudMsg(null);
+    try {
+      const saved = await window.api.saveCloudSettings({
+        uri: cloudUri || undefined,
+        dbName: cloudDb,
+      });
+      setCloud(saved);
+      setCloudUri('');
+      setCloudMsg({ ok: true, text: 'Cloud connection saved.' });
+    } catch (error) {
+      setCloudMsg({ ok: false, text: errorMessage(error, 'Could not save.') });
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
+  const restoreFromCloud = async () => {
+    if (
+      !window.confirm(
+        'Download all data from MongoDB Atlas into this computer? A record already on this computer is only replaced when the cloud copy is newer.',
+      )
+    )
+      return;
+    setCloudBusy(true);
+    setCloudMsg({ ok: true, text: 'Downloading from the cloud...' });
+    try {
+      await window.api.restoreFromCloudSettings();
+      setCloudMsg({ ok: true, text: 'Restore from cloud completed.' });
+    } catch (error) {
+      setCloudMsg({ ok: false, text: errorMessage(error, 'Restore failed.') });
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
+  const createBackup = async () => {
+    setBackupBusy(true);
+    try {
+      const res = await window.api.createBackup();
+      if (res?.ok) {
+        alert(`Backup saved to:\n${res.path}`);
+        setBackups(await window.api.listBackups());
+      }
+    } catch (error) {
+      alert(errorMessage(error, 'Backup failed.'));
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const restoreBackup = async () => {
+    setBackupBusy(true);
+    try {
+      // The main process asks for confirmation and restarts the app.
+      await window.api.restoreBackup();
+    } catch (error) {
+      alert(errorMessage(error, 'Restore failed.'));
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
   const saveMarketPrices = async () => {
     setMarketStatus('saving');
     setMarketStatusMessage(null);
@@ -231,16 +365,24 @@ const SettingsManagement: React.FC = () => {
     setSaveStatus('saving');
 
     try {
-      // Here you would save to your backend/database
-      const allSettings = {
-        store: storeSettings,
-        payment: paymentSettings,
+      // Card-gateway secrets are not used by the app; never store them.
+      const {
+        stripeSecretKey,
+        squareAccessToken,
+        paypalClientSecret,
+        ...safePayment
+      } = paymentSettings;
+      await window.api.saveAppSettings({
+        store: { ...storeSettings, taxRate: Number(storeSettings.taxRate) || 0 },
+        payment: safePayment,
         printer: printerSettings,
-        sync: syncSettings,
+        sync: {
+          ...syncSettings,
+          // Offline mode simply turns automatic sync off.
+          autoSync: syncSettings.autoSync && !syncSettings.offlineMode,
+        },
         notifications: notificationSettings,
-      };
-
-      console.log('Saving settings:', allSettings);
+      });
 
       await window.api.updateMarketPrices({
         ...marketPrices,
@@ -248,32 +390,33 @@ const SettingsManagement: React.FC = () => {
       });
       setMarketPricesUpdatedAt(new Date());
 
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
       setSaveStatus('saved');
       setTimeout(() => setSaveStatus('idle'), 2000);
     } catch (error) {
       console.error('Error saving settings:', error);
+      alert(errorMessage(error, 'Could not save settings.'));
       setSaveStatus('error');
       setTimeout(() => setSaveStatus('idle'), 3000);
     }
   };
 
+  // Saves the printer settings first so the test uses what is on screen.
   const testPrinter = async () => {
     try {
-      console.log('Testing printer connection...', printerSettings);
-      alert('Test print sent to printer!');
+      await window.api.saveAppSettings({ printer: printerSettings });
+      await window.api.testPrint();
+      alert('Test page sent to the printer.');
     } catch (error) {
       console.error('Printer test failed:', error);
-      alert('Printer test failed. Please check your settings.');
+      alert(errorMessage(error, 'Printer test failed. Please check your settings.'));
     }
   };
 
   const testPayment = async (provider: string) => {
     try {
-      console.log(`Testing ${provider} connection...`);
-      alert(`${provider} connection test successful!`);
+      alert(
+        `${provider} is not connected to checkout yet. Card payments are not processed by this app.`,
+      );
     } catch (error) {
       console.error(`${provider} test failed:`, error);
       alert(
@@ -970,6 +1113,75 @@ const SettingsManagement: React.FC = () => {
                       </button>
                     </div>
                   )}
+
+                  {!printerSettings.thermalPrinterEnabled && (
+                    <div className="p-4 border border-gray-200 rounded-lg space-y-4">
+                      <div>
+                        <h3 className="font-medium">System printer</h3>
+                        <p className="text-sm text-gray-600">
+                          Used when the network thermal printer is off. Works
+                          with USB receipt printers installed in the
+                          operating system.
+                        </p>
+                      </div>
+                      <select
+                        value={printerSettings.systemPrinterName}
+                        onChange={(e) =>
+                          setPrinterSettings((prev) => ({
+                            ...prev,
+                            systemPrinterName: e.target.value,
+                          }))
+                        }
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                      >
+                        <option value="">Default printer</option>
+                        {printers.map((pr) => (
+                          <option key={pr.name} value={pr.name}>
+                            {pr.displayName || pr.name}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="grid grid-cols-2 gap-4">
+                        <label className="text-sm text-gray-700">
+                          Paper width
+                          <select
+                            value={printerSettings.paperWidth}
+                            onChange={(e) =>
+                              setPrinterSettings((prev) => ({
+                                ...prev,
+                                paperWidth: Number(e.target.value),
+                              }))
+                            }
+                            className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg"
+                          >
+                            <option value={58}>58 mm</option>
+                            <option value={80}>80 mm</option>
+                          </select>
+                        </label>
+                        <label className="flex items-center text-sm text-gray-700 mt-6">
+                          <input
+                            type="checkbox"
+                            checked={printerSettings.silentPrint}
+                            onChange={(e) =>
+                              setPrinterSettings((prev) => ({
+                                ...prev,
+                                silentPrint: e.target.checked,
+                              }))
+                            }
+                            className="h-4 w-4 mr-2"
+                          />
+                          Print without dialog
+                        </label>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={testPrinter}
+                        className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                      >
+                        Test Printer
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -982,6 +1194,85 @@ const SettingsManagement: React.FC = () => {
                   Sync & Backup Settings
                 </h2>
                 <div className="space-y-6">
+                  <div className="p-4 border border-gray-200 rounded-lg space-y-3">
+                    <div>
+                      <h3 className="font-medium">Cloud database (MongoDB Atlas)</h3>
+                      <p className="text-sm text-gray-600">
+                        {cloud?.configured
+                          ? `Connected to ${cloud.host} / ${cloud.dbName}${
+                              cloud.source === 'env' ? ' (from .env file)' : ''
+                            }`
+                          : 'Not set up. Sales still work offline; data stays on this computer.'}
+                      </p>
+                    </div>
+                    <label className="block text-sm text-gray-700">
+                      Connection string
+                      <input
+                        type="password"
+                        autoComplete="off"
+                        value={cloudUri}
+                        onChange={(e) => setCloudUri(e.target.value)}
+                        placeholder={
+                          cloud?.configured
+                            ? 'Saved (enter a new one to replace it)'
+                            : 'mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/'
+                        }
+                        className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg font-mono text-xs"
+                      />
+                    </label>
+                    <label className="block text-sm text-gray-700">
+                      Database name
+                      <input
+                        type="text"
+                        value={cloudDb}
+                        onChange={(e) => setCloudDb(e.target.value)}
+                        className="mt-1 w-64 block px-3 py-2 border border-gray-300 rounded-lg"
+                      />
+                    </label>
+                    <p className="text-xs text-gray-500">
+                      Use a database user with read/write access to this
+                      database only. The connection string is stored
+                      encrypted on this computer.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={testCloud}
+                        disabled={cloudBusy}
+                        className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                      >
+                        Test connection
+                      </button>
+                      <button
+                        type="button"
+                        onClick={saveCloud}
+                        disabled={cloudBusy}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
+                      >
+                        Save connection
+                      </button>
+                      <button
+                        type="button"
+                        onClick={restoreFromCloud}
+                        disabled={cloudBusy || !cloud?.configured}
+                        className="px-4 py-2 border border-orange-300 text-orange-700 rounded-lg hover:bg-orange-50 disabled:opacity-50"
+                      >
+                        Restore everything from cloud
+                      </button>
+                    </div>
+                    {cloudMsg && (
+                      <div
+                        className={`text-sm p-2 rounded ${
+                          cloudMsg.ok
+                            ? 'bg-green-50 text-green-800'
+                            : 'bg-red-50 text-red-800'
+                        }`}
+                      >
+                        {cloudMsg.text}
+                      </div>
+                    )}
+                  </div>
+
                   <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                     <div>
                       <h3 className="font-medium">Auto Sync</h3>
@@ -1029,34 +1320,77 @@ const SettingsManagement: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                    <div>
-                      <h3 className="font-medium">Cloud Backup</h3>
-                      <p className="text-sm text-gray-600">
-                        Backup data to cloud storage
-                      </p>
+                  <div className="p-4 border border-gray-200 rounded-lg space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="font-medium">Local backup</h3>
+                        <p className="text-sm text-gray-600">
+                          Automatic daily copy of the database on this
+                          computer, plus manual backup and restore.
+                        </p>
+                      </div>
+                      <label className="flex items-center text-sm">
+                        <input
+                          type="checkbox"
+                          checked={syncSettings.localAutoBackup}
+                          onChange={(e) =>
+                            setSyncSettings((prev) => ({
+                              ...prev,
+                              localAutoBackup: e.target.checked,
+                            }))
+                          }
+                          className="h-4 w-4 mr-2"
+                        />
+                        Daily auto backup
+                      </label>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
+                    <label className="block text-sm text-gray-700">
+                      Keep automatic backups for (days)
                       <input
-                        type="checkbox"
-                        checked={syncSettings.cloudBackup}
+                        type="number"
+                        min={1}
+                        value={syncSettings.backupRetentionDays}
                         onChange={(e) =>
                           setSyncSettings((prev) => ({
                             ...prev,
-                            cloudBackup: e.target.checked,
+                            backupRetentionDays: Number(e.target.value) || 14,
                           }))
                         }
-                        className="sr-only peer"
+                        className="mt-1 w-32 px-3 py-2 border border-gray-300 rounded-lg block"
                       />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                     </label>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={createBackup}
+                        disabled={backupBusy}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
+                      >
+                        Back up now...
+                      </button>
+                      <button
+                        type="button"
+                        onClick={restoreBackup}
+                        disabled={backupBusy}
+                        className="px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 disabled:opacity-50"
+                      >
+                        Restore from backup...
+                      </button>
+                    </div>
+                    {backups.length > 0 && (
+                      <div className="text-xs text-gray-600">
+                        Latest automatic backup:{' '}
+                        {new Date(backups[0].createdAt).toLocaleString()} (
+                        {backups.length} kept)
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                     <div>
                       <h3 className="font-medium">Offline Mode</h3>
                       <p className="text-sm text-gray-600">
-                        Force offline operation (no sync attempts)
+                        Work offline only (turns automatic cloud sync off)
                       </p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -1080,24 +1414,9 @@ const SettingsManagement: React.FC = () => {
                       Conflict Resolution
                     </label>
                     <p className="text-sm text-gray-600 mb-3">
-                      How to handle data conflicts when syncing
+                      Sync currently keeps the most recently changed copy of
+                      each record (last change wins).
                     </p>
-                    <select
-                      value={syncSettings.conflictResolution}
-                      onChange={(e) =>
-                        setSyncSettings((prev) => ({
-                          ...prev,
-                          conflictResolution: e.target.value as any,
-                        }))
-                      }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="server_wins">
-                        Server Wins (recommended)
-                      </option>
-                      <option value="local_wins">Local Wins</option>
-                      <option value="manual">Manual Resolution</option>
-                    </select>
                   </div>
 
                   <div className="border-t border-gray-200 pt-4">

@@ -12,6 +12,7 @@ import {
   DocumentTextIcon,
   ClockIcon,
 } from '@heroicons/react/24/outline';
+import { errorMessage } from '../../utils/errors';
 
 // interface Transaction {
 //   id: string;
@@ -26,6 +27,7 @@ import {
 import { Transaction, PaymentRecord } from '../../types/core';
 
 interface Customer {
+  farmerPayableBalance?: number;
   id: string;
   type: string;
   businessName?: string;
@@ -144,29 +146,14 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
     }
 
     try {
-      const paymentRecord = {
+      await window.api.recordCustomerPayment({
+        customerId,
         type: 'CUSTOMER_PAYMENT',
         amount: paymentAmount,
-        customer: {
-          connect: { id: customerId },
-        },
-        paymentMethod: paymentMethod,
-        paymentDate: new Date(),
-        staff: {
-          connect: { id: staffId },
-        },
+        paymentMethod,
         referenceNumber: paymentReference || undefined,
         notes: paymentNotes || undefined,
-      };
-
-      await window.api.createPaymentRecordData(paymentRecord);
-
-      // Update customer credit balance
-      const updatedCustomer = {
-        ...customer!,
-        creditBalance: customer!.creditBalance - paymentAmount,
-      };
-      await window.api.updateCustomer(updatedCustomer);
+      });
       await refreshCustomerData();
       setPaymentAmount(0);
       setPaymentReference('');
@@ -176,7 +163,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
       alert('Payment received successfully!');
     } catch (error) {
       console.error('Error processing payment:', error);
-      alert('Failed to process payment. Please try again.');
+      alert(errorMessage(error, 'Failed to process payment. Please try again.'));
     }
   };
 
@@ -189,34 +176,14 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
     }
 
     try {
-      const paymentRecord = {
+      await window.api.recordCustomerPayment({
+        customerId,
         type: 'EGG_PAYMENT',
         amount: paymentAmount,
-        customer: {
-          connect: { id: customerId },
-        },
-        paymentMethod: paymentMethod,
-        paymentDate: new Date(),
-        staff: {
-          connect: { id: staffId },
-        },
+        paymentMethod,
         referenceNumber: paymentReference || undefined,
         notes: paymentNotes || undefined,
-      };
-
-      await window.api.createPaymentRecordData(paymentRecord);
-
-      // Refresh data
-      const customerData = await window.api.getCustomerDetail(customerId);
-      setCustomer(customerData);
-
-      // Update customer credit balance
-      const updatedCustomer = {
-        ...customer!,
-        creditBalance: customer!.creditBalance + paymentAmount,
-      };
-
-      await window.api.updateCustomer(updatedCustomer);
+      });
       await refreshCustomerData();
 
       // Reset form and close modal
@@ -228,7 +195,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
       alert('Farmer payment processed successfully!');
     } catch (error) {
       console.error('Error processing farmer payment:', error);
-      alert('Failed to process payment. Please try again.');
+      alert(errorMessage(error, 'Failed to process payment. Please try again.'));
     }
   };
 
@@ -241,34 +208,14 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
     }
 
     try {
-      const paymentRecord = {
+      await window.api.recordCustomerPayment({
+        customerId,
         type: 'DEBIT',
         amount: debitAmount,
-        customer: {
-          connect: { id: customerId },
-        },
-        paymentMethod: paymentMethod,
-        paymentDate: new Date(),
-        staff: {
-          connect: { id: staffId },
-        },
+        paymentMethod,
         referenceNumber: paymentReference || undefined,
         notes: paymentNotes || undefined,
-      };
-
-      await window.api.createPaymentRecordData(paymentRecord);
-
-      // Refresh data
-      const customerData = await window.api.getCustomerDetail(customerId);
-      setCustomer(customerData);
-
-      // Update customer credit balance
-      const updatedCustomer = {
-        ...customer!,
-        creditBalance: customer!.creditBalance + debitAmount,
-      };
-
-      await window.api.updateCustomer(updatedCustomer);
+      });
       await refreshCustomerData();
 
       // Reset form and close modal
@@ -281,7 +228,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
       // window.location.reload();
     } catch (error) {
       console.error('Error processing farmer payment:', error);
-      alert('Failed to process payment. Please try again.');
+      alert(errorMessage(error, 'Failed to process payment. Please try again.'));
     }
   };
 

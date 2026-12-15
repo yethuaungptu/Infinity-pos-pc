@@ -10,6 +10,7 @@ import { execSync, spawn } from 'child_process';
 import ReactRefreshWebpackPlugin from '@pmmmwh/react-refresh-webpack-plugin';
 import baseConfig from './webpack.config.base.js';
 import webpackPaths from './webpack.paths.js';
+import { rendererModuleRules } from './webpack.config.renderer.rules.js';
 import checkNodeEnv from '../scripts/check-node-env.js';
 
 // When an ESLint server is running, we can't set the NODE_ENV so we'll check if it's
@@ -32,10 +33,10 @@ if (
 ) {
   console.log(
     chalk.black.bgYellow.bold(
-      'The DLL files are missing. Sit back while we build them for you with "npm run build-dll"',
+      'The DLL files are missing. Building them now with "npm run build:dll".',
     ),
   );
-  execSync('npm run postinstall');
+  execSync('npm run build:dll', { stdio: 'inherit' });
 }
 
 const configuration: webpack.Configuration = {
@@ -61,59 +62,7 @@ const configuration: webpack.Configuration = {
   },
 
   module: {
-    rules: [
-      {
-        test: /\.s?(c|a)ss$/,
-        use: [
-          'style-loader',
-          {
-            loader: 'css-loader',
-            options: {
-              modules: true,
-              sourceMap: true,
-              importLoaders: 1,
-            },
-          },
-          'sass-loader',
-        ],
-        include: /\.module\.s?(c|a)ss$/,
-      },
-
-      {
-        test: /\.s?css$/,
-        use: ['style-loader', 'css-loader', 'sass-loader', 'postcss-loader'],
-        exclude: /\.module\.s?(c|a)ss$/,
-      },
-      // Fonts
-      {
-        test: /\.(woff|woff2|eot|ttf|otf)$/i,
-        type: 'asset/resource',
-      },
-      // Images
-      {
-        test: /\.(png|jpg|jpeg|gif)$/i,
-        type: 'asset/resource',
-      },
-      // SVG
-      {
-        test: /\.svg$/,
-        use: [
-          {
-            loader: '@svgr/webpack',
-            options: {
-              prettier: false,
-              svgo: false,
-              svgoConfig: {
-                plugins: [{ removeViewBox: false }],
-              },
-              titleProp: true,
-              ref: true,
-            },
-          },
-          'file-loader',
-        ],
-      },
-    ],
+    rules: rendererModuleRules,
   },
   plugins: [
     ...(skipDLLs
