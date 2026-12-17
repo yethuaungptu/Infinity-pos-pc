@@ -6,3 +6,67 @@
 * {
   text-decoration: none !important;
 }
+
+/* Form controls: a select box is drawn by the operating system unless its
+   native look is turned off, and then it ignores the line height and
+   padding that size the text boxes, so the two came out at different
+   heights (worse on macOS and in Myanmar). With the native look off, a
+   select is sized exactly like an input of the same classes; the arrow is
+   drawn here instead. In the base layer, so Tailwind classes still win. */
+@layer base {
+  select:not([multiple]):not([size]) {
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3e%3cpath d='M6 8l4 4 4-4' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.55rem center;
+    background-size: 1.15em 1.15em;
+    line-height: inherit;
+  }
+
+  select,
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']) {
+    line-height: inherit;
+  }
+
+  /* Date and time boxes add inner padding of their own. */
+  input[type='date']::-webkit-datetime-edit,
+  input[type='time']::-webkit-datetime-edit,
+  input[type='datetime-local']::-webkit-datetime-edit {
+    padding: 0;
+  }
+  input[type='date']::-webkit-datetime-edit-fields-wrapper,
+  input[type='time']::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* Room for the arrow, whatever padding class the select has (outside the
+   layer on purpose, so it beats px-* classes). */
+select:not([multiple]):not([size]) {
+  padding-right: 2rem;
+}
+
+/* Myanmar (Burmese) interface: a font with Myanmar Unicode glyphs, and more
+   line height, because Myanmar letters have tall stacked marks. */
+html[lang='my'] body,
+html[lang='my'] button,
+html[lang='my'] input,
+html[lang='my'] select,
+html[lang='my'] textarea {
+  font-family: 'Noto Sans Myanmar', 'Myanmar Text', 'Myanmar Sangam MN', 'Padauk',
+    'Pyidaungsu', system-ui, sans-serif;
+}
+html[lang='my'] body {
+  line-height: 1.8;
+}
+html[lang='my'] .truncate {
+  /* keep stacked marks from being cut off */
+  padding-block: 0.15em;
+}

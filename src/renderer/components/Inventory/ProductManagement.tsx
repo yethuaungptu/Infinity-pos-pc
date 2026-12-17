@@ -13,6 +13,7 @@ import {
 import { Product } from '../../types/core';
 import AddProductModal from './AddProductModal';
 import ImportVendorModal from './ImportVendorModal';
+import { tr } from '../../i18n';
 
 interface TypeData {
   id: string;
@@ -182,23 +183,23 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
       closeModal();
       alert(
         editingProduct
-          ? 'Product updated successfully!'
-          : 'Product created successfully!',
+          ? tr("Product updated successfully!")
+          : tr("Product created successfully!"),
       );
     } catch (error) {
       console.error('Error saving product:', error);
-      alert('Failed to save product. Please try again.');
+      alert(tr("Failed to save product. Please try again."));
     }
   };
 
   const handleDelete = async (productId: string) => {
-    if (window.confirm('Are you sure you want to delete this product?')) {
+    if (window.confirm(tr("Are you sure you want to delete this product?"))) {
       try {
         setProducts((prev) => prev.filter((p) => p.id !== productId));
-        alert('Product deleted successfully!');
+        alert(tr("Product deleted successfully!"));
       } catch (error) {
         console.error('Error deleting product:', error);
-        alert('Failed to delete product. Please try again.');
+        alert(tr("Failed to delete product. Please try again."));
       }
     }
   };
@@ -234,7 +235,7 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
 
   const addImportItem = (product: Product) => {
     if (importItems.find((item) => item.productId === product.id)) {
-      alert('Product already added to import list');
+      alert(tr("Product already added to import list"));
       return;
     }
     setImportItems((prev) => [
@@ -276,7 +277,7 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
   const handleSubmitPurchaseOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedVendor || importItems.length === 0) {
-      alert('Please select a vendor and add products');
+      alert(tr("Please select a vendor and add products"));
       return;
     }
     try {
@@ -314,11 +315,11 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
       };
       console.log('Creating purchase order:', purchaseOrder);
       await window.api.createPurchaseData(purchaseOrder);
-      alert('Purchase order created successfully!');
+      alert(tr("Purchase order created successfully!"));
       setShowImportModal(false);
     } catch (error) {
       console.error('Error creating purchase order:', error);
-      alert('Failed to create purchase order. Please try again.');
+      alert(tr("Failed to create purchase order. Please try again."));
     }
   };
 
@@ -351,10 +352,10 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
-              Product Management
+              {tr("Product Management")}
             </h1>
             <p className="text-gray-600">
-              Manage your inventory and product catalog
+              {tr("Manage your inventory and product catalog")}
             </p>
           </div>
           <div className="flex space-x-3">
@@ -366,21 +367,21 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
               className="bg-purple-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-purple-700 flex items-center"
             >
               <TruckIcon className="w-5 h-5 mr-2" />
-              View Purchase Orders
+              {tr("View Purchase Orders")}
             </button>
             <button
               onClick={openImportModal}
               className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700 flex items-center"
             >
               <TruckIcon className="w-5 h-5 mr-2" />
-              Import from Vendor
+              {tr("Import from Vendor")}
             </button>
             <button
               onClick={() => openModal()}
               className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 flex items-center"
             >
               <PlusIcon className="w-5 h-5 mr-2" />
-              Add Product
+              {tr("Add Product")}
             </button>
           </div>
         </div>
@@ -390,25 +391,25 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
             <h3 className="text-lg font-semibold text-gray-900">
               {products.length}
             </h3>
-            <p className="text-gray-600">Total Products</p>
+            <p className="text-gray-600">{tr("Total Products")}</p>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <h3 className="text-lg font-semibold text-green-600">
               {products.filter((p) => p.active).length}
             </h3>
-            <p className="text-gray-600">Active Products</p>
+            <p className="text-gray-600">{tr("Active Products")}</p>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <h3 className="text-lg font-semibold text-red-600">
               {lowStockCount}
             </h3>
-            <p className="text-gray-600">Low Stock Alerts</p>
+            <p className="text-gray-600">{tr("Low Stock Alerts")}</p>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <h3 className="text-lg font-semibold text-blue-600">
               {typeData.length}
             </h3>
-            <p className="text-gray-600">Product Types</p>
+            <p className="text-gray-600">{tr("Product Types")}</p>
           </div>
         </div>
 
@@ -417,7 +418,7 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
             <MagnifyingGlassIcon className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
             <input
               type="text"
-              placeholder="Search products..."
+              placeholder={tr("Search products...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -428,7 +429,7 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
             onChange={(e) => setSelectedType(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            <option value="all">All Types</option>
+            <option value="all">{tr("All Types")}</option>
             {typeData.map((type) => (
               <option key={type.id} value={type.name}>
                 {type.name}
@@ -444,10 +445,10 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
             }}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            <option value="name-asc">Name (A-Z)</option>
-            <option value="name-desc">Name (Z-A)</option>
-            <option value="stock-asc">Stock (Low-High)</option>
-            <option value="stock-desc">Stock (High-Low)</option>
+            <option value="name-asc">{tr("Name (A-Z)")}</option>
+            <option value="name-desc">{tr("Name (Z-A)")}</option>
+            <option value="stock-asc">{tr("Stock (Low-High)")}</option>
+            <option value="stock-desc">{tr("Stock (High-Low)")}</option>
           </select>
         </div>
       </div>
@@ -458,31 +459,31 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Product
+                  {tr("Product")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   SKU
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Cost Price
+                  {tr("Cost Price")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Selling Price
+                  {tr("Selling Price")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Wholesale Price
+                  {tr("Wholesale Price")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Stock
+                  {tr("Stock")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Type
+                  {tr("Type")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
+                  {tr("Status")}
                 </th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
+                  {tr("Actions")}
                 </th>
               </tr>
             </thead>
@@ -533,7 +534,7 @@ const ProductManagement: React.FC<ProductManagementProps> = ({
                     <span
                       className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${product.active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
                     >
-                      {product.active ? 'Active' : 'Inactive'}
+                      {product.active ? tr("Active") : tr("Inactive")}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">

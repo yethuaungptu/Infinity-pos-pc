@@ -12,6 +12,9 @@ import {
 } from '@heroicons/react/24/outline';
 
 import { ProfitLossData, CashFlowForecast } from '../../types/core';
+import { tr } from '../../i18n';
+import PdfExportButton from '../PdfExportButton';
+import { PdfReport, money, minus, dateText } from '../../utils/pdf';
 
 interface FinancialSummary {
   period: 'weekly' | 'monthly';
@@ -80,7 +83,7 @@ const FinancialDashboard: React.FC = () => {
       } catch (error) {
         console.error('Failed to load financial dashboard:', error);
         if (isMounted) {
-          setErrorMessage('Failed to load financial dashboard data.');
+          setErrorMessage(tr("Failed to load financial dashboard data."));
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -117,12 +120,80 @@ const FinancialDashboard: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const buildPdf = (): PdfReport => {
+    const f = financialData as FinancialSummary;
+    const c = cashFlowData as any;
+    const pct = (part: number, whole: number) => (whole ? `${((part / whole) * 100).toFixed(1)}%` : '');
+    const periodName = f.period === 'weekly' ? tr("Weekly") : tr("Monthly");
+    return {
+      title: tr("Financial Report"),
+      subtitle: `${periodName} · ${dateText(f.startDate)} – ${dateText(f.endDate)}`,
+      filename: `financial_report_${f.period}_${new Date(f.startDate).toISOString().slice(0, 10)}`,
+      summary: [
+        { label: tr("Total Revenue"), value: money(f.revenue.total) },
+        { label: tr("Gross Profit"), value: money(f.profit.gross) },
+        { label: tr("Net Profit"), value: money(f.profit.net) },
+        { label: tr("Profit Margin"), value: `${f.profit.margin}%` },
+      ],
+      sections: [
+        {
+          title: tr("Revenue Breakdown"),
+          columns: [{ label: '' }, { label: tr("Amount"), align: 'right' }, { label: '%', align: 'right' }],
+          rows: [
+            [tr("Farmer Sales"), money(f.revenue.farmerSales), pct(f.revenue.farmerSales, f.revenue.total)],
+            [tr("Regular Customer Sales"), money(f.revenue.regularSales), pct(f.revenue.regularSales, f.revenue.total)],
+            [tr("Egg Sales"), money(f.revenue.eggSales), pct(f.revenue.eggSales, f.revenue.total)],
+          ],
+          footer: [tr("Total Revenue"), money(f.revenue.total), ''],
+        },
+        {
+          title: tr("Cost Breakdown"),
+          columns: [{ label: '' }, { label: tr("Amount"), align: 'right' }, { label: '%', align: 'right' }],
+          rows: [
+            [tr("Feed Purchases"), money(f.costs.feedPurchases), pct(f.costs.feedPurchases, f.costs.total)],
+            [tr("Medicine Purchases"), money(f.costs.medicinePurchases), pct(f.costs.medicinePurchases, f.costs.total)],
+            [tr("Egg Purchases"), money(f.costs.eggPurchases), pct(f.costs.eggPurchases, f.costs.total)],
+            [tr("Salaries"), money(f.costs.salaries), pct(f.costs.salaries, f.costs.total)],
+            [tr("Operating Expenses"), money(f.costs.operating), pct(f.costs.operating, f.costs.total)],
+          ],
+          footer: [tr("Total"), money(f.costs.total), ''],
+        },
+        {
+          title: tr("Profit"),
+          pairs: [
+            { label: tr("Total Revenue"), value: money(f.revenue.total) },
+            { label: tr("Gross Profit"), value: money(f.profit.gross) },
+            { label: tr("Net Profit"), value: money(f.profit.net) },
+            { label: tr("Profit Margin"), value: `${f.profit.margin}%` },
+            { label: tr("Revenue change vs previous period"), value: `${f.comparison.revenueChange}%` },
+          ],
+        },
+        {
+          title: tr("Cash Flow"),
+          columns: [{ label: '' }, { label: tr("Amount"), align: 'right' }],
+          rows: [
+            [tr("Customer Payments"), money(c.expectedInflows.customerPayments)],
+            [tr("Egg Sales"), money(c.expectedInflows.eggSales)],
+            [tr("Cash Sales"), money(c.expectedInflows.cashSales)],
+            [tr("Total Inflows"), money(c.expectedInflows.total)],
+            [tr("Vendor Payments"), minus(c.expectedOutflows.vendorPayments)],
+            [tr("Egg Purchases"), minus(c.expectedOutflows.eggPurchases)],
+            [tr("Salaries"), minus(c.expectedOutflows.salaries)],
+            [tr("Operating Expenses"), minus(c.expectedOutflows.operatingExpenses)],
+            [tr("Total Outflows"), minus(c.expectedOutflows.total)],
+          ],
+          footer: [tr("Net Cash Flow"), money(c.netCashFlow)],
+        },
+      ],
+    };
+  };
+
   if (errorMessage && !loading) {
     return (
       <div className="p-6 bg-gray-50 min-h-screen">
         <div className="max-w-xl mx-auto bg-white rounded-lg shadow p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-2">
-            Financial Dashboard
+            {tr("Financial Dashboard")}
           </h2>
           <p className="text-red-600">{errorMessage}</p>
         </div>
@@ -135,7 +206,7 @@ const FinancialDashboard: React.FC = () => {
       <div className="p-6 bg-gray-50 min-h-screen">
         <div className="flex items-center justify-center h-96">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <span className="ml-4 text-gray-600">Loading financial data...</span>
+          <span className="ml-4 text-gray-600">{tr("Loading financial data...")}</span>
         </div>
       </div>
     );
@@ -148,10 +219,10 @@ const FinancialDashboard: React.FC = () => {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
-              Financial Dashboard
+              {tr("Financial Dashboard")}
             </h1>
             <p className="text-gray-600">
-              Profit & Loss Analysis and Cash Flow Forecasting
+              {tr("Profit & Loss Analysis and Cash Flow Forecasting")}
             </p>
           </div>
           <div className="flex items-center space-x-4">
@@ -160,8 +231,9 @@ const FinancialDashboard: React.FC = () => {
               className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700 flex items-center"
             >
               <DocumentArrowDownIcon className="w-5 h-5 mr-2" />
-              Export Report
+              {tr("Export Report")}
             </button>
+            <PdfExportButton build={buildPdf} />
           </div>
         </div>
 
@@ -182,7 +254,7 @@ const FinancialDashboard: React.FC = () => {
                   : 'text-gray-700 hover:bg-gray-100'
               }`}
             >
-              Weekly
+              {tr("Weekly")}
             </button>
             <button
               onClick={() => setSelectedPeriod('monthly')}
@@ -192,7 +264,7 @@ const FinancialDashboard: React.FC = () => {
                   : 'text-gray-700 hover:bg-gray-100'
               }`}
             >
-              Monthly
+              {tr("Monthly")}
             </button>
           </div>
 
@@ -222,7 +294,7 @@ const FinancialDashboard: React.FC = () => {
               <CurrencyDollarIcon className="h-8 w-8 text-green-600" />
             </div>
             <div className="ml-4 flex-1">
-              <p className="text-sm font-medium text-gray-600">Total Revenue</p>
+              <p className="text-sm font-medium text-gray-600">{tr("Total Revenue")}</p>
               <p className="text-2xl font-bold text-gray-900">
                 {financialData.revenue.total.toLocaleString()} MMK
               </p>
@@ -239,7 +311,7 @@ const FinancialDashboard: React.FC = () => {
                       : 'text-red-600'
                   }`}
                 >
-                  {Math.abs(financialData.comparison.revenueChange)}% vs last{' '}
+                  {Math.abs(financialData.comparison.revenueChange)}{tr("% vs last")}{' '}
                   {selectedPeriod}
                 </span>
               </div>
@@ -253,16 +325,16 @@ const FinancialDashboard: React.FC = () => {
               <ChartBarIcon className="h-8 w-8 text-blue-600" />
             </div>
             <div className="ml-4 flex-1">
-              <p className="text-sm font-medium text-gray-600">Gross Profit</p>
+              <p className="text-sm font-medium text-gray-600">{tr("Gross Profit")}</p>
               <p className="text-2xl font-bold text-gray-900">
                 {financialData.profit.gross.toLocaleString()} MMK
               </p>
               <p className="text-sm text-gray-500 mt-1">
                 {(
-                  (financialData.profit.gross / financialData.revenue.total) *
+                  (financialData.profit.gross / (financialData.revenue.total || 1)) *
                   100
                 ).toFixed(1)}
-                % margin
+                {tr("% margin")}
               </p>
             </div>
           </div>
@@ -274,14 +346,14 @@ const FinancialDashboard: React.FC = () => {
               <ArrowTrendingUpIcon className="h-8 w-8 text-purple-600" />
             </div>
             <div className="ml-4 flex-1">
-              <p className="text-sm font-medium text-gray-600">Net Profit</p>
+              <p className="text-sm font-medium text-gray-600">{tr("Net Profit")}</p>
               <p className="text-2xl font-bold text-gray-900">
                 {financialData.profit.net.toLocaleString()} MMK
               </p>
               <div className="flex items-center mt-1">
                 <ArrowTrendingUpIcon className="h-4 w-4 text-green-500" />
                 <span className="ml-1 text-sm text-green-600">
-                  {financialData.comparison.profitChange}% vs last{' '}
+                  {financialData.comparison.profitChange}{tr("% vs last")}{' '}
                   {selectedPeriod}
                 </span>
               </div>
@@ -295,11 +367,11 @@ const FinancialDashboard: React.FC = () => {
               <ClockIcon className="h-8 w-8 text-orange-600" />
             </div>
             <div className="ml-4 flex-1">
-              <p className="text-sm font-medium text-gray-600">Profit Margin</p>
+              <p className="text-sm font-medium text-gray-600">{tr("Profit Margin")}</p>
               <p className="text-2xl font-bold text-gray-900">
                 {financialData.profit.margin}%
               </p>
-              <p className="text-sm text-gray-500 mt-1">Target: 20%</p>
+              <p className="text-sm text-gray-500 mt-1">{tr("Target: 20%")}</p>
             </div>
           </div>
         </div>
@@ -310,7 +382,7 @@ const FinancialDashboard: React.FC = () => {
         <div className="bg-white rounded-lg shadow">
           <div className="px-6 py-4 border-b border-gray-200">
             <h3 className="text-lg font-medium text-gray-900">
-              Revenue Breakdown
+              {tr("Revenue Breakdown")}
             </h3>
           </div>
           <div className="p-6">
@@ -318,7 +390,7 @@ const FinancialDashboard: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <div className="w-4 h-4 bg-green-500 rounded mr-3"></div>
-                  <span className="text-gray-700">Farmer Sales</span>
+                  <span className="text-gray-700">{tr("Farmer Sales")}</span>
                 </div>
                 <div className="text-right">
                   <div className="font-medium">
@@ -327,7 +399,7 @@ const FinancialDashboard: React.FC = () => {
                   <div className="text-sm text-gray-500">
                     {(
                       (financialData.revenue.farmerSales /
-                        financialData.revenue.total) *
+                        (financialData.revenue.total || 1)) *
                       100
                     ).toFixed(1)}
                     %
@@ -338,7 +410,7 @@ const FinancialDashboard: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <div className="w-4 h-4 bg-blue-500 rounded mr-3"></div>
-                  <span className="text-gray-700">Regular Customer Sales</span>
+                  <span className="text-gray-700">{tr("Regular Customer Sales")}</span>
                 </div>
                 <div className="text-right">
                   <div className="font-medium">
@@ -347,7 +419,7 @@ const FinancialDashboard: React.FC = () => {
                   <div className="text-sm text-gray-500">
                     {(
                       (financialData.revenue.regularSales /
-                        financialData.revenue.total) *
+                        (financialData.revenue.total || 1)) *
                       100
                     ).toFixed(1)}
                     %
@@ -358,7 +430,7 @@ const FinancialDashboard: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <div className="w-4 h-4 bg-yellow-500 rounded mr-3"></div>
-                  <span className="text-gray-700">Egg Sales</span>
+                  <span className="text-gray-700">{tr("Egg Sales")}</span>
                 </div>
                 <div className="text-right">
                   <div className="font-medium">
@@ -367,7 +439,7 @@ const FinancialDashboard: React.FC = () => {
                   <div className="text-sm text-gray-500">
                     {(
                       (financialData.revenue.eggSales /
-                        financialData.revenue.total) *
+                        (financialData.revenue.total || 1)) *
                       100
                     ).toFixed(1)}
                     %
@@ -378,7 +450,7 @@ const FinancialDashboard: React.FC = () => {
 
             {/* Revenue Chart Placeholder */}
             <div className="mt-6 h-32 bg-gray-100 rounded-lg flex items-center justify-center">
-              <span className="text-gray-500">Revenue Chart Visualization</span>
+              <span className="text-gray-500">{tr("Revenue Chart Visualization")}</span>
             </div>
           </div>
         </div>
@@ -387,7 +459,7 @@ const FinancialDashboard: React.FC = () => {
         <div className="bg-white rounded-lg shadow">
           <div className="px-6 py-4 border-b border-gray-200">
             <h3 className="text-lg font-medium text-gray-900">
-              Cost Breakdown
+              {tr("Cost Breakdown")}
             </h3>
           </div>
           <div className="p-6">
@@ -395,7 +467,7 @@ const FinancialDashboard: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <div className="w-4 h-4 bg-red-500 rounded mr-3"></div>
-                  <span className="text-gray-700">Feed Purchases</span>
+                  <span className="text-gray-700">{tr("Feed Purchases")}</span>
                 </div>
                 <div className="text-right">
                   <div className="font-medium">
@@ -404,7 +476,7 @@ const FinancialDashboard: React.FC = () => {
                   <div className="text-sm text-gray-500">
                     {(
                       (financialData.costs.feedPurchases /
-                        financialData.costs.total) *
+                        (financialData.costs.total || 1)) *
                       100
                     ).toFixed(1)}
                     %
@@ -415,7 +487,7 @@ const FinancialDashboard: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <div className="w-4 h-4 bg-purple-500 rounded mr-3"></div>
-                  <span className="text-gray-700">Medicine Purchases</span>
+                  <span className="text-gray-700">{tr("Medicine Purchases")}</span>
                 </div>
                 <div className="text-right">
                   <div className="font-medium">
@@ -424,7 +496,7 @@ const FinancialDashboard: React.FC = () => {
                   <div className="text-sm text-gray-500">
                     {(
                       (financialData.costs.medicinePurchases /
-                        financialData.costs.total) *
+                        (financialData.costs.total || 1)) *
                       100
                     ).toFixed(1)}
                     %
@@ -435,7 +507,7 @@ const FinancialDashboard: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <div className="w-4 h-4 bg-orange-500 rounded mr-3"></div>
-                  <span className="text-gray-700">Egg Purchases</span>
+                  <span className="text-gray-700">{tr("Egg Purchases")}</span>
                 </div>
                 <div className="text-right">
                   <div className="font-medium">
@@ -444,7 +516,7 @@ const FinancialDashboard: React.FC = () => {
                   <div className="text-sm text-gray-500">
                     {(
                       (financialData.costs.eggPurchases /
-                        financialData.costs.total) *
+                        (financialData.costs.total || 1)) *
                       100
                     ).toFixed(1)}
                     %
@@ -455,7 +527,7 @@ const FinancialDashboard: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <div className="w-4 h-4 bg-gray-500 rounded mr-3"></div>
-                  <span className="text-gray-700">Operating Expenses</span>
+                  <span className="text-gray-700">{tr("Operating Expenses")}</span>
                 </div>
                 <div className="text-right">
                   <div className="font-medium">
@@ -468,7 +540,7 @@ const FinancialDashboard: React.FC = () => {
                     {(
                       ((financialData.costs.salaries +
                         financialData.costs.operating) /
-                        financialData.costs.total) *
+                        (financialData.costs.total || 1)) *
                       100
                     ).toFixed(1)}
                     %
@@ -479,7 +551,7 @@ const FinancialDashboard: React.FC = () => {
 
             {/* Cost Chart Placeholder */}
             <div className="mt-6 h-32 bg-gray-100 rounded-lg flex items-center justify-center">
-              <span className="text-gray-500">Cost Chart Visualization</span>
+              <span className="text-gray-500">{tr("Cost Chart Visualization")}</span>
             </div>
           </div>
         </div>
@@ -489,8 +561,9 @@ const FinancialDashboard: React.FC = () => {
       <div className="mt-6 bg-white rounded-lg shadow">
         <div className="px-6 py-4 border-b border-gray-200">
           <h3 className="text-lg font-medium text-gray-900">
-            Cash Flow Forecast - Next{' '}
-            {selectedPeriod === 'weekly' ? 'Week' : 'Month'}
+            {selectedPeriod === 'weekly'
+              ? tr("Cash Flow Forecast - Next Week")
+              : tr("Cash Flow Forecast - Next Month")}
           </h3>
         </div>
         <div className="p-6">
@@ -499,31 +572,31 @@ const FinancialDashboard: React.FC = () => {
             <div>
               <h4 className="font-medium text-gray-900 mb-4 flex items-center">
                 <ArrowTrendingUpIcon className="w-5 h-5 text-green-600 mr-2" />
-                Expected Inflows
+                {tr("Expected Inflows")}
               </h4>
               <div className="space-y-3">
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Customer Payments</span>
+                  <span className="text-gray-600">{tr("Customer Payments")}</span>
                   <span className="font-medium text-green-600">
                     {cashFlowData.expectedInflows.customerPayments.toLocaleString()}{' '}
                     MMK
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Egg Sales</span>
+                  <span className="text-gray-600">{tr("Egg Sales")}</span>
                   <span className="font-medium text-green-600">
                     {cashFlowData.expectedInflows.eggSales.toLocaleString()} MMK
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Cash Sales</span>
+                  <span className="text-gray-600">{tr("Cash Sales")}</span>
                   <span className="font-medium text-green-600">
                     {cashFlowData.expectedInflows.cashSales.toLocaleString()} MMK
                   </span>
                 </div>
                 <hr className="border-gray-200" />
                 <div className="flex justify-between font-bold">
-                  <span>Total Inflows</span>
+                  <span>{tr("Total Inflows")}</span>
                   <span className="text-green-600">
                     {cashFlowData.expectedInflows.total.toLocaleString()} MMK
                   </span>
@@ -535,31 +608,31 @@ const FinancialDashboard: React.FC = () => {
             <div>
               <h4 className="font-medium text-gray-900 mb-4 flex items-center">
                 <ArrowTrendingDownIcon className="w-5 h-5 text-red-600 mr-2" />
-                Expected Outflows
+                {tr("Expected Outflows")}
               </h4>
               <div className="space-y-3">
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Vendor Payments</span>
+                  <span className="text-gray-600">{tr("Vendor Payments")}</span>
                   <span className="font-medium text-red-600">
                     {cashFlowData.expectedOutflows.vendorPayments.toLocaleString()}{' '}
                     MMK
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Egg Purchases</span>
+                  <span className="text-gray-600">{tr("Egg Purchases")}</span>
                   <span className="font-medium text-red-600">
                     {cashFlowData.expectedOutflows.eggPurchases.toLocaleString()}{' '}
                     MMK
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Salaries</span>
+                  <span className="text-gray-600">{tr("Salaries")}</span>
                   <span className="font-medium text-red-600">
                     {cashFlowData.expectedOutflows.salaries.toLocaleString()} MMK
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Operating Expenses</span>
+                  <span className="text-gray-600">{tr("Operating Expenses")}</span>
                   <span className="font-medium text-red-600">
                     {cashFlowData.expectedOutflows.operatingExpenses.toLocaleString()}{' '}
                     MMK
@@ -567,7 +640,7 @@ const FinancialDashboard: React.FC = () => {
                 </div>
                 <hr className="border-gray-200" />
                 <div className="flex justify-between font-bold">
-                  <span>Total Outflows</span>
+                  <span>{tr("Total Outflows")}</span>
                   <span className="text-red-600">
                     {cashFlowData.expectedOutflows.total.toLocaleString()} MMK
                   </span>
@@ -579,17 +652,17 @@ const FinancialDashboard: React.FC = () => {
             <div>
               <h4 className="font-medium text-gray-900 mb-4 flex items-center">
                 <CurrencyDollarIcon className="w-5 h-5 text-blue-600 mr-2" />
-                Cash Position
+                {tr("Cash Position")}
               </h4>
               <div className="space-y-3">
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Opening Balance</span>
+                  <span className="text-gray-600">{tr("Opening Balance")}</span>
                   <span className="font-medium">
                     {cashFlowData.openingBalance.toLocaleString()} MMK
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Net Cash Flow</span>
+                  <span className="text-gray-600">{tr("Net Cash Flow")}</span>
                   <span
                     className={`font-medium ${
                       cashFlowData.netCashFlow >= 0
@@ -602,7 +675,7 @@ const FinancialDashboard: React.FC = () => {
                 </div>
                 <hr className="border-gray-200" />
                 <div className="flex justify-between font-bold text-lg">
-                  <span>Projected Balance</span>
+                  <span>{tr("Projected Balance")}</span>
                   <span
                     className={
                       cashFlowData.closingBalance >= 0
@@ -619,7 +692,7 @@ const FinancialDashboard: React.FC = () => {
                     <div className="flex items-center">
                       <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600 mr-2" />
                       <span className="text-yellow-800 text-sm font-medium">
-                        Low cash balance warning
+                        {tr("Low cash balance warning")}
                       </span>
                     </div>
                   </div>
@@ -630,7 +703,7 @@ const FinancialDashboard: React.FC = () => {
                     <div className="flex items-center">
                       <ExclamationTriangleIcon className="w-5 h-5 text-red-600 mr-2" />
                       <span className="text-red-800 text-sm font-medium">
-                        Negative cash flow - immediate attention required
+                        {tr("Negative cash flow - immediate attention required")}
                       </span>
                     </div>
                   </div>
@@ -645,7 +718,7 @@ const FinancialDashboard: React.FC = () => {
       <div className="mt-6 bg-white rounded-lg shadow">
         <div className="px-6 py-4 border-b border-gray-200">
           <h3 className="text-lg font-medium text-gray-900">
-            Recommended Actions
+            {tr("Recommended Actions")}
           </h3>
         </div>
         <div className="p-6">
@@ -655,11 +728,11 @@ const FinancialDashboard: React.FC = () => {
                 <div className="flex items-center">
                   <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600 mr-2" />
                   <span className="text-yellow-800 font-medium">
-                    Low Profit Margin
+                    {tr("Low Profit Margin")}
                   </span>
                 </div>
                 <p className="text-yellow-700 text-sm mt-1">
-                  Consider reviewing pricing strategy or reducing costs
+                  {tr("Consider reviewing pricing strategy or reducing costs")}
                 </p>
               </div>
             )}
@@ -669,11 +742,11 @@ const FinancialDashboard: React.FC = () => {
                 <div className="flex items-center">
                   <ExclamationTriangleIcon className="w-5 h-5 text-red-600 mr-2" />
                   <span className="text-red-800 font-medium">
-                    Negative Cash Flow
+                    {tr("Negative Cash Flow")}
                   </span>
                 </div>
                 <p className="text-red-700 text-sm mt-1">
-                  Focus on collecting receivables and managing payables
+                  {tr("Focus on collecting receivables and managing payables")}
                 </p>
               </div>
             )}
@@ -683,11 +756,11 @@ const FinancialDashboard: React.FC = () => {
                 <div className="flex items-center">
                   <CheckCircleIcon className="w-5 h-5 text-green-600 mr-2" />
                   <span className="text-green-800 font-medium">
-                    Strong Revenue Growth
+                    {tr("Strong Revenue Growth")}
                   </span>
                 </div>
                 <p className="text-green-700 text-sm mt-1">
-                  Consider expanding inventory to meet increased demand
+                  {tr("Consider expanding inventory to meet increased demand")}
                 </p>
               </div>
             )}
@@ -696,11 +769,11 @@ const FinancialDashboard: React.FC = () => {
               <div className="flex items-center">
                 <ChartBarIcon className="w-5 h-5 text-blue-600 mr-2" />
                 <span className="text-blue-800 font-medium">
-                  Regular Review
+                  {tr("Regular Review")}
                 </span>
               </div>
               <p className="text-blue-700 text-sm mt-1">
-                Schedule weekly financial reviews to track performance
+                {tr("Schedule weekly financial reviews to track performance")}
               </p>
             </div>
           </div>

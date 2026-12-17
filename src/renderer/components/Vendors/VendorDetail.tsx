@@ -14,6 +14,7 @@ import {
   XCircleIcon,
   TruckIcon,
 } from '@heroicons/react/24/outline';
+import { tr } from '../../i18n';
 
 interface Vendor {
   id: string;
@@ -185,7 +186,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-gray-600 animate-pulse">
-          Loading vendor details...
+          {tr("Loading vendor details...")}
         </div>
       </div>
     );
@@ -194,7 +195,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
   if (!vendor) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="text-red-600">Vendor not found</div>
+        <div className="text-red-600">{tr("Vendor not found")}</div>
       </div>
     );
   }
@@ -242,7 +243,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
           className="flex items-center text-gray-600 hover:text-gray-900 mb-4"
         >
           <ArrowLeftIcon className="w-5 h-5 mr-2" />
-          Back to Vendors
+          {tr("Back to Vendors")}
         </button>
 
         <div className="bg-white rounded-lg shadow p-6">
@@ -266,7 +267,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                         : 'bg-red-100 text-red-800'
                     }`}
                   >
-                    {vendor.active ? 'Active' : 'Inactive'}
+                    {vendor.active ? tr("Active") : tr("Inactive")}
                   </span>
                   <span
                     className={`px-3 py-1 rounded-full text-sm font-medium ${
@@ -276,15 +277,15 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                     }`}
                   >
                     {vendor.creditBalance > 0
-                      ? `${vendor.creditBalance.toLocaleString()} MMK Owed`
-                      : 'Paid Up'}
+                      ? tr("{0} MMK Owed", { 0: vendor.creditBalance.toLocaleString() })
+                      : tr("Paid Up")}
                   </span>
                 </div>
               </div>
             </div>
 
             <div className="text-right">
-              <div className="text-sm text-gray-600 mb-1">Vendor Since</div>
+              <div className="text-sm text-gray-600 mb-1">{tr("Vendor Since")}</div>
               <div className="text-lg font-semibold text-gray-900">
                 {new Date(vendor.createdAt).toLocaleDateString()}
               </div>
@@ -296,7 +297,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
               <div className="flex items-center">
                 <PhoneIcon className="w-5 h-5 text-gray-400 mr-2" />
                 <div>
-                  <div className="text-xs text-gray-600">Phone</div>
+                  <div className="text-xs text-gray-600">{tr("Phone")}</div>
                   <div className="text-sm font-medium">{vendor.phone}</div>
                 </div>
               </div>
@@ -305,7 +306,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
               <div className="flex items-center">
                 <EnvelopeIcon className="w-5 h-5 text-gray-400 mr-2" />
                 <div>
-                  <div className="text-xs text-gray-600">Email</div>
+                  <div className="text-xs text-gray-600">{tr("Email")}</div>
                   <div className="text-sm font-medium">{vendor.email}</div>
                 </div>
               </div>
@@ -327,7 +328,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
         <div className="bg-white p-4 rounded-lg shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Total Purchases</p>
+              <p className="text-sm text-gray-600">{tr("Total Purchases")}</p>
               <p className="text-2xl font-bold text-gray-900">
                 {stats.totalPurchases.toLocaleString()} MMK
               </p>
@@ -339,12 +340,12 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
         <div className="bg-white p-4 rounded-lg shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Amount Owed</p>
+              <p className="text-sm text-gray-600">{tr("Amount Owed")}</p>
               <p className="text-2xl font-bold text-orange-600">
                 {vendor.creditBalance.toLocaleString()} MMK
               </p>
               <p className="text-xs text-gray-500">
-                Limit: {vendor.creditLimit.toLocaleString()}
+                {tr("Limit:")} {vendor.creditLimit.toLocaleString()}
               </p>
             </div>
             <CreditCardIcon className="w-8 h-8 text-orange-600" />
@@ -354,12 +355,12 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
         <div className="bg-white p-4 rounded-lg shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Total Payments</p>
+              <p className="text-sm text-gray-600">{tr("Total Payments")}</p>
               <p className="text-2xl font-bold text-green-600">
                 {stats.totalPaid.toLocaleString()} MMK
               </p>
               <p className="text-xs text-gray-500">
-                {stats.totalPayments} payments
+                {stats.totalPayments} {tr("payments")}
               </p>
             </div>
             <CurrencyDollarIcon className="w-8 h-8 text-green-600" />
@@ -369,7 +370,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
         <div className="bg-white p-4 rounded-lg shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Open Credit</p>
+              <p className="text-sm text-gray-600">{tr("Open Credit")}</p>
               <p className="text-2xl font-bold text-purple-600">
                 {(
                   vendor.creditBalance -
@@ -394,7 +395,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
-              Overview
+              {tr("Overview")}
             </button>
             <button
               onClick={() => setActiveTab('payments')}
@@ -404,7 +405,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
-              Payment Records
+              {tr("Payment Records")}
             </button>
             <button
               onClick={() => setActiveTab('orders')}
@@ -414,7 +415,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
-              Purchase Orders
+              {tr("Purchase Orders")}
             </button>
           </nav>
         </div>
@@ -424,22 +425,22 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-6">
                 <div>
-                  <h3 className="text-lg font-semibold mb-4">Credit Terms</h3>
+                  <h3 className="text-lg font-semibold mb-4">{tr("Credit Terms")}</h3>
                   <div className="space-y-3 bg-gray-50 p-4 rounded-lg">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Credit Limit:</span>
+                      <span className="text-gray-600">{tr("Credit Limit:")}</span>
                       <span className="font-medium">
                         {vendor.creditLimit.toLocaleString()} MMK
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Current Balance:</span>
+                      <span className="text-gray-600">{tr("Current Balance:")}</span>
                       <span className="font-medium text-orange-600">
                         {vendor.creditBalance.toLocaleString()} MMK
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Available Credit:</span>
+                      <span className="text-gray-600">{tr("Available Credit:")}</span>
                       <span className="font-medium text-green-600">
                         {(
                           vendor.creditLimit - vendor.creditBalance
@@ -448,15 +449,15 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Payment Terms:</span>
+                      <span className="text-gray-600">{tr("Payment Terms:")}</span>
                       <span className="font-medium">
-                        {vendor.paymentTerms} days
+                        {vendor.paymentTerms} {tr("days")}
                       </span>
                     </div>
                     {vendor.earlyPaymentDiscount && (
                       <div className="flex justify-between">
                         <span className="text-gray-600">
-                          Early Payment Discount:
+                          {tr("Early Payment Discount:")}
                         </span>
                         <span className="font-medium text-green-600">
                           {vendor.earlyPaymentDiscount}%
@@ -468,7 +469,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
 
                 <div>
                   <h3 className="text-lg font-semibold mb-4">
-                    Product Categories
+                    {tr("Product Categories")}
                   </h3>
                   <div className="space-y-2 bg-gray-50 p-4 rounded-lg">
                     {vendor.productTypes && vendor.productTypes.length > 0 ? (
@@ -482,7 +483,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                       ))
                     ) : (
                       <p className="text-gray-500 text-sm">
-                        No product categories specified
+                        {tr("No product categories specified")}
                       </p>
                     )}
                   </div>
@@ -490,12 +491,12 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-4">Recent Activity</h3>
+                <h3 className="text-lg font-semibold mb-4">{tr("Recent Activity")}</h3>
                 <div className="space-y-2">
                   {vendor.lastOrder && (
                     <div className="flex items-center text-sm">
                       <CalendarIcon className="w-4 h-4 text-gray-400 mr-2" />
-                      <span className="text-gray-600">Last Order:</span>
+                      <span className="text-gray-600">{tr("Last Order:")}</span>
                       <span className="ml-2 font-medium">
                         {new Date(vendor.lastOrder).toLocaleDateString()}
                       </span>
@@ -504,7 +505,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                   {vendor.lastPayment && (
                     <div className="flex items-center text-sm">
                       <CurrencyDollarIcon className="w-4 h-4 text-gray-400 mr-2" />
-                      <span className="text-gray-600">Last Payment:</span>
+                      <span className="text-gray-600">{tr("Last Payment:")}</span>
                       <span className="ml-2 font-medium">
                         {new Date(vendor.lastPayment).toLocaleDateString()}
                       </span>
@@ -524,8 +525,8 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                     onChange={(e) => setFilterType(e.target.value)}
                     className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="ALL">All Types</option>
-                    <option value="VENDOR_PAYMENT">Payments</option>
+                    <option value="ALL">{tr("All Types")}</option>
+                    <option value="VENDOR_PAYMENT">{tr("Payments")}</option>
                   </select>
 
                   <select
@@ -533,16 +534,15 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                     onChange={(e) => setDateRange(e.target.value as any)}
                     className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="30days">Last 30 Days</option>
-                    <option value="90days">Last 90 Days</option>
-                    <option value="year">This Year</option>
-                    <option value="all">All Time</option>
+                    <option value="30days">{tr("Last 30 Days")}</option>
+                    <option value="90days">{tr("Last 90 Days")}</option>
+                    <option value="year">{tr("This Year")}</option>
+                    <option value="all">{tr("All Time")}</option>
                   </select>
                 </div>
 
                 <div className="text-sm text-gray-600">
-                  Showing {filteredPayments.length} of {paymentRecords.length}{' '}
-                  records
+                  {tr("Showing {0} of {1} records", { 0: filteredPayments.length, 1: paymentRecords.length })}
                 </div>
               </div>
 
@@ -551,22 +551,22 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Date
+                        {tr("Date")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Type
+                        {tr("Type")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Amount
+                        {tr("Amount")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Method
+                        {tr("Method")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Reference
+                        {tr("Reference")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Notes
+                        {tr("Notes")}
                       </th>
                     </tr>
                   </thead>
@@ -605,7 +605,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
 
                 {filteredPayments.length === 0 && (
                   <div className="text-center py-12 text-gray-500">
-                    No payment records found
+                    {tr("No payment records found")}
                   </div>
                 )}
               </div>
@@ -619,7 +619,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                   <MagnifyingGlassIcon className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                   <input
                     type="text"
-                    placeholder="Search by order number or vendor..."
+                    placeholder={tr("Search by order number or vendor...")}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -630,12 +630,12 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                   onChange={(e) => setStatusFilter(e.target.value)}
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="ALL">All Status</option>
-                  <option value="PENDING">Pending</option>
-                  <option value="ORDERED">Ordered</option>
-                  <option value="PARTIAL_RECEIVED">Partial Received</option>
-                  <option value="RECEIVED">Received</option>
-                  <option value="CANCELLED">Cancelled</option>
+                  <option value="ALL">{tr("All Status")}</option>
+                  <option value="PENDING">{tr("Pending")}</option>
+                  <option value="ORDERED">{tr("Ordered")}</option>
+                  <option value="PARTIAL_RECEIVED">{tr("Partial Received")}</option>
+                  <option value="RECEIVED">{tr("Received")}</option>
+                  <option value="CANCELLED">{tr("Cancelled")}</option>
                 </select>
               </div>
 
@@ -644,25 +644,25 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Order #
+                        {tr("Order #")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Vendor
+                        {tr("Vendor")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Order Date
+                        {tr("Order Date")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Expected Date
+                        {tr("Expected Date")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Items
+                        {tr("Items")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Total
+                        {tr("Total")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                        Status
+                        {tr("Status")}
                       </th>
                     </tr>
                   </thead>
@@ -676,7 +676,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900">
-                            {order.vendor.companyName || 'Unknown'}
+                            {order.vendor.companyName || tr("Unknown")}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -689,7 +689,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900">
-                            {order.items.length} items
+                            {order.items.length} {tr("items")}
                           </div>
                           <div className="text-xs text-gray-500">
                             {order.items.reduce(
@@ -703,7 +703,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
                                 sum + item.quantityOrdered,
                               0,
                             )}{' '}
-                            received
+                            {tr("received")}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
@@ -726,7 +726,7 @@ const VendorDetail: React.FC<VendorDetailProps> = ({ vendorId, onBack }) => {
 
                 {filteredPayments.length === 0 && (
                   <div className="text-center py-12 text-gray-500">
-                    No payment records found
+                    {tr("No payment records found")}
                   </div>
                 )}
               </div>

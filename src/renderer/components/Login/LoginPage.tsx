@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { errorMessage } from '../../utils/errors';
+import SetupWizard from './SetupWizard';
+import { tr, trMessage } from '../../i18n';
 
 interface LoginPageProps {
   onLogin: (user: any) => void;
@@ -7,8 +9,15 @@ interface LoginPageProps {
 
 const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   const [step, setStep] = useState<
-    'loading' | 'license' | 'login' | 'changePassword'
+    'loading' | 'setup' | 'license' | 'login' | 'changePassword' | 'reset'
   >('loading');
+  const [info, setInfo] = useState('');
+  const [reset, setReset] = useState({
+    code: '',
+    username: '',
+    password: '',
+    confirm: '',
+  });
   const [machineCode, setMachineCode] = useState('');
   const [licenseInfo, setLicenseInfo] = useState<any>(null);
   const [pendingUser, setPendingUser] = useState<any>(null);
@@ -20,29 +29,73 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   const [error, setError] = useState('');
   const [trialDays, setTrialDays] = useState(0);
   const [activated, setActivated] = useState(false);
-  const [restoring, setRestoring] = useState(false);
-  const [restoreMsg, setRestoreMsg] = useState('');
 
   useEffect(() => {
-    const check = async () => {
+    window.api
+      .getMachineCode()
+      .then((code: string) => setMachineCode(code || ''))
+      .catch(() => {});
+  }, []);
+
+  const checkLicense = async () => {
       try {
         const status: any = await window.api.getLicenseStatus();
         setTrialDays(status.trialDaysRemaining);
         setActivated(status.activated);
-        setMachineCode(status.machineCode || '');
+        if (status.machineCode) setMachineCode(status.machineCode);
         setLicenseInfo(status);
         if (status.canLogin) {
           setStep('login');
         } else {
-          setError(status.message || '');
+          setError(trMessage(status.message));
           setStep('license');
         }
       } catch {
         setStep('login');
       }
+  };
+
+  useEffect(() => {
+    const start = async () => {
+      try {
+        const setup: any = await window.api.getSetupStatus();
+        if (setup?.machineCode) setMachineCode(setup.machineCode);
+        if (setup?.needsSetup) {
+          setStep('setup');
+          return;
+        }
+      } catch {
+        /* fall through to the normal login */
+      }
+      await checkLicense();
     };
-    check();
+    start();
   }, []);
+
+  const handleResetWithCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (reset.password !== reset.confirm) {
+      setError(tr("The new passwords do not match."));
+      return;
+    }
+    setLoading(true);
+    try {
+      const res: any = await window.api.resetPasswordWithCode({
+        code: reset.code.trim(),
+        username: reset.username.trim(),
+        newPassword: reset.password,
+      });
+      setReset({ code: '', username: '', password: '', confirm: '' });
+      setFormData({ username: res.username, password: '' });
+      setInfo(tr("Password changed. Log in as \"{0}\" with the new password.", { 0: res.username }));
+      setStep('login');
+    } catch (err) {
+      setError(errorMessage(err, tr("Could not reset the password.")));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleActivate = async () => {
     setLoading(true);
@@ -56,51 +109,16 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
         if (status.canLogin) {
           setStep('login');
         } else {
-          setError(status.message || res.message);
+          setError(trMessage(status.message || res.message));
         }
       } else {
-        setError(res.message);
+        setError(trMessage(res.message));
       }
     } catch (err: any) {
-      setError(errorMessage(err, 'Activation failed.'));
+      setError(errorMessage(err, tr("Activation failed.")));
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleRestore = async () => {
-    setRestoring(true);
-    setRestoreMsg('');
-    try {
-      const res: any = await window.api.restoreFromCloud();
-      setRestoreMsg(res.message);
-    } catch (err: any) {
-      setRestoreMsg(err.message || 'Restore failed.');
-    } finally {
-      setRestoring(false);
-    }
-  };
-
-  const handleActivateAndRestore = async () => {
-    if (!activated) {
-      setLoading(true);
-      setError('');
-      try {
-        const res: any = await window.api.activateLicense(licenseKey);
-        if (!res.ok) {
-          setError(res.message);
-          setLoading(false);
-          return;
-        }
-        setActivated(true);
-      } catch (err: any) {
-        setError(errorMessage(err, 'Activation failed.'));
-        setLoading(false);
-        return;
-      }
-      setLoading(false);
-    }
-    await handleRestore();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -117,10 +135,10 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
       } else if (user) {
         onLogin(user);
       } else {
-        setError('Invalid username or password.');
+        setError(tr("Invalid username or password."));
       }
     } catch (err: any) {
-      setError(errorMessage(err, 'Login failed.'));
+      setError(errorMessage(err, tr("Login failed.")));
     } finally {
       setLoading(false);
     }
@@ -130,7 +148,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
     e.preventDefault();
     setError('');
     if (pw.next !== pw.confirm) {
-      setError('The new passwords do not match.');
+      setError(tr("The new passwords do not match."));
       return;
     }
     setLoading(true);
@@ -141,7 +159,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
       });
       onLogin(user);
     } catch (err: any) {
-      setError(errorMessage(err, 'Could not change the password.'));
+      setError(errorMessage(err, tr("Could not change the password.")));
     } finally {
       setLoading(false);
     }
@@ -160,7 +178,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   const machineCodeBox = (
     <div className="bg-gray-50 border rounded p-3 text-sm">
       <div className="text-gray-600 mb-1">
-        Your machine code (send this to your vendor to get a license key):
+        {tr("Device ID (send this to your vendor to get a license key):")}
       </div>
       <div className="flex items-center justify-between">
         <span className="font-mono font-semibold tracking-wider">
@@ -171,25 +189,118 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           onClick={copyMachineCode}
           className="text-blue-600 hover:text-blue-800 text-xs"
         >
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? tr("Copied") : tr("Copy")}
         </button>
       </div>
     </div>
   );
+
+  if (step === 'setup') {
+    return (
+      <SetupWizard
+        machineCode={machineCode}
+        onDone={(message) => {
+          setInfo(message);
+          checkLicense();
+        }}
+      />
+    );
+  }
+
+  if (step === 'reset') {
+    const field =
+      'mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500';
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-100">
+        <div className="bg-white p-8 rounded-lg shadow-md w-[440px]">
+          <h2 className="text-2xl font-bold text-center mb-2">{tr("Reset admin password")}</h2>
+          <p className="text-center text-sm text-gray-600 mb-4">
+            {tr("Call your vendor and read them this Device ID. They will give you a one-time reset code (valid for 24 hours).")}
+          </p>
+          <div className="mb-4">{machineCodeBox}</div>
+          {error && (
+            <div className="mb-4 text-sm text-red-600 bg-red-100 p-2 rounded">{error}</div>
+          )}
+          <form onSubmit={handleResetWithCode} className="space-y-4">
+            <label className="block text-sm font-medium text-gray-700">
+              {tr("Reset code")}
+              <input
+                required
+                value={reset.code}
+                onChange={(e) => setReset((r) => ({ ...r, code: e.target.value }))}
+                placeholder="IPOSR1...."
+                className={`${field} font-mono text-xs`}
+              />
+            </label>
+            <label className="block text-sm font-medium text-gray-700">
+              {tr("Admin or manager username")}
+              <input
+                required
+                value={reset.username}
+                onChange={(e) => setReset((r) => ({ ...r, username: e.target.value }))}
+                className={field}
+              />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block text-sm font-medium text-gray-700">
+                {tr("New password")}
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={reset.password}
+                  onChange={(e) => setReset((r) => ({ ...r, password: e.target.value }))}
+                  className={field}
+                />
+              </label>
+              <label className="block text-sm font-medium text-gray-700">
+                {tr("Confirm")}
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={reset.confirm}
+                  onChange={(e) => setReset((r) => ({ ...r, confirm: e.target.value }))}
+                  className={field}
+                />
+              </label>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setStep('login');
+                }}
+                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+              >
+                {tr("Back")}
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex-1 py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+              >
+                {loading ? tr("Saving...") : tr("Set new password")}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   if (step === 'changePassword') {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-100">
         <div className="bg-white p-8 rounded-lg shadow-md w-[400px]">
           <h2 className="text-2xl font-bold text-center mb-2">
-            Change your password
+            {tr("Change your password")}
           </h2>
           <p className="text-center text-sm text-gray-600 mb-4">
             {pendingUser?.username
-              ? `Hi ${pendingUser.username}, please`
-              : 'Please'}{' '}
-            set a new password before continuing. The default password is
-            not safe to keep.
+              ? tr("Hi {0}, please set a new password before continuing. The default password is not safe to keep.", { 0: pendingUser.username })
+              : tr("Please set a new password before continuing. The default password is not safe to keep.")}
           </p>
           {error && (
             <div className="mb-4 text-sm text-red-600 bg-red-100 p-2 rounded">
@@ -199,7 +310,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           <form onSubmit={handleChangePassword} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                New password (at least 6 characters)
+                {tr("New password (at least 6 characters)")}
                 <input
                   type="password"
                   value={pw.next}
@@ -212,7 +323,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Confirm new password
+                {tr("Confirm new password")}
                 <input
                   type="password"
                   value={pw.confirm}
@@ -230,7 +341,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               disabled={loading}
               className="w-full py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
             >
-              {loading ? 'Saving...' : 'Save and continue'}
+              {loading ? tr("Saving...") : tr("Save and continue")}
             </button>
           </form>
         </div>
@@ -241,7 +352,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   if (step === 'loading') {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-100">
-        <div className="text-gray-500">Checking...</div>
+        <div className="text-gray-500">{tr("Checking...")}</div>
       </div>
     );
   }
@@ -250,18 +361,18 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-100">
         <div className="bg-white p-8 rounded-lg shadow-md w-[420px]">
-          <h2 className="text-2xl font-bold text-center mb-2">Activate License</h2>
+          <h2 className="text-2xl font-bold text-center mb-2">{tr("Activate License")}</h2>
           {licenseInfo?.canLogin ? (
             <p className="text-center text-sm text-gray-600 mb-4">
               {activated
-                ? `Licensed${licenseInfo?.licensedTo ? ` to ${licenseInfo.licensedTo}` : ''}.`
-                : `${trialDays} trial days remaining.`}
+                ? tr("Licensed{0}.", { 0: licenseInfo?.licensedTo ? ` to ${licenseInfo.licensedTo}` : '' })
+                : tr("{0} trial days remaining.", { 0: trialDays })}
             </p>
           ) : (
             <p className="text-center text-sm text-red-600 mb-4">
               {licenseInfo?.clockTampered
-                ? 'Please correct the computer clock.'
-                : 'Your trial or license has ended.'}
+                ? tr("Please correct the computer clock.")
+                : tr("Your trial or license has ended.")}
             </p>
           )}
           <div className="mb-4">{machineCodeBox}</div>
@@ -272,12 +383,12 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">License Key</label>
+              <label className="block text-sm font-medium text-gray-700">{tr("License Key")}</label>
               <input
                 type="text"
                 value={licenseKey}
                 onChange={(e) => setLicenseKey(e.target.value)}
-                placeholder="IPOS1...."
+                placeholder="IPOS1... or IPOSS1..."
                 className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 font-mono text-xs focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -286,21 +397,8 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               disabled={loading || !licenseKey}
               className="w-full py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
             >
-              {loading ? 'Activating...' : 'Activate'}
+              {loading ? tr("Activating...") : tr("Activate")}
             </button>
-            <div className="border-t pt-4 mt-4">
-              <p className="text-sm text-gray-600 mb-2">Already have data in the cloud?</p>
-              <button
-                onClick={handleRestore}
-                disabled={restoring}
-                className="w-full py-2 px-4 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
-              >
-                {restoring ? 'Restoring...' : 'Restore from Cloud'}
-              </button>
-              {restoreMsg && (
-                <p className="mt-2 text-sm text-center text-gray-700">{restoreMsg}</p>
-              )}
-            </div>
             {licenseInfo?.canLogin && (
               <button
                 type="button"
@@ -310,7 +408,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                 }}
                 className="w-full text-sm text-gray-600 hover:text-gray-900"
               >
-                Back to login
+                {tr("Back to login")}
               </button>
             )}
           </div>
@@ -322,10 +420,10 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
       <div className="bg-white p-8 rounded-lg shadow-md w-[400px]">
-        <h2 className="text-2xl font-bold text-center mb-2">Login</h2>
+        <h2 className="text-2xl font-bold text-center mb-2">{tr("Login")}</h2>
         {!activated && (
           <p className="text-center text-xs text-gray-500 mb-4">
-            {trialDays} trial days remaining •{' '}
+            {tr("{0} trial days remaining", { 0: trialDays })} •{' '}
             <button
               type="button"
               onClick={() => {
@@ -334,24 +432,33 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               }}
               className="text-blue-600 hover:text-blue-800"
             >
-              Enter license key
+              {tr("Enter license key")}
             </button>
           </p>
         )}
         {activated && licenseInfo?.expiresAt && (
           <p className="text-center text-xs text-gray-500 mb-4">
-            License valid until{' '}
-            {new Date(licenseInfo.expiresAt).toLocaleDateString()}
+            {tr("License valid until {0}", {
+              0: new Date(licenseInfo.expiresAt).toLocaleDateString(),
+            })}
+          </p>
+        )}
+        {licenseInfo?.canLogin && licenseInfo?.message && (
+          <p className="mb-4 text-sm text-orange-800 bg-orange-50 p-2 rounded">
+            {trMessage(licenseInfo.message)}
           </p>
         )}
 
+        {info && (
+          <div className="mb-4 text-sm text-green-800 bg-green-50 p-2 rounded">{info}</div>
+        )}
         {error && (
           <div className="mb-4 text-sm text-red-600 bg-red-100 p-2 rounded">{error}</div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">User Name</label>
+            <label className="block text-sm font-medium text-gray-700">{tr("User Name")}</label>
             <input
               type="text"
               value={formData.username}
@@ -361,7 +468,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Password</label>
+            <label className="block text-sm font-medium text-gray-700">{tr("Password")}</label>
             <input
               type="password"
               value={formData.password}
@@ -375,40 +482,24 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             disabled={loading}
             className="w-full py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
           >
-            {loading ? 'Logging in...' : 'Login'}
+            {loading ? tr("Logging in...") : tr("Login")}
           </button>
         </form>
 
-        <div className="border-t pt-4 mt-6">
-          <details className="group">
-            <summary className="text-sm text-gray-500 cursor-pointer hover:text-gray-700 select-none">
-              Restore from Cloud
-            </summary>
-            <div className="mt-3 space-y-3">
-              {!activated && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">License Key</label>
-                  <input
-                    type="text"
-                    value={licenseKey}
-                    onChange={(e) => setLicenseKey(e.target.value)}
-                    placeholder="Enter license key"
-                    className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-              )}
-              <button
-                onClick={handleActivateAndRestore}
-                disabled={restoring || (!activated && !licenseKey)}
-                className="w-full py-2 px-4 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50 text-sm"
-              >
-                {restoring ? 'Restoring...' : activated ? 'Restore from Cloud' : 'Activate & Restore'}
-              </button>
-              {restoreMsg && (
-                <p className="text-sm text-center text-gray-700">{restoreMsg}</p>
-              )}
-            </div>
-          </details>
+        <div className="mt-6">{machineCodeBox}</div>
+
+        <div className="mt-4 text-center">
+          <button
+            type="button"
+            onClick={() => {
+              setError('');
+              setInfo('');
+              setStep('reset');
+            }}
+            className="text-sm text-gray-500 hover:text-gray-800"
+          >
+            {tr("Forgot admin password?")}
+          </button>
         </div>
       </div>
     </div>

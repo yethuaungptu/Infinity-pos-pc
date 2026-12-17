@@ -5,6 +5,7 @@ import { PrismaClient } from '../generated/prisma';
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
 import bcrypt from 'bcryptjs';
 import Database from 'better-sqlite3';
+import { SCHEMA_UPGRADES } from './schemaUpgrades';
 
 export class DatabaseService {
   private localPrisma: PrismaClient | null = null;
@@ -38,6 +39,8 @@ export class DatabaseService {
       if (app.isPackaged) {
         this.ensureSchemaSync(dbPath);
       }
+      // Tables added in later versions (for example expenses).
+      this.applySchemaUpgrades(dbPath);
 
       console.log('✅ Local DB initialized at:', dbPath);
     } catch (err) {
@@ -82,6 +85,25 @@ export class DatabaseService {
       db.close();
     } catch (err) {
       console.error('❌ Schema creation failed:', err);
+    }
+  }
+
+  private applySchemaUpgrades(dbPath: string): void {
+    let db: Database.Database | null = null;
+    try {
+      db = new Database(dbPath);
+      // A database without the base tables is created from schema.sql first.
+      const hasBase = db
+        .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='staff'")
+        .get();
+      if (!hasBase) return;
+      for (const upgrade of SCHEMA_UPGRADES) {
+        db.exec(upgrade.sql);
+      }
+    } catch (err) {
+      console.error('❌ Schema upgrade failed:', err);
+    } finally {
+      db?.close();
     }
   }
 

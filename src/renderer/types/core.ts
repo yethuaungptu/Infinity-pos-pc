@@ -1,4 +1,4 @@
-// Core business types for Agricultural POS System
+// Core business types for the livestock farm and supply POS
 
 export type CustomerType = 'FARMER' | 'REGULAR' | 'WHOLESALE';
 export type ProductType =

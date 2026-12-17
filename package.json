@@ -1,12 +1,13 @@
 {
   "name": "infinity-pos",
   "productName": "Infinity POS",
-  "description": "Infinity POS - offline-first point of sale and farm supply management (sales, inventory, credit customers, egg collection) with cloud sync",
+  "description": "Infinity POS - offline-first point of sale for livestock farms and their supply shops (feed, medicine, sales, inventory, credit customers, egg collection) with cloud sync",
   "keywords": [
     "pos",
     "electron",
     "react",
-    "agriculture",
+    "livestock",
+    "poultry",
     "inventory"
   ],
   "license": "UNLICENSED",
@@ -37,7 +38,8 @@
     "test": "jest",
     "license:init": "node scripts/license-keygen.mjs init",
     "license:issue": "node scripts/license-keygen.mjs issue",
-    "license:verify": "node scripts/license-keygen.mjs verify"
+    "license:verify": "node scripts/license-keygen.mjs verify",
+    "license:reset": "node scripts/license-keygen.mjs reset"
   },
   "browserslist": [
     "extends browserslist-config-erb"

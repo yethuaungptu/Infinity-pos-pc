@@ -84,6 +84,7 @@ model Staff {
   paymentRecords   PaymentRecord[]
   collectionRoutes CollectionRoute[]
   eggDeliveries    EggDelivery[]
+  expenses         Expense[]
 
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
@@ -687,6 +688,38 @@ enum PaymentType {
   REFUND
   ADJUSTMENT
   DEBIT
+}
+
+// ===== EXPENSES =====
+// Money the shop or farm spends that is not a stock purchase: wages, rent,
+// electricity, fuel, repairs, vet services... A wrong entry is voided, not
+// deleted, so the change reaches the other computers through cloud sync.
+
+model Expense {
+  id              String        @id @default(cuid())
+  expenseDate     DateTime      @default(now())
+  category        String // see EXPENSE_CATEGORIES in src/shared/expenses.ts
+  description     String
+  amount          Float
+  paymentMethod   PaymentMethod @default(CASH)
+  paidTo          String?
+  referenceNumber String?
+  notes           String?
+
+  staffId String
+  staff   Staff  @relation(fields: [staffId], references: [id])
+
+  voided     Boolean   @default(false)
+  voidedAt   DateTime?
+  voidedBy   String?
+  voidReason String?
+
+  synced    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expenseDate])
+  @@map("expenses")
 }
 
 // ===== SYSTEM CONFIGURATION =====

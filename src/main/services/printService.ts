@@ -7,6 +7,16 @@ import net from 'net';
 import { BrowserWindow } from 'electron';
 import { databaseService } from '../database';
 import { AppSettingsService } from './appSettingsService';
+import {
+  buildVoucherHtml,
+  printVoucherHtml,
+  saveVoucherPdf,
+  voucherFromTransaction,
+  SAMPLE_VOUCHER,
+  VOUCHER_DEFAULTS,
+  VoucherHeader,
+} from './voucherService';
+import { rememberSavedPdf } from './pdfService';
 
 const STORE_DEFAULTS = {
   name: 'Infinity POS',
@@ -29,7 +39,17 @@ const PRINTER_DEFAULTS = {
   printDuplicates: false,
   systemPrinterName: '', // empty = OS default printer
   silentPrint: true, // print without showing the OS print dialog
+  // 'voucher' = A5 voucher pad (system printer), 'thermal' = narrow slip.
+  // Not set yet: thermal if a network thermal printer is set up, else voucher.
+  receiptFormat: '',
 };
+
+const receiptFormat = (printer: any): 'voucher' | 'thermal' =>
+  printer.receiptFormat === 'thermal' || printer.receiptFormat === 'voucher'
+    ? printer.receiptFormat
+    : printer.thermalPrinterEnabled && printer.printerIpAddress
+      ? 'thermal'
+      : 'voucher';
 
 const money = (n: number) => `${Math.round(n || 0).toLocaleString('en-US')}`;
 const esc = (s: any) =>
@@ -137,6 +157,8 @@ export class PrintServiceClass {
     out.push(padLine('Collected at sale', money(r.collectedAtSale), width));
     out.push(padLine('Credit given', money(r.creditGiven), width));
     out.push(padLine('Debt payments in', money(r.customerPayments), width));
+    out.push(padLine(`Expenses (${r.expensesCount || 0})`, `-${money(r.expenses || 0)}`, width));
+    out.push(padLine('  paid in cash', `-${money(r.cashExpenses || 0)}`, width));
     out.push(padLine('Expected cash', money(r.expectedCash), width));
     out.push(line);
     out.push('By payment method');
@@ -233,6 +255,16 @@ export class PrintServiceClass {
   async printReceipt(idOrReceipt: string, options: { reprint?: boolean } = {}) {
     const { store, printer } = await this.settings();
     const t = await this.loadTransaction(idOrReceipt);
+    if (receiptFormat(printer) === 'voucher') {
+      await printVoucherHtml(
+        buildVoucherHtml(voucherFromTransaction(t, options.reprint ? 'ပြန်ထုတ်' : undefined), store),
+        printer,
+      );
+      if (printer.printDuplicates && !options.reprint) {
+        await printVoucherHtml(buildVoucherHtml(voucherFromTransaction(t, 'ဆိုင်မိတ္တူ'), store), printer);
+      }
+      return { ok: true };
+    }
     const width = this.widthFor(printer);
     const drawer = !options.reprint && !!printer.autoOpenDrawer && t.paymentMethod === 'CASH';
     await this.output(
@@ -243,6 +275,32 @@ export class PrintServiceClass {
     if (printer.printDuplicates && !options.reprint) {
       await this.output(this.receiptLines(t, store, width, '*** STORE COPY ***'), printer, false);
     }
+    return { ok: true };
+  }
+
+  /** Voucher of a sale as a PDF file (asks where to save). */
+  async saveVoucherPdf(idOrReceipt: string, parent?: BrowserWindow | null) {
+    const { store } = await this.settings();
+    const t = await this.loadTransaction(idOrReceipt);
+    const result = await saveVoucherPdf(
+      buildVoucherHtml(voucherFromTransaction(t), store),
+      `voucher_${t.receiptNumber}`,
+      parent,
+    );
+    if (result.ok && result.path) rememberSavedPdf(result.path);
+    return result;
+  }
+
+  /** Preview of the voucher with a sample sale, for unsaved Settings values. */
+  async voucherPreview(header?: VoucherHeader) {
+    const { store } = await this.settings();
+    return buildVoucherHtml(SAMPLE_VOUCHER, { ...VOUCHER_DEFAULTS, ...store, ...(header || {}) }, 'screen');
+  }
+
+  /** Print the sample voucher (Settings > Printer > test). */
+  async testVoucher() {
+    const { store, printer } = await this.settings();
+    await printVoucherHtml(buildVoucherHtml({ ...SAMPLE_VOUCHER, copyLabel: 'TEST' }, store), printer);
     return { ok: true };
   }
 

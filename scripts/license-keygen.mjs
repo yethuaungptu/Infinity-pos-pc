@@ -13,6 +13,10 @@
 //       --machine "*" makes a key that works on any computer (use sparingly).
 //       Omit --days for a key that never expires.
 //
+//   node scripts/license-keygen.mjs reset --machine ABCD-1234-EF56-7890 [--hours 24]
+//       Prints a one-time admin password reset code for one computer. The shop
+//       reads you the Device ID from the login screen ("Forgot admin password?").
+//
 //   node scripts/license-keygen.mjs verify <key>
 //       Decodes and checks a key with the public key.
 
@@ -79,6 +83,29 @@ if (cmd === 'init') {
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
   const signature = crypto.sign(null, Buffer.from(`IPOS1.${body}`), crypto.createPrivateKey(fs.readFileSync(privPath)));
   console.log(`IPOS1.${body}.${signature.toString('base64url')}`);
+} else if (cmd === 'reset') {
+  const machine = opt('machine');
+  if (!machine || machine === '*') {
+    console.error('Usage: reset --machine <DEVICE-ID> [--hours 24]');
+    process.exit(1);
+  }
+  if (!fs.existsSync(privPath)) {
+    console.error('No private key. Run "init" first.');
+    process.exit(1);
+  }
+  const hours = Number(opt('hours') || 24);
+  const payload = {
+    v: 1,
+    t: 'reset',
+    machine: machine.toUpperCase(),
+    exp: new Date(Date.now() + hours * 3600000).toISOString(),
+    nonce: crypto.randomBytes(8).toString('hex'),
+    iat: new Date().toISOString(),
+  };
+  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const signature = crypto.sign(null, Buffer.from(`IPOSR1.${body}`), crypto.createPrivateKey(fs.readFileSync(privPath)));
+  console.log(`IPOSR1.${body}.${signature.toString('base64url')}`);
+  console.error(`Valid for ${hours} hours, one use, on device ${payload.machine} only.`);
 } else if (cmd === 'verify') {
   const key = args[1] || '';
   const [prefix, body, sig] = key.split('.');
@@ -89,5 +116,5 @@ if (cmd === 'init') {
   if (ok) console.log(JSON.parse(Buffer.from(body, 'base64url').toString('utf8')));
   process.exit(ok ? 0 : 1);
 } else {
-  console.log('Commands: init | issue --machine CODE --name NAME [--days N] [--id ID] | verify KEY');
+  console.log('Commands: init | issue --machine CODE --name NAME [--days N] [--id ID] | reset --machine CODE [--hours N] | verify KEY');
 }

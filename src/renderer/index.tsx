@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import './display'; // apply the saved text size before the first paint
 import App from './App';
 
 const container = document.getElementById('root') as HTMLElement;

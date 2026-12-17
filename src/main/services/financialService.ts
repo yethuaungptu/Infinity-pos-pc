@@ -1,4 +1,5 @@
 import { databaseService } from '../database';
+import { isSalaryCategory } from '../../shared/expenses';
 
 type Period = 'weekly' | 'monthly';
 
@@ -115,6 +116,12 @@ export class FinancialServiceClass {
     });
   }
 
+  private async getExpenses(startDate: Date, endDate: Date) {
+    return databaseService.findMany('expense', {
+      where: { voided: false, expenseDate: { gte: startDate, lte: endDate } },
+    });
+  }
+
   private async buildSummary(period: Period, date: Date): Promise<{
     summary: FinancialSummary;
     cashFlow: CashFlowForecast;
@@ -177,6 +184,13 @@ export class FinancialServiceClass {
           costs.operating += transaction.total;
         }
       }
+    }
+
+    // Recorded expenses: wages count as salaries, the rest as operating cost.
+    const expenses = (await this.getExpenses(startDate, endDate)) as any[];
+    for (const expense of expenses) {
+      if (isSalaryCategory(expense.category)) costs.salaries += expense.amount;
+      else costs.operating += expense.amount;
     }
 
     costs.total =

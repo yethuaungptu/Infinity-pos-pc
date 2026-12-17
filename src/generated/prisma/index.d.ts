@@ -84,6 +84,11 @@ export type PurchaseOrderItem = $Result.DefaultSelection<Prisma.$PurchaseOrderIt
  */
 export type PaymentRecord = $Result.DefaultSelection<Prisma.$PaymentRecordPayload>
 /**
+ * Model Expense
+ * 
+ */
+export type Expense = $Result.DefaultSelection<Prisma.$ExpensePayload>
+/**
  * Model SystemSetting
  * 
  */
@@ -418,7 +423,7 @@ export class PrismaClient<
    * Read more in our [docs](https://pris.ly/d/client).
    */
 
-  constructor(optionsArg ?: Prisma.Subset<ClientOptions, Prisma.PrismaClientOptions>);
+  constructor(optionsArg ?: Prisma.PrismaClientConstructorArgs<ClientOptions>);
   $on<V extends U>(eventType: V, callback: (event: V extends 'query' ? Prisma.QueryEvent : Prisma.LogEvent) => void): PrismaClient;
 
   /**
@@ -491,7 +496,7 @@ export class PrismaClient<
    * 
    * Read more in our [docs](https://www.prisma.io/docs/orm/prisma-client/queries/transactions).
    */
-  $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
+  $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
 
   $transaction<R>(fn: (prisma: Omit<PrismaClient, runtime.ITXClientDenyList>) => $Utils.JsPromise<R>, options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<R>
 
@@ -640,6 +645,16 @@ export class PrismaClient<
   get paymentRecord(): Prisma.PaymentRecordDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.expense`: Exposes CRUD operations for the **Expense** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Expenses
+    * const expenses = await prisma.expense.findMany()
+    * ```
+    */
+  get expense(): Prisma.ExpenseDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.systemSetting`: Exposes CRUD operations for the **SystemSetting** model.
     * Example usage:
     * ```ts
@@ -728,8 +743,8 @@ export namespace Prisma {
   export import Exact = $Public.Exact
 
   /**
-   * Prisma Client JS version: 7.5.0
-   * Query Engine version: 280c870be64f457428992c43c1f6d557fab6e29e
+   * Prisma Client JS version: 7.10.1
+   * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
    */
   export type PrismaVersion = {
     client: string
@@ -864,6 +879,19 @@ export namespace Prisma {
   };
 
   /**
+   * Resolved type of the argument passed to the `PrismaClient` constructor.
+   *
+   * When called without a narrower options type (the common case), this resolves
+   * to `PrismaClientOptions` directly, which produces a clear TypeScript error
+   * message (`not assignable to parameter of type 'PrismaClientOptions'`) when
+   * the argument is missing or incomplete. When the user supplies a narrower
+   * options type (e.g. via a literal), it falls back to `Subset` to keep
+   * filtering out unknown properties.
+   */
+  export type PrismaClientConstructorArgs<Options extends PrismaClientOptions> =
+    [PrismaClientOptions] extends [Options] ? PrismaClientOptions : Subset<Options, PrismaClientOptions>;
+
+  /**
    * SelectSubset
    * @desc From `T` pick properties that exist in `U`. Simple version of Intersection.
    * Additionally, it validates, if both select and include are present. If the case, it errors.
@@ -895,7 +923,7 @@ export namespace Prisma {
   type XOR<T, U> =
     T extends object ?
     U extends object ?
-      (Without<T, U> & U) | (Without<U, T> & T)
+      ((Without<T, U> & U) | (Without<U, T> & T)) & object
     : U : T
 
 
@@ -1126,6 +1154,7 @@ export namespace Prisma {
     PurchaseOrder: 'PurchaseOrder',
     PurchaseOrderItem: 'PurchaseOrderItem',
     PaymentRecord: 'PaymentRecord',
+    Expense: 'Expense',
     SystemSetting: 'SystemSetting',
     AuditLog: 'AuditLog',
     SyncLog: 'SyncLog',
@@ -1145,7 +1174,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "store" | "staff" | "customer" | "vendor" | "product" | "transaction" | "transactionItem" | "eggCollection" | "eggInventory" | "eggDelivery" | "collectionRoute" | "purchaseOrder" | "purchaseOrderItem" | "paymentRecord" | "systemSetting" | "auditLog" | "syncLog" | "notification"
+      modelProps: "store" | "staff" | "customer" | "vendor" | "product" | "transaction" | "transactionItem" | "eggCollection" | "eggInventory" | "eggDelivery" | "collectionRoute" | "purchaseOrder" | "purchaseOrderItem" | "paymentRecord" | "expense" | "systemSetting" | "auditLog" | "syncLog" | "notification"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2185,6 +2214,80 @@ export namespace Prisma {
           }
         }
       }
+      Expense: {
+        payload: Prisma.$ExpensePayload<ExtArgs>
+        fields: Prisma.ExpenseFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ExpenseFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpensePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ExpenseFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpensePayload>
+          }
+          findFirst: {
+            args: Prisma.ExpenseFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpensePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ExpenseFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpensePayload>
+          }
+          findMany: {
+            args: Prisma.ExpenseFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpensePayload>[]
+          }
+          create: {
+            args: Prisma.ExpenseCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpensePayload>
+          }
+          createMany: {
+            args: Prisma.ExpenseCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ExpenseCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpensePayload>[]
+          }
+          delete: {
+            args: Prisma.ExpenseDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpensePayload>
+          }
+          update: {
+            args: Prisma.ExpenseUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpensePayload>
+          }
+          deleteMany: {
+            args: Prisma.ExpenseDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ExpenseUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ExpenseUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpensePayload>[]
+          }
+          upsert: {
+            args: Prisma.ExpenseUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ExpensePayload>
+          }
+          aggregate: {
+            args: Prisma.ExpenseAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateExpense>
+          }
+          groupBy: {
+            args: Prisma.ExpenseGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ExpenseGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ExpenseCountArgs<ExtArgs>
+            result: $Utils.Optional<ExpenseCountAggregateOutputType> | number
+          }
+        }
+      }
       SystemSetting: {
         payload: Prisma.$SystemSettingPayload<ExtArgs>
         fields: Prisma.SystemSettingFieldRefs
@@ -2549,11 +2652,26 @@ export namespace Prisma {
       isolationLevel?: Prisma.TransactionIsolationLevel
     }
     /**
-     * Instance of a Driver Adapter, e.g., like one provided by `@prisma/adapter-planetscale`
+     * A driver adapter that PrismaClient uses to connect to your database, such as the ones provided by `@prisma/adapter-pg`, `@prisma/adapter-libsql`, `@prisma/adapter-planetscale`, etc.
+     * 
+     * A driver adapter is **required** unless you connect to your database through Prisma Accelerate (in which case use `accelerateUrl` instead).
+     * 
+     * Learn more: https://pris.ly/d/driver-adapters
+     * 
+     * @example
+     * ```ts
+     * import { PrismaPg } from '@prisma/adapter-pg'
+     * import { PrismaClient } from './generated/prisma/client'
+     * 
+     * const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+     * const prisma = new PrismaClient({ adapter })
+     * ```
      */
     adapter?: runtime.SqlDriverAdapterFactory
     /**
-     * Prisma Accelerate URL allowing the client to connect through Accelerate instead of a direct database.
+     * The Prisma Accelerate connection URL. Use this option to connect to your database through Prisma Accelerate instead of using a driver adapter to connect directly.
+     * 
+     * Learn more: https://pris.ly/d/accelerate
      */
     accelerateUrl?: string
     /**
@@ -2603,6 +2721,7 @@ export namespace Prisma {
     purchaseOrder?: PurchaseOrderOmit
     purchaseOrderItem?: PurchaseOrderItemOmit
     paymentRecord?: PaymentRecordOmit
+    expense?: ExpenseOmit
     systemSetting?: SystemSettingOmit
     auditLog?: AuditLogOmit
     syncLog?: SyncLogOmit
@@ -2692,6 +2811,7 @@ export namespace Prisma {
     paymentRecords: number
     collectionRoutes: number
     eggDeliveries: number
+    expenses: number
     PurchaseOrder: number
   }
 
@@ -2701,6 +2821,7 @@ export namespace Prisma {
     paymentRecords?: boolean | StaffCountOutputTypeCountPaymentRecordsArgs
     collectionRoutes?: boolean | StaffCountOutputTypeCountCollectionRoutesArgs
     eggDeliveries?: boolean | StaffCountOutputTypeCountEggDeliveriesArgs
+    expenses?: boolean | StaffCountOutputTypeCountExpensesArgs
     PurchaseOrder?: boolean | StaffCountOutputTypeCountPurchaseOrderArgs
   }
 
@@ -2748,6 +2869,13 @@ export namespace Prisma {
    */
   export type StaffCountOutputTypeCountEggDeliveriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EggDeliveryWhereInput
+  }
+
+  /**
+   * StaffCountOutputType without action
+   */
+  export type StaffCountOutputTypeCountExpensesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ExpenseWhereInput
   }
 
   /**
@@ -4582,6 +4710,7 @@ export namespace Prisma {
     paymentRecords?: boolean | Staff$paymentRecordsArgs<ExtArgs>
     collectionRoutes?: boolean | Staff$collectionRoutesArgs<ExtArgs>
     eggDeliveries?: boolean | Staff$eggDeliveriesArgs<ExtArgs>
+    expenses?: boolean | Staff$expensesArgs<ExtArgs>
     PurchaseOrder?: boolean | Staff$PurchaseOrderArgs<ExtArgs>
     _count?: boolean | StaffCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["staff"]>
@@ -4662,6 +4791,7 @@ export namespace Prisma {
     paymentRecords?: boolean | Staff$paymentRecordsArgs<ExtArgs>
     collectionRoutes?: boolean | Staff$collectionRoutesArgs<ExtArgs>
     eggDeliveries?: boolean | Staff$eggDeliveriesArgs<ExtArgs>
+    expenses?: boolean | Staff$expensesArgs<ExtArgs>
     PurchaseOrder?: boolean | Staff$PurchaseOrderArgs<ExtArgs>
     _count?: boolean | StaffCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -4676,6 +4806,7 @@ export namespace Prisma {
       paymentRecords: Prisma.$PaymentRecordPayload<ExtArgs>[]
       collectionRoutes: Prisma.$CollectionRoutePayload<ExtArgs>[]
       eggDeliveries: Prisma.$EggDeliveryPayload<ExtArgs>[]
+      expenses: Prisma.$ExpensePayload<ExtArgs>[]
       PurchaseOrder: Prisma.$PurchaseOrderPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -5098,6 +5229,7 @@ export namespace Prisma {
     paymentRecords<T extends Staff$paymentRecordsArgs<ExtArgs> = {}>(args?: Subset<T, Staff$paymentRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     collectionRoutes<T extends Staff$collectionRoutesArgs<ExtArgs> = {}>(args?: Subset<T, Staff$collectionRoutesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CollectionRoutePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     eggDeliveries<T extends Staff$eggDeliveriesArgs<ExtArgs> = {}>(args?: Subset<T, Staff$eggDeliveriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EggDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    expenses<T extends Staff$expensesArgs<ExtArgs> = {}>(args?: Subset<T, Staff$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     PurchaseOrder<T extends Staff$PurchaseOrderArgs<ExtArgs> = {}>(args?: Subset<T, Staff$PurchaseOrderArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PurchaseOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -5656,6 +5788,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: EggDeliveryScalarFieldEnum | EggDeliveryScalarFieldEnum[]
+  }
+
+  /**
+   * Staff.expenses
+   */
+  export type Staff$expensesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseInclude<ExtArgs> | null
+    where?: ExpenseWhereInput
+    orderBy?: ExpenseOrderByWithRelationInput | ExpenseOrderByWithRelationInput[]
+    cursor?: ExpenseWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ExpenseScalarFieldEnum | ExpenseScalarFieldEnum[]
   }
 
   /**
@@ -21827,6 +21983,1257 @@ export namespace Prisma {
 
 
   /**
+   * Model Expense
+   */
+
+  export type AggregateExpense = {
+    _count: ExpenseCountAggregateOutputType | null
+    _avg: ExpenseAvgAggregateOutputType | null
+    _sum: ExpenseSumAggregateOutputType | null
+    _min: ExpenseMinAggregateOutputType | null
+    _max: ExpenseMaxAggregateOutputType | null
+  }
+
+  export type ExpenseAvgAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type ExpenseSumAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type ExpenseMinAggregateOutputType = {
+    id: string | null
+    expenseDate: Date | null
+    category: string | null
+    description: string | null
+    amount: number | null
+    paymentMethod: $Enums.PaymentMethod | null
+    paidTo: string | null
+    referenceNumber: string | null
+    notes: string | null
+    staffId: string | null
+    voided: boolean | null
+    voidedAt: Date | null
+    voidedBy: string | null
+    voidReason: string | null
+    synced: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ExpenseMaxAggregateOutputType = {
+    id: string | null
+    expenseDate: Date | null
+    category: string | null
+    description: string | null
+    amount: number | null
+    paymentMethod: $Enums.PaymentMethod | null
+    paidTo: string | null
+    referenceNumber: string | null
+    notes: string | null
+    staffId: string | null
+    voided: boolean | null
+    voidedAt: Date | null
+    voidedBy: string | null
+    voidReason: string | null
+    synced: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ExpenseCountAggregateOutputType = {
+    id: number
+    expenseDate: number
+    category: number
+    description: number
+    amount: number
+    paymentMethod: number
+    paidTo: number
+    referenceNumber: number
+    notes: number
+    staffId: number
+    voided: number
+    voidedAt: number
+    voidedBy: number
+    voidReason: number
+    synced: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ExpenseAvgAggregateInputType = {
+    amount?: true
+  }
+
+  export type ExpenseSumAggregateInputType = {
+    amount?: true
+  }
+
+  export type ExpenseMinAggregateInputType = {
+    id?: true
+    expenseDate?: true
+    category?: true
+    description?: true
+    amount?: true
+    paymentMethod?: true
+    paidTo?: true
+    referenceNumber?: true
+    notes?: true
+    staffId?: true
+    voided?: true
+    voidedAt?: true
+    voidedBy?: true
+    voidReason?: true
+    synced?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ExpenseMaxAggregateInputType = {
+    id?: true
+    expenseDate?: true
+    category?: true
+    description?: true
+    amount?: true
+    paymentMethod?: true
+    paidTo?: true
+    referenceNumber?: true
+    notes?: true
+    staffId?: true
+    voided?: true
+    voidedAt?: true
+    voidedBy?: true
+    voidReason?: true
+    synced?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ExpenseCountAggregateInputType = {
+    id?: true
+    expenseDate?: true
+    category?: true
+    description?: true
+    amount?: true
+    paymentMethod?: true
+    paidTo?: true
+    referenceNumber?: true
+    notes?: true
+    staffId?: true
+    voided?: true
+    voidedAt?: true
+    voidedBy?: true
+    voidReason?: true
+    synced?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ExpenseAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Expense to aggregate.
+     */
+    where?: ExpenseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Expenses to fetch.
+     */
+    orderBy?: ExpenseOrderByWithRelationInput | ExpenseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ExpenseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Expenses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Expenses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Expenses
+    **/
+    _count?: true | ExpenseCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ExpenseAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ExpenseSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ExpenseMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ExpenseMaxAggregateInputType
+  }
+
+  export type GetExpenseAggregateType<T extends ExpenseAggregateArgs> = {
+        [P in keyof T & keyof AggregateExpense]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateExpense[P]>
+      : GetScalarType<T[P], AggregateExpense[P]>
+  }
+
+
+
+
+  export type ExpenseGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ExpenseWhereInput
+    orderBy?: ExpenseOrderByWithAggregationInput | ExpenseOrderByWithAggregationInput[]
+    by: ExpenseScalarFieldEnum[] | ExpenseScalarFieldEnum
+    having?: ExpenseScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ExpenseCountAggregateInputType | true
+    _avg?: ExpenseAvgAggregateInputType
+    _sum?: ExpenseSumAggregateInputType
+    _min?: ExpenseMinAggregateInputType
+    _max?: ExpenseMaxAggregateInputType
+  }
+
+  export type ExpenseGroupByOutputType = {
+    id: string
+    expenseDate: Date
+    category: string
+    description: string
+    amount: number
+    paymentMethod: $Enums.PaymentMethod
+    paidTo: string | null
+    referenceNumber: string | null
+    notes: string | null
+    staffId: string
+    voided: boolean
+    voidedAt: Date | null
+    voidedBy: string | null
+    voidReason: string | null
+    synced: boolean
+    createdAt: Date
+    updatedAt: Date
+    _count: ExpenseCountAggregateOutputType | null
+    _avg: ExpenseAvgAggregateOutputType | null
+    _sum: ExpenseSumAggregateOutputType | null
+    _min: ExpenseMinAggregateOutputType | null
+    _max: ExpenseMaxAggregateOutputType | null
+  }
+
+  type GetExpenseGroupByPayload<T extends ExpenseGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ExpenseGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ExpenseGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ExpenseGroupByOutputType[P]>
+            : GetScalarType<T[P], ExpenseGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ExpenseSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    expenseDate?: boolean
+    category?: boolean
+    description?: boolean
+    amount?: boolean
+    paymentMethod?: boolean
+    paidTo?: boolean
+    referenceNumber?: boolean
+    notes?: boolean
+    staffId?: boolean
+    voided?: boolean
+    voidedAt?: boolean
+    voidedBy?: boolean
+    voidReason?: boolean
+    synced?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    staff?: boolean | StaffDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["expense"]>
+
+  export type ExpenseSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    expenseDate?: boolean
+    category?: boolean
+    description?: boolean
+    amount?: boolean
+    paymentMethod?: boolean
+    paidTo?: boolean
+    referenceNumber?: boolean
+    notes?: boolean
+    staffId?: boolean
+    voided?: boolean
+    voidedAt?: boolean
+    voidedBy?: boolean
+    voidReason?: boolean
+    synced?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    staff?: boolean | StaffDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["expense"]>
+
+  export type ExpenseSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    expenseDate?: boolean
+    category?: boolean
+    description?: boolean
+    amount?: boolean
+    paymentMethod?: boolean
+    paidTo?: boolean
+    referenceNumber?: boolean
+    notes?: boolean
+    staffId?: boolean
+    voided?: boolean
+    voidedAt?: boolean
+    voidedBy?: boolean
+    voidReason?: boolean
+    synced?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    staff?: boolean | StaffDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["expense"]>
+
+  export type ExpenseSelectScalar = {
+    id?: boolean
+    expenseDate?: boolean
+    category?: boolean
+    description?: boolean
+    amount?: boolean
+    paymentMethod?: boolean
+    paidTo?: boolean
+    referenceNumber?: boolean
+    notes?: boolean
+    staffId?: boolean
+    voided?: boolean
+    voidedAt?: boolean
+    voidedBy?: boolean
+    voidReason?: boolean
+    synced?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ExpenseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "expenseDate" | "category" | "description" | "amount" | "paymentMethod" | "paidTo" | "referenceNumber" | "notes" | "staffId" | "voided" | "voidedAt" | "voidedBy" | "voidReason" | "synced" | "createdAt" | "updatedAt", ExtArgs["result"]["expense"]>
+  export type ExpenseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    staff?: boolean | StaffDefaultArgs<ExtArgs>
+  }
+  export type ExpenseIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    staff?: boolean | StaffDefaultArgs<ExtArgs>
+  }
+  export type ExpenseIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    staff?: boolean | StaffDefaultArgs<ExtArgs>
+  }
+
+  export type $ExpensePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Expense"
+    objects: {
+      staff: Prisma.$StaffPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      expenseDate: Date
+      category: string
+      description: string
+      amount: number
+      paymentMethod: $Enums.PaymentMethod
+      paidTo: string | null
+      referenceNumber: string | null
+      notes: string | null
+      staffId: string
+      voided: boolean
+      voidedAt: Date | null
+      voidedBy: string | null
+      voidReason: string | null
+      synced: boolean
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["expense"]>
+    composites: {}
+  }
+
+  type ExpenseGetPayload<S extends boolean | null | undefined | ExpenseDefaultArgs> = $Result.GetResult<Prisma.$ExpensePayload, S>
+
+  type ExpenseCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ExpenseFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ExpenseCountAggregateInputType | true
+    }
+
+  export interface ExpenseDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Expense'], meta: { name: 'Expense' } }
+    /**
+     * Find zero or one Expense that matches the filter.
+     * @param {ExpenseFindUniqueArgs} args - Arguments to find a Expense
+     * @example
+     * // Get one Expense
+     * const expense = await prisma.expense.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ExpenseFindUniqueArgs>(args: SelectSubset<T, ExpenseFindUniqueArgs<ExtArgs>>): Prisma__ExpenseClient<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Expense that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ExpenseFindUniqueOrThrowArgs} args - Arguments to find a Expense
+     * @example
+     * // Get one Expense
+     * const expense = await prisma.expense.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ExpenseFindUniqueOrThrowArgs>(args: SelectSubset<T, ExpenseFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ExpenseClient<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Expense that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseFindFirstArgs} args - Arguments to find a Expense
+     * @example
+     * // Get one Expense
+     * const expense = await prisma.expense.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ExpenseFindFirstArgs>(args?: SelectSubset<T, ExpenseFindFirstArgs<ExtArgs>>): Prisma__ExpenseClient<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Expense that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseFindFirstOrThrowArgs} args - Arguments to find a Expense
+     * @example
+     * // Get one Expense
+     * const expense = await prisma.expense.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ExpenseFindFirstOrThrowArgs>(args?: SelectSubset<T, ExpenseFindFirstOrThrowArgs<ExtArgs>>): Prisma__ExpenseClient<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Expenses that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Expenses
+     * const expenses = await prisma.expense.findMany()
+     * 
+     * // Get first 10 Expenses
+     * const expenses = await prisma.expense.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const expenseWithIdOnly = await prisma.expense.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ExpenseFindManyArgs>(args?: SelectSubset<T, ExpenseFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Expense.
+     * @param {ExpenseCreateArgs} args - Arguments to create a Expense.
+     * @example
+     * // Create one Expense
+     * const Expense = await prisma.expense.create({
+     *   data: {
+     *     // ... data to create a Expense
+     *   }
+     * })
+     * 
+     */
+    create<T extends ExpenseCreateArgs>(args: SelectSubset<T, ExpenseCreateArgs<ExtArgs>>): Prisma__ExpenseClient<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Expenses.
+     * @param {ExpenseCreateManyArgs} args - Arguments to create many Expenses.
+     * @example
+     * // Create many Expenses
+     * const expense = await prisma.expense.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ExpenseCreateManyArgs>(args?: SelectSubset<T, ExpenseCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Expenses and returns the data saved in the database.
+     * @param {ExpenseCreateManyAndReturnArgs} args - Arguments to create many Expenses.
+     * @example
+     * // Create many Expenses
+     * const expense = await prisma.expense.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Expenses and only return the `id`
+     * const expenseWithIdOnly = await prisma.expense.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ExpenseCreateManyAndReturnArgs>(args?: SelectSubset<T, ExpenseCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Expense.
+     * @param {ExpenseDeleteArgs} args - Arguments to delete one Expense.
+     * @example
+     * // Delete one Expense
+     * const Expense = await prisma.expense.delete({
+     *   where: {
+     *     // ... filter to delete one Expense
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ExpenseDeleteArgs>(args: SelectSubset<T, ExpenseDeleteArgs<ExtArgs>>): Prisma__ExpenseClient<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Expense.
+     * @param {ExpenseUpdateArgs} args - Arguments to update one Expense.
+     * @example
+     * // Update one Expense
+     * const expense = await prisma.expense.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ExpenseUpdateArgs>(args: SelectSubset<T, ExpenseUpdateArgs<ExtArgs>>): Prisma__ExpenseClient<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Expenses.
+     * @param {ExpenseDeleteManyArgs} args - Arguments to filter Expenses to delete.
+     * @example
+     * // Delete a few Expenses
+     * const { count } = await prisma.expense.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ExpenseDeleteManyArgs>(args?: SelectSubset<T, ExpenseDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Expenses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Expenses
+     * const expense = await prisma.expense.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ExpenseUpdateManyArgs>(args: SelectSubset<T, ExpenseUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Expenses and returns the data updated in the database.
+     * @param {ExpenseUpdateManyAndReturnArgs} args - Arguments to update many Expenses.
+     * @example
+     * // Update many Expenses
+     * const expense = await prisma.expense.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Expenses and only return the `id`
+     * const expenseWithIdOnly = await prisma.expense.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ExpenseUpdateManyAndReturnArgs>(args: SelectSubset<T, ExpenseUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Expense.
+     * @param {ExpenseUpsertArgs} args - Arguments to update or create a Expense.
+     * @example
+     * // Update or create a Expense
+     * const expense = await prisma.expense.upsert({
+     *   create: {
+     *     // ... data to create a Expense
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Expense we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ExpenseUpsertArgs>(args: SelectSubset<T, ExpenseUpsertArgs<ExtArgs>>): Prisma__ExpenseClient<$Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Expenses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseCountArgs} args - Arguments to filter Expenses to count.
+     * @example
+     * // Count the number of Expenses
+     * const count = await prisma.expense.count({
+     *   where: {
+     *     // ... the filter for the Expenses we want to count
+     *   }
+     * })
+    **/
+    count<T extends ExpenseCountArgs>(
+      args?: Subset<T, ExpenseCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ExpenseCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Expense.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ExpenseAggregateArgs>(args: Subset<T, ExpenseAggregateArgs>): Prisma.PrismaPromise<GetExpenseAggregateType<T>>
+
+    /**
+     * Group by Expense.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ExpenseGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ExpenseGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ExpenseGroupByArgs['orderBy'] }
+        : { orderBy?: ExpenseGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ExpenseGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetExpenseGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Expense model
+   */
+  readonly fields: ExpenseFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Expense.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ExpenseClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    staff<T extends StaffDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StaffDefaultArgs<ExtArgs>>): Prisma__StaffClient<$Result.GetResult<Prisma.$StaffPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Expense model
+   */
+  interface ExpenseFieldRefs {
+    readonly id: FieldRef<"Expense", 'String'>
+    readonly expenseDate: FieldRef<"Expense", 'DateTime'>
+    readonly category: FieldRef<"Expense", 'String'>
+    readonly description: FieldRef<"Expense", 'String'>
+    readonly amount: FieldRef<"Expense", 'Float'>
+    readonly paymentMethod: FieldRef<"Expense", 'PaymentMethod'>
+    readonly paidTo: FieldRef<"Expense", 'String'>
+    readonly referenceNumber: FieldRef<"Expense", 'String'>
+    readonly notes: FieldRef<"Expense", 'String'>
+    readonly staffId: FieldRef<"Expense", 'String'>
+    readonly voided: FieldRef<"Expense", 'Boolean'>
+    readonly voidedAt: FieldRef<"Expense", 'DateTime'>
+    readonly voidedBy: FieldRef<"Expense", 'String'>
+    readonly voidReason: FieldRef<"Expense", 'String'>
+    readonly synced: FieldRef<"Expense", 'Boolean'>
+    readonly createdAt: FieldRef<"Expense", 'DateTime'>
+    readonly updatedAt: FieldRef<"Expense", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Expense findUnique
+   */
+  export type ExpenseFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseInclude<ExtArgs> | null
+    /**
+     * Filter, which Expense to fetch.
+     */
+    where: ExpenseWhereUniqueInput
+  }
+
+  /**
+   * Expense findUniqueOrThrow
+   */
+  export type ExpenseFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseInclude<ExtArgs> | null
+    /**
+     * Filter, which Expense to fetch.
+     */
+    where: ExpenseWhereUniqueInput
+  }
+
+  /**
+   * Expense findFirst
+   */
+  export type ExpenseFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseInclude<ExtArgs> | null
+    /**
+     * Filter, which Expense to fetch.
+     */
+    where?: ExpenseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Expenses to fetch.
+     */
+    orderBy?: ExpenseOrderByWithRelationInput | ExpenseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Expenses.
+     */
+    cursor?: ExpenseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Expenses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Expenses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Expenses.
+     */
+    distinct?: ExpenseScalarFieldEnum | ExpenseScalarFieldEnum[]
+  }
+
+  /**
+   * Expense findFirstOrThrow
+   */
+  export type ExpenseFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseInclude<ExtArgs> | null
+    /**
+     * Filter, which Expense to fetch.
+     */
+    where?: ExpenseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Expenses to fetch.
+     */
+    orderBy?: ExpenseOrderByWithRelationInput | ExpenseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Expenses.
+     */
+    cursor?: ExpenseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Expenses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Expenses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Expenses.
+     */
+    distinct?: ExpenseScalarFieldEnum | ExpenseScalarFieldEnum[]
+  }
+
+  /**
+   * Expense findMany
+   */
+  export type ExpenseFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseInclude<ExtArgs> | null
+    /**
+     * Filter, which Expenses to fetch.
+     */
+    where?: ExpenseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Expenses to fetch.
+     */
+    orderBy?: ExpenseOrderByWithRelationInput | ExpenseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Expenses.
+     */
+    cursor?: ExpenseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Expenses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Expenses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Expenses.
+     */
+    distinct?: ExpenseScalarFieldEnum | ExpenseScalarFieldEnum[]
+  }
+
+  /**
+   * Expense create
+   */
+  export type ExpenseCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Expense.
+     */
+    data: XOR<ExpenseCreateInput, ExpenseUncheckedCreateInput>
+  }
+
+  /**
+   * Expense createMany
+   */
+  export type ExpenseCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Expenses.
+     */
+    data: ExpenseCreateManyInput | ExpenseCreateManyInput[]
+  }
+
+  /**
+   * Expense createManyAndReturn
+   */
+  export type ExpenseCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * The data used to create many Expenses.
+     */
+    data: ExpenseCreateManyInput | ExpenseCreateManyInput[]
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Expense update
+   */
+  export type ExpenseUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Expense.
+     */
+    data: XOR<ExpenseUpdateInput, ExpenseUncheckedUpdateInput>
+    /**
+     * Choose, which Expense to update.
+     */
+    where: ExpenseWhereUniqueInput
+  }
+
+  /**
+   * Expense updateMany
+   */
+  export type ExpenseUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Expenses.
+     */
+    data: XOR<ExpenseUpdateManyMutationInput, ExpenseUncheckedUpdateManyInput>
+    /**
+     * Filter which Expenses to update
+     */
+    where?: ExpenseWhereInput
+    /**
+     * Limit how many Expenses to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Expense updateManyAndReturn
+   */
+  export type ExpenseUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * The data used to update Expenses.
+     */
+    data: XOR<ExpenseUpdateManyMutationInput, ExpenseUncheckedUpdateManyInput>
+    /**
+     * Filter which Expenses to update
+     */
+    where?: ExpenseWhereInput
+    /**
+     * Limit how many Expenses to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Expense upsert
+   */
+  export type ExpenseUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Expense to update in case it exists.
+     */
+    where: ExpenseWhereUniqueInput
+    /**
+     * In case the Expense found by the `where` argument doesn't exist, create a new Expense with this data.
+     */
+    create: XOR<ExpenseCreateInput, ExpenseUncheckedCreateInput>
+    /**
+     * In case the Expense was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ExpenseUpdateInput, ExpenseUncheckedUpdateInput>
+  }
+
+  /**
+   * Expense delete
+   */
+  export type ExpenseDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseInclude<ExtArgs> | null
+    /**
+     * Filter which Expense to delete.
+     */
+    where: ExpenseWhereUniqueInput
+  }
+
+  /**
+   * Expense deleteMany
+   */
+  export type ExpenseDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Expenses to delete
+     */
+    where?: ExpenseWhereInput
+    /**
+     * Limit how many Expenses to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Expense without action
+   */
+  export type ExpenseDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Expense
+     */
+    select?: ExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Expense
+     */
+    omit?: ExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ExpenseInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model SystemSetting
    */
 
@@ -26492,6 +27899,29 @@ export namespace Prisma {
   export type PaymentRecordScalarFieldEnum = (typeof PaymentRecordScalarFieldEnum)[keyof typeof PaymentRecordScalarFieldEnum]
 
 
+  export const ExpenseScalarFieldEnum: {
+    id: 'id',
+    expenseDate: 'expenseDate',
+    category: 'category',
+    description: 'description',
+    amount: 'amount',
+    paymentMethod: 'paymentMethod',
+    paidTo: 'paidTo',
+    referenceNumber: 'referenceNumber',
+    notes: 'notes',
+    staffId: 'staffId',
+    voided: 'voided',
+    voidedAt: 'voidedAt',
+    voidedBy: 'voidedBy',
+    voidReason: 'voidReason',
+    synced: 'synced',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
+
+
   export const SystemSettingScalarFieldEnum: {
     id: 'id',
     key: 'key',
@@ -26938,6 +28368,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordListRelationFilter
     collectionRoutes?: CollectionRouteListRelationFilter
     eggDeliveries?: EggDeliveryListRelationFilter
+    expenses?: ExpenseListRelationFilter
     PurchaseOrder?: PurchaseOrderListRelationFilter
   }
 
@@ -26967,6 +28398,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordOrderByRelationAggregateInput
     collectionRoutes?: CollectionRouteOrderByRelationAggregateInput
     eggDeliveries?: EggDeliveryOrderByRelationAggregateInput
+    expenses?: ExpenseOrderByRelationAggregateInput
     PurchaseOrder?: PurchaseOrderOrderByRelationAggregateInput
   }
 
@@ -26999,6 +28431,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordListRelationFilter
     collectionRoutes?: CollectionRouteListRelationFilter
     eggDeliveries?: EggDeliveryListRelationFilter
+    expenses?: ExpenseListRelationFilter
     PurchaseOrder?: PurchaseOrderListRelationFilter
   }, "id" | "employeeId" | "email" | "username">
 
@@ -28632,6 +30065,123 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"PaymentRecord"> | Date | string
   }
 
+  export type ExpenseWhereInput = {
+    AND?: ExpenseWhereInput | ExpenseWhereInput[]
+    OR?: ExpenseWhereInput[]
+    NOT?: ExpenseWhereInput | ExpenseWhereInput[]
+    id?: StringFilter<"Expense"> | string
+    expenseDate?: DateTimeFilter<"Expense"> | Date | string
+    category?: StringFilter<"Expense"> | string
+    description?: StringFilter<"Expense"> | string
+    amount?: FloatFilter<"Expense"> | number
+    paymentMethod?: EnumPaymentMethodFilter<"Expense"> | $Enums.PaymentMethod
+    paidTo?: StringNullableFilter<"Expense"> | string | null
+    referenceNumber?: StringNullableFilter<"Expense"> | string | null
+    notes?: StringNullableFilter<"Expense"> | string | null
+    staffId?: StringFilter<"Expense"> | string
+    voided?: BoolFilter<"Expense"> | boolean
+    voidedAt?: DateTimeNullableFilter<"Expense"> | Date | string | null
+    voidedBy?: StringNullableFilter<"Expense"> | string | null
+    voidReason?: StringNullableFilter<"Expense"> | string | null
+    synced?: BoolFilter<"Expense"> | boolean
+    createdAt?: DateTimeFilter<"Expense"> | Date | string
+    updatedAt?: DateTimeFilter<"Expense"> | Date | string
+    staff?: XOR<StaffScalarRelationFilter, StaffWhereInput>
+  }
+
+  export type ExpenseOrderByWithRelationInput = {
+    id?: SortOrder
+    expenseDate?: SortOrder
+    category?: SortOrder
+    description?: SortOrder
+    amount?: SortOrder
+    paymentMethod?: SortOrder
+    paidTo?: SortOrderInput | SortOrder
+    referenceNumber?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
+    staffId?: SortOrder
+    voided?: SortOrder
+    voidedAt?: SortOrderInput | SortOrder
+    voidedBy?: SortOrderInput | SortOrder
+    voidReason?: SortOrderInput | SortOrder
+    synced?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    staff?: StaffOrderByWithRelationInput
+  }
+
+  export type ExpenseWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ExpenseWhereInput | ExpenseWhereInput[]
+    OR?: ExpenseWhereInput[]
+    NOT?: ExpenseWhereInput | ExpenseWhereInput[]
+    expenseDate?: DateTimeFilter<"Expense"> | Date | string
+    category?: StringFilter<"Expense"> | string
+    description?: StringFilter<"Expense"> | string
+    amount?: FloatFilter<"Expense"> | number
+    paymentMethod?: EnumPaymentMethodFilter<"Expense"> | $Enums.PaymentMethod
+    paidTo?: StringNullableFilter<"Expense"> | string | null
+    referenceNumber?: StringNullableFilter<"Expense"> | string | null
+    notes?: StringNullableFilter<"Expense"> | string | null
+    staffId?: StringFilter<"Expense"> | string
+    voided?: BoolFilter<"Expense"> | boolean
+    voidedAt?: DateTimeNullableFilter<"Expense"> | Date | string | null
+    voidedBy?: StringNullableFilter<"Expense"> | string | null
+    voidReason?: StringNullableFilter<"Expense"> | string | null
+    synced?: BoolFilter<"Expense"> | boolean
+    createdAt?: DateTimeFilter<"Expense"> | Date | string
+    updatedAt?: DateTimeFilter<"Expense"> | Date | string
+    staff?: XOR<StaffScalarRelationFilter, StaffWhereInput>
+  }, "id">
+
+  export type ExpenseOrderByWithAggregationInput = {
+    id?: SortOrder
+    expenseDate?: SortOrder
+    category?: SortOrder
+    description?: SortOrder
+    amount?: SortOrder
+    paymentMethod?: SortOrder
+    paidTo?: SortOrderInput | SortOrder
+    referenceNumber?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
+    staffId?: SortOrder
+    voided?: SortOrder
+    voidedAt?: SortOrderInput | SortOrder
+    voidedBy?: SortOrderInput | SortOrder
+    voidReason?: SortOrderInput | SortOrder
+    synced?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ExpenseCountOrderByAggregateInput
+    _avg?: ExpenseAvgOrderByAggregateInput
+    _max?: ExpenseMaxOrderByAggregateInput
+    _min?: ExpenseMinOrderByAggregateInput
+    _sum?: ExpenseSumOrderByAggregateInput
+  }
+
+  export type ExpenseScalarWhereWithAggregatesInput = {
+    AND?: ExpenseScalarWhereWithAggregatesInput | ExpenseScalarWhereWithAggregatesInput[]
+    OR?: ExpenseScalarWhereWithAggregatesInput[]
+    NOT?: ExpenseScalarWhereWithAggregatesInput | ExpenseScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Expense"> | string
+    expenseDate?: DateTimeWithAggregatesFilter<"Expense"> | Date | string
+    category?: StringWithAggregatesFilter<"Expense"> | string
+    description?: StringWithAggregatesFilter<"Expense"> | string
+    amount?: FloatWithAggregatesFilter<"Expense"> | number
+    paymentMethod?: EnumPaymentMethodWithAggregatesFilter<"Expense"> | $Enums.PaymentMethod
+    paidTo?: StringNullableWithAggregatesFilter<"Expense"> | string | null
+    referenceNumber?: StringNullableWithAggregatesFilter<"Expense"> | string | null
+    notes?: StringNullableWithAggregatesFilter<"Expense"> | string | null
+    staffId?: StringWithAggregatesFilter<"Expense"> | string
+    voided?: BoolWithAggregatesFilter<"Expense"> | boolean
+    voidedAt?: DateTimeNullableWithAggregatesFilter<"Expense"> | Date | string | null
+    voidedBy?: StringNullableWithAggregatesFilter<"Expense"> | string | null
+    voidReason?: StringNullableWithAggregatesFilter<"Expense"> | string | null
+    synced?: BoolWithAggregatesFilter<"Expense"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"Expense"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Expense"> | Date | string
+  }
+
   export type SystemSettingWhereInput = {
     AND?: SystemSettingWhereInput | SystemSettingWhereInput[]
     OR?: SystemSettingWhereInput[]
@@ -29130,6 +30680,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderCreateNestedManyWithoutStaffInput
   }
 
@@ -29159,6 +30710,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUncheckedCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteUncheckedCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryUncheckedCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderUncheckedCreateNestedManyWithoutStaffInput
   }
 
@@ -29188,6 +30740,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUpdateManyWithoutStaffNestedInput
   }
 
@@ -29217,6 +30770,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUncheckedUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUncheckedUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUncheckedUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUncheckedUpdateManyWithoutStaffNestedInput
   }
 
@@ -31153,6 +32707,145 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ExpenseCreateInput = {
+    id?: string
+    expenseDate?: Date | string
+    category: string
+    description: string
+    amount: number
+    paymentMethod?: $Enums.PaymentMethod
+    paidTo?: string | null
+    referenceNumber?: string | null
+    notes?: string | null
+    voided?: boolean
+    voidedAt?: Date | string | null
+    voidedBy?: string | null
+    voidReason?: string | null
+    synced?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    staff: StaffCreateNestedOneWithoutExpensesInput
+  }
+
+  export type ExpenseUncheckedCreateInput = {
+    id?: string
+    expenseDate?: Date | string
+    category: string
+    description: string
+    amount: number
+    paymentMethod?: $Enums.PaymentMethod
+    paidTo?: string | null
+    referenceNumber?: string | null
+    notes?: string | null
+    staffId: string
+    voided?: boolean
+    voidedAt?: Date | string | null
+    voidedBy?: string | null
+    voidReason?: string | null
+    synced?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ExpenseUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expenseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+    paidTo?: NullableStringFieldUpdateOperationsInput | string | null
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    voided?: BoolFieldUpdateOperationsInput | boolean
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    synced?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    staff?: StaffUpdateOneRequiredWithoutExpensesNestedInput
+  }
+
+  export type ExpenseUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expenseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+    paidTo?: NullableStringFieldUpdateOperationsInput | string | null
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    staffId?: StringFieldUpdateOperationsInput | string
+    voided?: BoolFieldUpdateOperationsInput | boolean
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    synced?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ExpenseCreateManyInput = {
+    id?: string
+    expenseDate?: Date | string
+    category: string
+    description: string
+    amount: number
+    paymentMethod?: $Enums.PaymentMethod
+    paidTo?: string | null
+    referenceNumber?: string | null
+    notes?: string | null
+    staffId: string
+    voided?: boolean
+    voidedAt?: Date | string | null
+    voidedBy?: string | null
+    voidReason?: string | null
+    synced?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ExpenseUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expenseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+    paidTo?: NullableStringFieldUpdateOperationsInput | string | null
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    voided?: BoolFieldUpdateOperationsInput | boolean
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    synced?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ExpenseUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expenseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+    paidTo?: NullableStringFieldUpdateOperationsInput | string | null
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    staffId?: StringFieldUpdateOperationsInput | string
+    voided?: BoolFieldUpdateOperationsInput | boolean
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    synced?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type SystemSettingCreateInput = {
     id?: string
     key: string
@@ -31869,6 +33562,12 @@ export namespace Prisma {
     none?: EggDeliveryWhereInput
   }
 
+  export type ExpenseListRelationFilter = {
+    every?: ExpenseWhereInput
+    some?: ExpenseWhereInput
+    none?: ExpenseWhereInput
+  }
+
   export type PurchaseOrderListRelationFilter = {
     every?: PurchaseOrderWhereInput
     some?: PurchaseOrderWhereInput
@@ -31892,6 +33591,10 @@ export namespace Prisma {
   }
 
   export type EggDeliveryOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ExpenseOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -33390,6 +35093,74 @@ export namespace Prisma {
     _max?: NestedEnumPaymentTypeFilter<$PrismaModel>
   }
 
+  export type ExpenseCountOrderByAggregateInput = {
+    id?: SortOrder
+    expenseDate?: SortOrder
+    category?: SortOrder
+    description?: SortOrder
+    amount?: SortOrder
+    paymentMethod?: SortOrder
+    paidTo?: SortOrder
+    referenceNumber?: SortOrder
+    notes?: SortOrder
+    staffId?: SortOrder
+    voided?: SortOrder
+    voidedAt?: SortOrder
+    voidedBy?: SortOrder
+    voidReason?: SortOrder
+    synced?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ExpenseAvgOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type ExpenseMaxOrderByAggregateInput = {
+    id?: SortOrder
+    expenseDate?: SortOrder
+    category?: SortOrder
+    description?: SortOrder
+    amount?: SortOrder
+    paymentMethod?: SortOrder
+    paidTo?: SortOrder
+    referenceNumber?: SortOrder
+    notes?: SortOrder
+    staffId?: SortOrder
+    voided?: SortOrder
+    voidedAt?: SortOrder
+    voidedBy?: SortOrder
+    voidReason?: SortOrder
+    synced?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ExpenseMinOrderByAggregateInput = {
+    id?: SortOrder
+    expenseDate?: SortOrder
+    category?: SortOrder
+    description?: SortOrder
+    amount?: SortOrder
+    paymentMethod?: SortOrder
+    paidTo?: SortOrder
+    referenceNumber?: SortOrder
+    notes?: SortOrder
+    staffId?: SortOrder
+    voided?: SortOrder
+    voidedAt?: SortOrder
+    voidedBy?: SortOrder
+    voidReason?: SortOrder
+    synced?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ExpenseSumOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
   export type EnumSettingTypeFilter<$PrismaModel = never> = {
     equals?: $Enums.SettingType | EnumSettingTypeFieldRefInput<$PrismaModel>
     in?: $Enums.SettingType[]
@@ -33724,6 +35495,13 @@ export namespace Prisma {
     connect?: EggDeliveryWhereUniqueInput | EggDeliveryWhereUniqueInput[]
   }
 
+  export type ExpenseCreateNestedManyWithoutStaffInput = {
+    create?: XOR<ExpenseCreateWithoutStaffInput, ExpenseUncheckedCreateWithoutStaffInput> | ExpenseCreateWithoutStaffInput[] | ExpenseUncheckedCreateWithoutStaffInput[]
+    connectOrCreate?: ExpenseCreateOrConnectWithoutStaffInput | ExpenseCreateOrConnectWithoutStaffInput[]
+    createMany?: ExpenseCreateManyStaffInputEnvelope
+    connect?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
+  }
+
   export type PurchaseOrderCreateNestedManyWithoutStaffInput = {
     create?: XOR<PurchaseOrderCreateWithoutStaffInput, PurchaseOrderUncheckedCreateWithoutStaffInput> | PurchaseOrderCreateWithoutStaffInput[] | PurchaseOrderUncheckedCreateWithoutStaffInput[]
     connectOrCreate?: PurchaseOrderCreateOrConnectWithoutStaffInput | PurchaseOrderCreateOrConnectWithoutStaffInput[]
@@ -33764,6 +35542,13 @@ export namespace Prisma {
     connectOrCreate?: EggDeliveryCreateOrConnectWithoutStaffInput | EggDeliveryCreateOrConnectWithoutStaffInput[]
     createMany?: EggDeliveryCreateManyStaffInputEnvelope
     connect?: EggDeliveryWhereUniqueInput | EggDeliveryWhereUniqueInput[]
+  }
+
+  export type ExpenseUncheckedCreateNestedManyWithoutStaffInput = {
+    create?: XOR<ExpenseCreateWithoutStaffInput, ExpenseUncheckedCreateWithoutStaffInput> | ExpenseCreateWithoutStaffInput[] | ExpenseUncheckedCreateWithoutStaffInput[]
+    connectOrCreate?: ExpenseCreateOrConnectWithoutStaffInput | ExpenseCreateOrConnectWithoutStaffInput[]
+    createMany?: ExpenseCreateManyStaffInputEnvelope
+    connect?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
   }
 
   export type PurchaseOrderUncheckedCreateNestedManyWithoutStaffInput = {
@@ -33871,6 +35656,20 @@ export namespace Prisma {
     deleteMany?: EggDeliveryScalarWhereInput | EggDeliveryScalarWhereInput[]
   }
 
+  export type ExpenseUpdateManyWithoutStaffNestedInput = {
+    create?: XOR<ExpenseCreateWithoutStaffInput, ExpenseUncheckedCreateWithoutStaffInput> | ExpenseCreateWithoutStaffInput[] | ExpenseUncheckedCreateWithoutStaffInput[]
+    connectOrCreate?: ExpenseCreateOrConnectWithoutStaffInput | ExpenseCreateOrConnectWithoutStaffInput[]
+    upsert?: ExpenseUpsertWithWhereUniqueWithoutStaffInput | ExpenseUpsertWithWhereUniqueWithoutStaffInput[]
+    createMany?: ExpenseCreateManyStaffInputEnvelope
+    set?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
+    disconnect?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
+    delete?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
+    connect?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
+    update?: ExpenseUpdateWithWhereUniqueWithoutStaffInput | ExpenseUpdateWithWhereUniqueWithoutStaffInput[]
+    updateMany?: ExpenseUpdateManyWithWhereWithoutStaffInput | ExpenseUpdateManyWithWhereWithoutStaffInput[]
+    deleteMany?: ExpenseScalarWhereInput | ExpenseScalarWhereInput[]
+  }
+
   export type PurchaseOrderUpdateManyWithoutStaffNestedInput = {
     create?: XOR<PurchaseOrderCreateWithoutStaffInput, PurchaseOrderUncheckedCreateWithoutStaffInput> | PurchaseOrderCreateWithoutStaffInput[] | PurchaseOrderUncheckedCreateWithoutStaffInput[]
     connectOrCreate?: PurchaseOrderCreateOrConnectWithoutStaffInput | PurchaseOrderCreateOrConnectWithoutStaffInput[]
@@ -33953,6 +35752,20 @@ export namespace Prisma {
     update?: EggDeliveryUpdateWithWhereUniqueWithoutStaffInput | EggDeliveryUpdateWithWhereUniqueWithoutStaffInput[]
     updateMany?: EggDeliveryUpdateManyWithWhereWithoutStaffInput | EggDeliveryUpdateManyWithWhereWithoutStaffInput[]
     deleteMany?: EggDeliveryScalarWhereInput | EggDeliveryScalarWhereInput[]
+  }
+
+  export type ExpenseUncheckedUpdateManyWithoutStaffNestedInput = {
+    create?: XOR<ExpenseCreateWithoutStaffInput, ExpenseUncheckedCreateWithoutStaffInput> | ExpenseCreateWithoutStaffInput[] | ExpenseUncheckedCreateWithoutStaffInput[]
+    connectOrCreate?: ExpenseCreateOrConnectWithoutStaffInput | ExpenseCreateOrConnectWithoutStaffInput[]
+    upsert?: ExpenseUpsertWithWhereUniqueWithoutStaffInput | ExpenseUpsertWithWhereUniqueWithoutStaffInput[]
+    createMany?: ExpenseCreateManyStaffInputEnvelope
+    set?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
+    disconnect?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
+    delete?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
+    connect?: ExpenseWhereUniqueInput | ExpenseWhereUniqueInput[]
+    update?: ExpenseUpdateWithWhereUniqueWithoutStaffInput | ExpenseUpdateWithWhereUniqueWithoutStaffInput[]
+    updateMany?: ExpenseUpdateManyWithWhereWithoutStaffInput | ExpenseUpdateManyWithWhereWithoutStaffInput[]
+    deleteMany?: ExpenseScalarWhereInput | ExpenseScalarWhereInput[]
   }
 
   export type PurchaseOrderUncheckedUpdateManyWithoutStaffNestedInput = {
@@ -34973,6 +36786,20 @@ export namespace Prisma {
     update?: XOR<XOR<StaffUpdateToOneWithWhereWithoutPaymentRecordsInput, StaffUpdateWithoutPaymentRecordsInput>, StaffUncheckedUpdateWithoutPaymentRecordsInput>
   }
 
+  export type StaffCreateNestedOneWithoutExpensesInput = {
+    create?: XOR<StaffCreateWithoutExpensesInput, StaffUncheckedCreateWithoutExpensesInput>
+    connectOrCreate?: StaffCreateOrConnectWithoutExpensesInput
+    connect?: StaffWhereUniqueInput
+  }
+
+  export type StaffUpdateOneRequiredWithoutExpensesNestedInput = {
+    create?: XOR<StaffCreateWithoutExpensesInput, StaffUncheckedCreateWithoutExpensesInput>
+    connectOrCreate?: StaffCreateOrConnectWithoutExpensesInput
+    upsert?: StaffUpsertWithoutExpensesInput
+    connect?: StaffWhereUniqueInput
+    update?: XOR<XOR<StaffUpdateToOneWithWhereWithoutExpensesInput, StaffUpdateWithoutExpensesInput>, StaffUncheckedUpdateWithoutExpensesInput>
+  }
+
   export type EnumSettingTypeFieldUpdateOperationsInput = {
     set?: $Enums.SettingType
   }
@@ -35868,6 +37695,53 @@ export namespace Prisma {
     data: EggDeliveryCreateManyStaffInput | EggDeliveryCreateManyStaffInput[]
   }
 
+  export type ExpenseCreateWithoutStaffInput = {
+    id?: string
+    expenseDate?: Date | string
+    category: string
+    description: string
+    amount: number
+    paymentMethod?: $Enums.PaymentMethod
+    paidTo?: string | null
+    referenceNumber?: string | null
+    notes?: string | null
+    voided?: boolean
+    voidedAt?: Date | string | null
+    voidedBy?: string | null
+    voidReason?: string | null
+    synced?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ExpenseUncheckedCreateWithoutStaffInput = {
+    id?: string
+    expenseDate?: Date | string
+    category: string
+    description: string
+    amount: number
+    paymentMethod?: $Enums.PaymentMethod
+    paidTo?: string | null
+    referenceNumber?: string | null
+    notes?: string | null
+    voided?: boolean
+    voidedAt?: Date | string | null
+    voidedBy?: string | null
+    voidReason?: string | null
+    synced?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ExpenseCreateOrConnectWithoutStaffInput = {
+    where: ExpenseWhereUniqueInput
+    create: XOR<ExpenseCreateWithoutStaffInput, ExpenseUncheckedCreateWithoutStaffInput>
+  }
+
+  export type ExpenseCreateManyStaffInputEnvelope = {
+    data: ExpenseCreateManyStaffInput | ExpenseCreateManyStaffInput[]
+  }
+
   export type PurchaseOrderCreateWithoutStaffInput = {
     id?: string
     orderNumber: string
@@ -36128,6 +38002,45 @@ export namespace Prisma {
     notes?: StringNullableFilter<"EggDelivery"> | string | null
     createdAt?: DateTimeFilter<"EggDelivery"> | Date | string
     updatedAt?: DateTimeFilter<"EggDelivery"> | Date | string
+  }
+
+  export type ExpenseUpsertWithWhereUniqueWithoutStaffInput = {
+    where: ExpenseWhereUniqueInput
+    update: XOR<ExpenseUpdateWithoutStaffInput, ExpenseUncheckedUpdateWithoutStaffInput>
+    create: XOR<ExpenseCreateWithoutStaffInput, ExpenseUncheckedCreateWithoutStaffInput>
+  }
+
+  export type ExpenseUpdateWithWhereUniqueWithoutStaffInput = {
+    where: ExpenseWhereUniqueInput
+    data: XOR<ExpenseUpdateWithoutStaffInput, ExpenseUncheckedUpdateWithoutStaffInput>
+  }
+
+  export type ExpenseUpdateManyWithWhereWithoutStaffInput = {
+    where: ExpenseScalarWhereInput
+    data: XOR<ExpenseUpdateManyMutationInput, ExpenseUncheckedUpdateManyWithoutStaffInput>
+  }
+
+  export type ExpenseScalarWhereInput = {
+    AND?: ExpenseScalarWhereInput | ExpenseScalarWhereInput[]
+    OR?: ExpenseScalarWhereInput[]
+    NOT?: ExpenseScalarWhereInput | ExpenseScalarWhereInput[]
+    id?: StringFilter<"Expense"> | string
+    expenseDate?: DateTimeFilter<"Expense"> | Date | string
+    category?: StringFilter<"Expense"> | string
+    description?: StringFilter<"Expense"> | string
+    amount?: FloatFilter<"Expense"> | number
+    paymentMethod?: EnumPaymentMethodFilter<"Expense"> | $Enums.PaymentMethod
+    paidTo?: StringNullableFilter<"Expense"> | string | null
+    referenceNumber?: StringNullableFilter<"Expense"> | string | null
+    notes?: StringNullableFilter<"Expense"> | string | null
+    staffId?: StringFilter<"Expense"> | string
+    voided?: BoolFilter<"Expense"> | boolean
+    voidedAt?: DateTimeNullableFilter<"Expense"> | Date | string | null
+    voidedBy?: StringNullableFilter<"Expense"> | string | null
+    voidReason?: StringNullableFilter<"Expense"> | string | null
+    synced?: BoolFilter<"Expense"> | boolean
+    createdAt?: DateTimeFilter<"Expense"> | Date | string
+    updatedAt?: DateTimeFilter<"Expense"> | Date | string
   }
 
   export type PurchaseOrderUpsertWithWhereUniqueWithoutStaffInput = {
@@ -37264,6 +39177,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderCreateNestedManyWithoutStaffInput
   }
 
@@ -37292,6 +39206,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUncheckedCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteUncheckedCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryUncheckedCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderUncheckedCreateNestedManyWithoutStaffInput
   }
 
@@ -37562,6 +39477,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUpdateManyWithoutStaffNestedInput
   }
 
@@ -37590,6 +39506,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUncheckedUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUncheckedUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUncheckedUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUncheckedUpdateManyWithoutStaffNestedInput
   }
 
@@ -38020,6 +39937,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderCreateNestedManyWithoutStaffInput
   }
 
@@ -38048,6 +39966,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUncheckedCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteUncheckedCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryUncheckedCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderUncheckedCreateNestedManyWithoutStaffInput
   }
 
@@ -38214,6 +40133,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUpdateManyWithoutStaffNestedInput
   }
 
@@ -38242,6 +40162,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUncheckedUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUncheckedUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUncheckedUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUncheckedUpdateManyWithoutStaffNestedInput
   }
 
@@ -38341,6 +40262,7 @@ export namespace Prisma {
     eggCollections?: EggCollectionCreateNestedManyWithoutStaffInput
     paymentRecords?: PaymentRecordCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderCreateNestedManyWithoutStaffInput
   }
 
@@ -38369,6 +40291,7 @@ export namespace Prisma {
     eggCollections?: EggCollectionUncheckedCreateNestedManyWithoutStaffInput
     paymentRecords?: PaymentRecordUncheckedCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteUncheckedCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderUncheckedCreateNestedManyWithoutStaffInput
   }
 
@@ -38490,6 +40413,7 @@ export namespace Prisma {
     eggCollections?: EggCollectionUpdateManyWithoutStaffNestedInput
     paymentRecords?: PaymentRecordUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUpdateManyWithoutStaffNestedInput
   }
 
@@ -38518,6 +40442,7 @@ export namespace Prisma {
     eggCollections?: EggCollectionUncheckedUpdateManyWithoutStaffNestedInput
     paymentRecords?: PaymentRecordUncheckedUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUncheckedUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUncheckedUpdateManyWithoutStaffNestedInput
   }
 
@@ -38546,6 +40471,7 @@ export namespace Prisma {
     eggCollections?: EggCollectionCreateNestedManyWithoutStaffInput
     paymentRecords?: PaymentRecordCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderCreateNestedManyWithoutStaffInput
   }
 
@@ -38574,6 +40500,7 @@ export namespace Prisma {
     eggCollections?: EggCollectionUncheckedCreateNestedManyWithoutStaffInput
     paymentRecords?: PaymentRecordUncheckedCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryUncheckedCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderUncheckedCreateNestedManyWithoutStaffInput
   }
 
@@ -38760,6 +40687,7 @@ export namespace Prisma {
     eggCollections?: EggCollectionUpdateManyWithoutStaffNestedInput
     paymentRecords?: PaymentRecordUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUpdateManyWithoutStaffNestedInput
   }
 
@@ -38788,6 +40716,7 @@ export namespace Prisma {
     eggCollections?: EggCollectionUncheckedUpdateManyWithoutStaffNestedInput
     paymentRecords?: PaymentRecordUncheckedUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUncheckedUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUncheckedUpdateManyWithoutStaffNestedInput
   }
 
@@ -38942,6 +40871,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseCreateNestedManyWithoutStaffInput
   }
 
   export type StaffUncheckedCreateWithoutPurchaseOrderInput = {
@@ -38970,6 +40900,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUncheckedCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteUncheckedCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryUncheckedCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutStaffInput
   }
 
   export type StaffCreateOrConnectWithoutPurchaseOrderInput = {
@@ -39112,6 +41043,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUpdateManyWithoutStaffNestedInput
   }
 
   export type StaffUncheckedUpdateWithoutPurchaseOrderInput = {
@@ -39140,6 +41072,7 @@ export namespace Prisma {
     paymentRecords?: PaymentRecordUncheckedUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUncheckedUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUncheckedUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutStaffNestedInput
   }
 
   export type PurchaseOrderItemUpsertWithWhereUniqueWithoutPurchaseOrderInput = {
@@ -39606,6 +41539,7 @@ export namespace Prisma {
     eggCollections?: EggCollectionCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderCreateNestedManyWithoutStaffInput
   }
 
@@ -39634,6 +41568,7 @@ export namespace Prisma {
     eggCollections?: EggCollectionUncheckedCreateNestedManyWithoutStaffInput
     collectionRoutes?: CollectionRouteUncheckedCreateNestedManyWithoutStaffInput
     eggDeliveries?: EggDeliveryUncheckedCreateNestedManyWithoutStaffInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutStaffInput
     PurchaseOrder?: PurchaseOrderUncheckedCreateNestedManyWithoutStaffInput
   }
 
@@ -39887,6 +41822,7 @@ export namespace Prisma {
     eggCollections?: EggCollectionUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUpdateManyWithoutStaffNestedInput
   }
 
@@ -39913,6 +41849,139 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     transactions?: TransactionUncheckedUpdateManyWithoutStaffNestedInput
     eggCollections?: EggCollectionUncheckedUpdateManyWithoutStaffNestedInput
+    collectionRoutes?: CollectionRouteUncheckedUpdateManyWithoutStaffNestedInput
+    eggDeliveries?: EggDeliveryUncheckedUpdateManyWithoutStaffNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutStaffNestedInput
+    PurchaseOrder?: PurchaseOrderUncheckedUpdateManyWithoutStaffNestedInput
+  }
+
+  export type StaffCreateWithoutExpensesInput = {
+    id?: string
+    employeeId: string
+    firstName: string
+    lastName: string
+    email?: string | null
+    phone?: string | null
+    position: $Enums.StaffPosition
+    department: $Enums.StaffDepartment
+    hireDate: Date | string
+    salary: number
+    active?: boolean
+    username: string
+    password?: string | null
+    lastLogin?: Date | string | null
+    permissions?: JsonNullValueInput | InputJsonValue
+    totalCollections?: number | null
+    averageQuality?: number | null
+    onTimeRate?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    transactions?: TransactionCreateNestedManyWithoutStaffInput
+    eggCollections?: EggCollectionCreateNestedManyWithoutStaffInput
+    paymentRecords?: PaymentRecordCreateNestedManyWithoutStaffInput
+    collectionRoutes?: CollectionRouteCreateNestedManyWithoutStaffInput
+    eggDeliveries?: EggDeliveryCreateNestedManyWithoutStaffInput
+    PurchaseOrder?: PurchaseOrderCreateNestedManyWithoutStaffInput
+  }
+
+  export type StaffUncheckedCreateWithoutExpensesInput = {
+    id?: string
+    employeeId: string
+    firstName: string
+    lastName: string
+    email?: string | null
+    phone?: string | null
+    position: $Enums.StaffPosition
+    department: $Enums.StaffDepartment
+    hireDate: Date | string
+    salary: number
+    active?: boolean
+    username: string
+    password?: string | null
+    lastLogin?: Date | string | null
+    permissions?: JsonNullValueInput | InputJsonValue
+    totalCollections?: number | null
+    averageQuality?: number | null
+    onTimeRate?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    transactions?: TransactionUncheckedCreateNestedManyWithoutStaffInput
+    eggCollections?: EggCollectionUncheckedCreateNestedManyWithoutStaffInput
+    paymentRecords?: PaymentRecordUncheckedCreateNestedManyWithoutStaffInput
+    collectionRoutes?: CollectionRouteUncheckedCreateNestedManyWithoutStaffInput
+    eggDeliveries?: EggDeliveryUncheckedCreateNestedManyWithoutStaffInput
+    PurchaseOrder?: PurchaseOrderUncheckedCreateNestedManyWithoutStaffInput
+  }
+
+  export type StaffCreateOrConnectWithoutExpensesInput = {
+    where: StaffWhereUniqueInput
+    create: XOR<StaffCreateWithoutExpensesInput, StaffUncheckedCreateWithoutExpensesInput>
+  }
+
+  export type StaffUpsertWithoutExpensesInput = {
+    update: XOR<StaffUpdateWithoutExpensesInput, StaffUncheckedUpdateWithoutExpensesInput>
+    create: XOR<StaffCreateWithoutExpensesInput, StaffUncheckedCreateWithoutExpensesInput>
+    where?: StaffWhereInput
+  }
+
+  export type StaffUpdateToOneWithWhereWithoutExpensesInput = {
+    where?: StaffWhereInput
+    data: XOR<StaffUpdateWithoutExpensesInput, StaffUncheckedUpdateWithoutExpensesInput>
+  }
+
+  export type StaffUpdateWithoutExpensesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    firstName?: StringFieldUpdateOperationsInput | string
+    lastName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: EnumStaffPositionFieldUpdateOperationsInput | $Enums.StaffPosition
+    department?: EnumStaffDepartmentFieldUpdateOperationsInput | $Enums.StaffDepartment
+    hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    salary?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    username?: StringFieldUpdateOperationsInput | string
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    lastLogin?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    permissions?: JsonNullValueInput | InputJsonValue
+    totalCollections?: NullableIntFieldUpdateOperationsInput | number | null
+    averageQuality?: NullableFloatFieldUpdateOperationsInput | number | null
+    onTimeRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transactions?: TransactionUpdateManyWithoutStaffNestedInput
+    eggCollections?: EggCollectionUpdateManyWithoutStaffNestedInput
+    paymentRecords?: PaymentRecordUpdateManyWithoutStaffNestedInput
+    collectionRoutes?: CollectionRouteUpdateManyWithoutStaffNestedInput
+    eggDeliveries?: EggDeliveryUpdateManyWithoutStaffNestedInput
+    PurchaseOrder?: PurchaseOrderUpdateManyWithoutStaffNestedInput
+  }
+
+  export type StaffUncheckedUpdateWithoutExpensesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    firstName?: StringFieldUpdateOperationsInput | string
+    lastName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: EnumStaffPositionFieldUpdateOperationsInput | $Enums.StaffPosition
+    department?: EnumStaffDepartmentFieldUpdateOperationsInput | $Enums.StaffDepartment
+    hireDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    salary?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    username?: StringFieldUpdateOperationsInput | string
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    lastLogin?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    permissions?: JsonNullValueInput | InputJsonValue
+    totalCollections?: NullableIntFieldUpdateOperationsInput | number | null
+    averageQuality?: NullableFloatFieldUpdateOperationsInput | number | null
+    onTimeRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transactions?: TransactionUncheckedUpdateManyWithoutStaffNestedInput
+    eggCollections?: EggCollectionUncheckedUpdateManyWithoutStaffNestedInput
+    paymentRecords?: PaymentRecordUncheckedUpdateManyWithoutStaffNestedInput
     collectionRoutes?: CollectionRouteUncheckedUpdateManyWithoutStaffNestedInput
     eggDeliveries?: EggDeliveryUncheckedUpdateManyWithoutStaffNestedInput
     PurchaseOrder?: PurchaseOrderUncheckedUpdateManyWithoutStaffNestedInput
@@ -40027,6 +42096,25 @@ export namespace Prisma {
     paid?: boolean
     paymentMethod?: $Enums.PaymentMethod | null
     notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ExpenseCreateManyStaffInput = {
+    id?: string
+    expenseDate?: Date | string
+    category: string
+    description: string
+    amount: number
+    paymentMethod?: $Enums.PaymentMethod
+    paidTo?: string | null
+    referenceNumber?: string | null
+    notes?: string | null
+    voided?: boolean
+    voidedAt?: Date | string | null
+    voidedBy?: string | null
+    voidReason?: string | null
+    synced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -40393,6 +42481,63 @@ export namespace Prisma {
     paid?: BoolFieldUpdateOperationsInput | boolean
     paymentMethod?: NullableEnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ExpenseUpdateWithoutStaffInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expenseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+    paidTo?: NullableStringFieldUpdateOperationsInput | string | null
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    voided?: BoolFieldUpdateOperationsInput | boolean
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    synced?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ExpenseUncheckedUpdateWithoutStaffInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expenseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+    paidTo?: NullableStringFieldUpdateOperationsInput | string | null
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    voided?: BoolFieldUpdateOperationsInput | boolean
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    synced?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ExpenseUncheckedUpdateManyWithoutStaffInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    expenseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    paymentMethod?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+    paidTo?: NullableStringFieldUpdateOperationsInput | string | null
+    referenceNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    voided?: BoolFieldUpdateOperationsInput | boolean
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    synced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

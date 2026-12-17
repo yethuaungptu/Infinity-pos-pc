@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { databaseService } from '../database';
-import { LicenseService } from './licenseService';
+import { LicenseService, verifyResetCode } from './licenseService';
 import { AppSettingsService, audit } from './appSettingsService';
 import { permissionsFor } from '../../shared/permissions';
 
@@ -100,6 +100,42 @@ export class AuthServiceClass {
       action: 'PASSWORD_CHANGE',
     });
     return currentStaff;
+  }
+
+  // Forgotten admin password: the vendor gives a one-time code tied to this
+  // computer's Device ID. Works offline. Each code can be used only once.
+  async resetWithCode(data: {
+    code: string;
+    username: string;
+    newPassword: string;
+  }) {
+    const payload = verifyResetCode(data?.code);
+    const usedKey = `RESET_CODE_USED:${payload.nonce}`;
+    if (await AppSettingsService.get(usedKey)) {
+      throw new Error('This reset code has already been used.');
+    }
+    const newPassword = String(data?.newPassword || '');
+    if (newPassword.length < 6) {
+      throw new Error('New password must be at least 6 characters.');
+    }
+    const client = databaseService.getLocalClient();
+    const staff = await client.staff.findUnique({
+      where: { username: String(data?.username || '').trim() },
+    });
+    if (!staff || !['ADMIN', 'MANAGER'].includes(String(staff.position))) {
+      throw new Error('No admin or manager account with that username.');
+    }
+    await client.staff.update({
+      where: { id: staff.id },
+      data: { password: await bcrypt.hash(newPassword, 10), active: true },
+    });
+    await AppSettingsService.set(usedKey, new Date().toISOString(), 'security');
+    await AppSettingsService.remove(mustChangeKey(staff.id));
+    await audit('staff', staff.id, 'UPDATE', staff.id, {
+      action: 'PASSWORD_RESET_WITH_CODE',
+      nonce: payload.nonce,
+    });
+    return { ok: true, username: staff.username };
   }
 
   async markMustChangePassword(staffId: string) {

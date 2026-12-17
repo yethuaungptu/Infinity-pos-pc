@@ -1,6 +1,7 @@
 import React from 'react';
 import { TrashIcon } from '@heroicons/react/24/outline';
 import { Product } from '../../types/core';
+import { tr } from '../../i18n';
 
 interface ImportItem {
   productId: string;
@@ -61,7 +62,7 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
       <div className="relative top-10 mx-auto p-6 border w-[90%] max-w-6xl shadow-lg rounded-md bg-white max-h-[90vh] overflow-y-auto mb-10">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-medium text-gray-900">
-            Create Purchase Order
+            {tr("Create Purchase Order")}
           </h3>
           <button
             onClick={onClose}
@@ -90,8 +91,7 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
               </div>
               <div className="ml-3 flex-1">
                 <p className="text-sm text-blue-700">
-                  <strong>Note:</strong> Each purchase order is for ONE vendor
-                  only. Select a vendor to see their products.
+                  <strong>{tr("Note:")}</strong> {tr("Each purchase order is for ONE vendor only. Select a vendor to see their products.")}
                 </p>
               </div>
             </div>
@@ -99,7 +99,7 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Select Vendor *
+              {tr("Select Vendor *")}
             </label>
             <select
               value={selectedVendor}
@@ -108,7 +108,7 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
               required
               disabled={importItems.length > 0}
             >
-              <option value="">Choose a vendor...</option>
+              <option value="">{tr("Choose a vendor...")}</option>
               {vendors.map((vendor) => (
                 <option key={vendor.id} value={vendor.id}>
                   {vendor.companyName} - {vendor.contactPerson}
@@ -117,8 +117,7 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
             </select>
             {importItems.length > 0 && (
               <p className="mt-1 text-xs text-gray-500">
-                Vendor is locked after adding items. Clear items to change
-                vendor.
+                {tr("Vendor is locked after adding items. Clear items to change vendor.")}
               </p>
             )}
           </div>
@@ -127,8 +126,9 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
           {selectedVendor && (
             <div>
               <h4 className="font-medium text-gray-900 mb-3">
-                Available Products from{' '}
-                {vendors.find((v) => v.id === selectedVendor)?.companyName}
+                {tr("Available Products from {0}", {
+                  0: vendors.find((v) => v.id === selectedVendor)?.companyName ?? '',
+                })}
               </h4>
               <div className="border rounded-lg max-h-60 overflow-y-auto">
                 {vendorProducts.length > 0 ? (
@@ -136,19 +136,19 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
                     <thead className="bg-gray-50 sticky top-0">
                       <tr>
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                          Product
+                          {tr("Product")}
                         </th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                           SKU
                         </th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                          Current Stock
+                          {tr("Current Stock")}
                         </th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                          Cost Price
+                          {tr("Cost Price")}
                         </th>
                         <th className="px-4 py-2 text-center text-xs font-medium text-gray-500 uppercase">
-                          Action
+                          {tr("Action")}
                         </th>
                       </tr>
                     </thead>
@@ -185,7 +185,7 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
                                 className={`text-sm font-medium ${isAdded ? 'text-gray-400 cursor-not-allowed' : 'text-green-600 hover:text-green-900'}`}
                                 disabled={isAdded}
                               >
-                                {isAdded ? '✓ Added' : '+ Add'}
+                                {isAdded ? tr("✓ Added") : '+ Add'}
                               </button>
                             </td>
                           </tr>
@@ -196,11 +196,10 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
                 ) : (
                   <div className="text-center py-8 text-gray-500">
                     <p className="mb-2">
-                      No products available from this vendor
+                      {tr("No products available from this vendor")}
                     </p>
                     <p className="text-sm">
-                      Products must have this vendor set as their primary vendor
-                      to appear here.
+                      {tr("Products must have this vendor set as their primary vendor to appear here.")}
                     </p>
                   </div>
                 )}
@@ -213,12 +212,12 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h4 className="font-medium text-gray-900">
-                  Purchase Order Items ({importItems.length})
+                  {tr("Purchase Order Items (")}{importItems.length})
                 </h4>
                 <button
                   type="button"
                   onClick={() => {
-                    if (window.confirm('Clear all items from this order?')) {
+                    if (window.confirm(tr("Clear all items from this order?"))) {
                       importItems.forEach((item) =>
                         onRemoveItem(item.productId),
                       );
@@ -226,7 +225,7 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
                   }}
                   className="text-sm text-red-600 hover:text-red-800"
                 >
-                  Clear All
+                  {tr("Clear All")}
                 </button>
               </div>
               <div className="border rounded-lg overflow-hidden">
@@ -234,22 +233,22 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                        Product
+                        {tr("Product")}
                       </th>
                       <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                         SKU
                       </th>
                       <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                        Quantity
+                        {tr("Quantity")}
                       </th>
                       <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                        Unit Cost
+                        {tr("Unit Cost")}
                       </th>
                       <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                        Total
+                        {tr("Total")}
                       </th>
                       <th className="px-4 py-2 text-center text-xs font-medium text-gray-500 uppercase">
-                        Remove
+                        {tr("Remove")}
                       </th>
                     </tr>
                   </thead>
@@ -301,7 +300,7 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
                             type="button"
                             onClick={() => onRemoveItem(item.productId)}
                             className="text-red-600 hover:text-red-900"
-                            title="Remove item"
+                            title={tr("Remove item")}
                           >
                             <TrashIcon className="h-4 w-4" />
                           </button>
@@ -315,7 +314,7 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
               {/* Order Summary */}
               <div className="mt-4 bg-gradient-to-r from-gray-50 to-blue-50 p-4 rounded-lg border border-gray-200">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm text-gray-600">Subtotal:</span>
+                  <span className="text-sm text-gray-600">{tr("Subtotal:")}</span>
                   <span className="font-medium text-gray-900">
                     {subtotal.toLocaleString()} MMK
                   </span>
@@ -327,7 +326,7 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
                   </span>
                 </div> */}
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm text-gray-600">Shipping Fee:</span>
+                  <span className="text-sm text-gray-600">{tr("Shipping Fee:")}</span>
                   <div className="flex items-center">
                     <input
                       type="number"
@@ -344,7 +343,7 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
                 </div>
                 <div className="flex justify-between items-center pt-2 border-t border-gray-300">
                   <span className="text-base font-semibold text-gray-900">
-                    Total:
+                    {tr("Total:")}
                   </span>
                   <span className="text-xl font-bold text-blue-600">
                     {total.toLocaleString()} MMK
@@ -357,14 +356,14 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
           {/* Notes */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Order Notes (Optional)
+              {tr("Order Notes (Optional)")}
             </label>
             <textarea
               value={purchaseOrderNotes}
               onChange={(e) => setPurchaseOrderNotes(e.target.value)}
               rows={3}
               className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
-              placeholder="Special instructions, expected delivery date, payment terms, etc..."
+              placeholder={tr("Special instructions, expected delivery date, payment terms, etc...")}
             />
           </div>
 
@@ -375,14 +374,14 @@ const ImportVendorModal: React.FC<ImportVendorModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 font-medium"
             >
-              Cancel
+              {tr("Cancel")}
             </button>
             <button
               type="submit"
               disabled={importItems.length === 0 || !selectedVendor}
               className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-medium"
             >
-              Create Purchase Order ({importItems.length} items)
+              {tr("Create Purchase Order (")}{importItems.length} {tr("items)")}
             </button>
           </div>
         </form>

@@ -7,6 +7,7 @@ import {
   XCircleIcon,
   TruckIcon,
 } from '@heroicons/react/24/outline';
+import { tr } from '../../i18n';
 
 interface PurchaseOrderItem {
   id: string;
@@ -144,10 +145,10 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
-              Purchase Orders
+              {tr("Purchase Orders")}
             </h1>
             <p className="text-gray-600">
-              Manage and track inventory purchase orders
+              {tr("Manage and track inventory purchase orders")}
             </p>
           </div>
         </div>
@@ -156,31 +157,31 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
         <div className="grid grid-cols-5 gap-4 mb-6">
           <div className="bg-white p-4 rounded-lg shadow">
             <h3 className="text-2xl font-bold text-gray-900">{stats.total}</h3>
-            <p className="text-gray-600">Total Orders</p>
+            <p className="text-gray-600">{tr("Total Orders")}</p>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <h3 className="text-2xl font-bold text-yellow-600">
               {stats.pending}
             </h3>
-            <p className="text-gray-600">Pending</p>
+            <p className="text-gray-600">{tr("Pending")}</p>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <h3 className="text-2xl font-bold text-blue-600">
               {stats.ordered}
             </h3>
-            <p className="text-gray-600">Ordered</p>
+            <p className="text-gray-600">{tr("Ordered")}</p>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <h3 className="text-2xl font-bold text-green-600">
               {stats.received}
             </h3>
-            <p className="text-gray-600">Received</p>
+            <p className="text-gray-600">{tr("Received")}</p>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <h3 className="text-2xl font-bold text-purple-600">
               {stats.totalValue.toLocaleString()}
             </h3>
-            <p className="text-gray-600">Total Value (MMK)</p>
+            <p className="text-gray-600">{tr("Total Value (MMK)")}</p>
           </div>
         </div>
 
@@ -190,7 +191,7 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
             <MagnifyingGlassIcon className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
             <input
               type="text"
-              placeholder="Search by order number or vendor..."
+              placeholder={tr("Search by order number or vendor...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -201,12 +202,12 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            <option value="ALL">All Status</option>
-            <option value="PENDING">Pending</option>
-            <option value="ORDERED">Ordered</option>
-            <option value="PARTIAL_RECEIVED">Partial Received</option>
-            <option value="RECEIVED">Received</option>
-            <option value="CANCELLED">Cancelled</option>
+            <option value="ALL">{tr("All Status")}</option>
+            <option value="PENDING">{tr("Pending")}</option>
+            <option value="ORDERED">{tr("Ordered")}</option>
+            <option value="PARTIAL_RECEIVED">{tr("Partial Received")}</option>
+            <option value="RECEIVED">{tr("Received")}</option>
+            <option value="CANCELLED">{tr("Cancelled")}</option>
           </select>
         </div>
       </div>
@@ -218,28 +219,28 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Order #
+                  {tr("Order #")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Vendor
+                  {tr("Vendor")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Order Date
+                  {tr("Order Date")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Expected Date
+                  {tr("Expected Date")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Items
+                  {tr("Items")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Total
+                  {tr("Total")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Status
+                  {tr("Status")}
                 </th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-                  Actions
+                  {tr("Actions")}
                 </th>
               </tr>
             </thead>
@@ -253,7 +254,7 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm text-gray-900">
-                      {order.vendor.companyName || 'Unknown'}
+                      {order.vendor.companyName || tr("Unknown")}
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -266,7 +267,7 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm text-gray-900">
-                      {order.items.length} items
+                      {order.items.length} {tr("items")}
                     </div>
                     <div className="text-xs text-gray-500">
                       {order.items.reduce(
@@ -278,7 +279,7 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
                         (sum, item) => sum + item.quantityOrdered,
                         0,
                       )}{' '}
-                      received
+                      {tr("received")}
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
@@ -300,7 +301,7 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
                       className="text-blue-600 hover:text-blue-900 inline-flex items-center"
                     >
                       <EyeIcon className="h-4 w-4 mr-1" />
-                      View Details
+                      {tr("View Details")}
                     </button>
                   </td>
                 </tr>
@@ -311,7 +312,7 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
 
         {filteredOrders.length === 0 && (
           <div className="text-center py-12 text-gray-500">
-            No purchase orders found
+            {tr("No purchase orders found")}
           </div>
         )}
       </div>
@@ -322,7 +323,7 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
           <div className="relative top-10 mx-auto p-6 border w-[90%] max-w-5xl shadow-lg rounded-md bg-white mb-10">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-medium text-gray-900">
-                Purchase Order: {selectedOrder.orderNumber}
+                {tr("Purchase Order:")} {selectedOrder.orderNumber}
               </h3>
               <button
                 onClick={() => setShowDetailModal(false)}
@@ -335,13 +336,13 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
             {/* Order Info */}
             <div className="grid grid-cols-2 gap-4 mb-6 bg-gray-50 p-4 rounded-lg">
               <div>
-                <p className="text-sm text-gray-600">Vendor</p>
+                <p className="text-sm text-gray-600">{tr("Vendor")}</p>
                 <p className="font-medium">
                   {selectedOrder.vendor.companyName}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Status</p>
+                <p className="text-sm text-gray-600">{tr("Status")}</p>
                 <span
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(selectedOrder.status)}`}
                 >
@@ -349,13 +350,13 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
                 </span>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Order Date</p>
+                <p className="text-sm text-gray-600">{tr("Order Date")}</p>
                 <p className="font-medium">
                   {new Date(selectedOrder.orderDate).toLocaleDateString()}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Expected Date</p>
+                <p className="text-sm text-gray-600">{tr("Expected Date")}</p>
                 <p className="font-medium">
                   {selectedOrder.expectedDate
                     ? new Date(selectedOrder.expectedDate).toLocaleDateString()
@@ -363,12 +364,12 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
                 </p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Staff</p>
+                <p className="text-sm text-gray-600">{tr("Staff")}</p>
                 <p className="font-medium">{selectedOrder.staff.username}</p>
               </div>
               {selectedOrder.notes && (
                 <div>
-                  <p className="text-sm text-gray-600">Notes</p>
+                  <p className="text-sm text-gray-600">{tr("Notes")}</p>
                   <p className="font-medium">{selectedOrder.notes}</p>
                 </div>
               )}
@@ -376,27 +377,27 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
 
             {/* Items Table */}
             <div className="mb-6">
-              <h4 className="font-medium mb-3">Order Items</h4>
+              <h4 className="font-medium mb-3">{tr("Order Items")}</h4>
               <table className="min-w-full divide-y divide-gray-200 border rounded-lg">
                 <thead className="bg-gray-50">
                   <tr>
                     <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                      Product
+                      {tr("Product")}
                     </th>
                     <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                       SKU
                     </th>
                     <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                      Ordered
+                      {tr("Ordered")}
                     </th>
                     <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                      Received
+                      {tr("Received")}
                     </th>
                     <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                      Unit Cost
+                      {tr("Unit Cost")}
                     </th>
                     <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                      Total
+                      {tr("Total")}
                     </th>
                   </tr>
                 </thead>
@@ -436,27 +437,27 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
             {/* Summary */}
             <div className="bg-gray-50 p-4 rounded-lg">
               <div className="flex justify-between mb-2">
-                <span className="text-sm">Subtotal:</span>
+                <span className="text-sm">{tr("Subtotal:")}</span>
                 <span className="font-medium">
                   {selectedOrder.subtotal.toLocaleString()} MMK
                 </span>
               </div>
               {selectedOrder.tax > 0 && (
                 <div className="flex justify-between mb-2">
-                  <span className="text-sm">Tax:</span>
+                  <span className="text-sm">{tr("Tax:")}</span>
                   <span className="font-medium">
                     {selectedOrder.tax.toLocaleString()} MMK
                   </span>
                 </div>
               )}
               <div className="flex justify-between mb-2">
-                <span className="text-sm">Shipping:</span>
+                <span className="text-sm">{tr("Shipping:")}</span>
                 <span className="font-medium">
                   {selectedOrder.shipping.toLocaleString()} MMK
                 </span>
               </div>
               <div className="flex justify-between pt-2 border-t border-gray-300">
-                <span className="font-semibold">Total:</span>
+                <span className="font-semibold">{tr("Total:")}</span>
                 <span className="text-lg font-bold text-blue-600">
                   {selectedOrder.total.toLocaleString()} MMK
                 </span>
@@ -468,7 +469,7 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
                 onClick={() => setShowDetailModal(false)}
                 className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
               >
-                Close
+                {tr("Close")}
               </button>
               {selectedOrder.status !== 'RECEIVED' &&
                 selectedOrder.status !== 'CANCELLED' && (
@@ -481,7 +482,7 @@ const PurchaseOrderList: React.FC<PurchaseOrderListProps> = ({
                     }}
                     className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
                   >
-                    Receive Shipment
+                    {tr("Receive Shipment")}
                   </button>
                 )}
             </div>

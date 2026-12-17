@@ -48,6 +48,7 @@ const SYNC_MODELS: SyncModel[] = [
   { model: 'transaction', collection: 'transactions', itemsFk: 'transactionId' },
   { model: 'purchaseOrder', collection: 'purchase_orders', itemsFk: 'purchaseOrderId' },
   { model: 'paymentRecord', collection: 'payment_records' },
+  { model: 'expense', collection: 'expenses' },
 ];
 
 // Only used by "Restore from cloud" (not pushed by the regular sync).
@@ -55,6 +56,13 @@ const RESTORE_ONLY_MODELS: SyncModel[] = [
   { model: 'store', collection: 'stores' },
   { model: 'systemSetting', collection: 'system_settings' },
 ];
+
+// Settings that are the same for every computer of a shop (receipt header,
+// shop name, address, phone, tax). Printer and backup settings stay local.
+// SHOP_LICENSE_KEY: a shop license activated on one computer reaches the
+// others; each still has to get a free place (see licenseService).
+const SHARED_SETTING_KEYS = ['APP_SETTINGS_STORE', 'SHOP_LICENSE_KEY'];
+const SHARED_SETTINGS_COLLECTION = 'shared_settings';
 
 const toDate = (value?: string | null) =>
   value ? new Date(value) : new Date(0);
@@ -102,6 +110,7 @@ export class SyncServiceClass {
   private indexesReady = false;
   private running: Promise<void> | null = null;
   private listeners: ((status: SyncStatus) => void)[] = [];
+  private syncedHooks: (() => Promise<unknown> | unknown)[] = [];
   private status: SyncStatus = {
     state: 'idle',
     lastSuccessAt: null,
@@ -115,6 +124,16 @@ export class SyncServiceClass {
 
   onStatusChange(listener: (status: SyncStatus) => void) {
     this.listeners.push(listener);
+  }
+
+  // Runs after every successful sync (used to re-check the shop license).
+  onSynced(hook: () => Promise<unknown> | unknown) {
+    this.syncedHooks.push(hook);
+  }
+
+  // The shop's cloud database, or null when not set up / unreachable.
+  async getCloudDb(): Promise<Db | null> {
+    return this.getDb();
   }
 
   private setStatus(patch: Partial<SyncStatus>) {
@@ -304,11 +323,15 @@ export class SyncServiceClass {
   // Indexes are created once per app run (no-op if they already exist).
   private async ensureIndexes(db: Db) {
     if (this.indexesReady) return;
-    for (const m of [...SYNC_MODELS, ...RESTORE_ONLY_MODELS]) {
-      const col = db.collection(m.collection);
+    for (const name of [
+      ...[...SYNC_MODELS, ...RESTORE_ONLY_MODELS].map((m) => m.collection),
+      SHARED_SETTINGS_COLLECTION,
+    ]) {
+      const col = db.collection(name);
       await col.createIndex({ _syncedAt: 1 });
       await col.createIndex({ updatedAt: 1 });
     }
+    await db.collection('devices').createIndex({ shopId: 1 });
     this.indexesReady = true;
   }
 
@@ -383,6 +406,13 @@ export class SyncServiceClass {
       await this.pullCloudChanges(db);
       console.log('[sync] Sync completed.');
       await this.logSync(true);
+      for (const hook of this.syncedHooks) {
+        try {
+          await hook();
+        } catch (error) {
+          console.warn('[sync] after-sync task failed:', error);
+        }
+      }
       this.setStatus({
         state: 'idle',
         lastSuccessAt: new Date().toISOString(),
@@ -444,8 +474,83 @@ export class SyncServiceClass {
       const count = await this.pushModel(db, m, lastPush);
       if (count) console.log(`[sync] Push ${m.model}: ${count}`);
     }
+    await this.pushSharedSettings(db, lastPush);
 
     await this.setSetting(SYNC_LAST_PUSH_KEY, pushStartedAt.toISOString());
+  }
+
+  // ---------- shared settings (keyed by setting name, not by row id) ----------
+  private async pushSharedSettings(db: Db, since: Date) {
+    const local = databaseService.getLocalClient();
+    const rows = await local.systemSetting.findMany({
+      where: { key: { in: SHARED_SETTING_KEYS }, updatedAt: { gt: since } },
+    });
+    if (!rows.length) return;
+    const ops = rows.map((row: any) => {
+      const doc = {
+        _id: row.key,
+        value: row.value,
+        type: row.type,
+        category: row.category,
+        updatedAt: row.updatedAt,
+      };
+      return {
+        updateOne: {
+          filter: { _id: doc._id, updatedAt: { $lte: doc.updatedAt } },
+          update: [
+            {
+              $replaceWith: {
+                $mergeObjects: [{ $literal: doc }, { _syncedAt: '$$NOW' }],
+              },
+            },
+          ],
+          upsert: true,
+        },
+      };
+    });
+    try {
+      await db
+        .collection(SHARED_SETTINGS_COLLECTION)
+        .bulkWrite(ops as any, { ordered: false });
+    } catch (error) {
+      if (!isDuplicateKeyOnly(error)) throw error;
+    }
+  }
+
+  // Applies shared settings from the cloud; returns the newest _syncedAt seen.
+  private async pullSharedSettings(db: Db, since: Date | null): Promise<Date | null> {
+    const local = databaseService.getLocalClient();
+    const filter = since ? { _syncedAt: { $gt: since } } : {};
+    let newest: Date | null = null;
+    const docs = await db
+      .collection(SHARED_SETTINGS_COLLECTION)
+      .find(filter as any)
+      .toArray();
+    for (const doc of docs as any[]) {
+      if (!SHARED_SETTING_KEYS.includes(String(doc._id))) continue;
+      const existing = await local.systemSetting.findUnique({
+        where: { key: String(doc._id) },
+      });
+      if (
+        !existing ||
+        !doc.updatedAt ||
+        new Date(existing.updatedAt) < new Date(doc.updatedAt)
+      ) {
+        await local.systemSetting.upsert({
+          where: { key: String(doc._id) },
+          create: {
+            key: String(doc._id),
+            value: doc.value,
+            type: doc.type || 'JSON',
+            category: doc.category || 'app',
+            updatedAt: doc.updatedAt,
+          },
+          update: { value: doc.value, updatedAt: doc.updatedAt },
+        });
+      }
+      if (doc._syncedAt && (!newest || doc._syncedAt > newest)) newest = doc._syncedAt;
+    }
+    return newest;
   }
 
   // ---------- pull ----------
@@ -525,6 +630,9 @@ export class SyncServiceClass {
       if (applied) console.log(`[sync] Pull ${m.model}: ${applied}`);
     }
 
+    const newestSetting = await this.pullSharedSettings(db, lastPull);
+    if (newestSetting && newestSetting > newestSeen) newestSeen = newestSetting;
+
     // Server-time mark, so a shop with a wrong PC clock still gets everything.
     // Never move past a record that failed, or past the overlap window.
     let mark = newestSeen.getTime();
@@ -575,6 +683,12 @@ export class SyncServiceClass {
       } catch (err) {
         console.warn(`[restore] Failed to restore ${m.model}:`, err);
       }
+    }
+
+    try {
+      await this.pullSharedSettings(db, null);
+    } catch (err) {
+      console.warn('[restore] Failed to restore shop settings:', err);
     }
 
     // Everything is local now: start incremental sync from here.

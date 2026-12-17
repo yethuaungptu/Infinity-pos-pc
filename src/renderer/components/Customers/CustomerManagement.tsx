@@ -13,6 +13,7 @@ import {
   EyeIcon,
 } from '@heroicons/react/24/outline';
 import { Customer } from '../../types/core';
+import { tr } from '../../i18n';
 
 interface CustomerStats {
   totalCustomers: number;
@@ -134,24 +135,24 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
       closeModal();
       alert(
         editingCustomer
-          ? 'Customer updated successfully!'
-          : 'Customer created successfully!',
+          ? tr("Customer updated successfully!")
+          : tr("Customer created successfully!"),
       );
     } catch (error) {
       console.error('Error saving customer:', error);
-      alert('Failed to save customer. Please try again.');
+      alert(tr("Failed to save customer. Please try again."));
     }
   };
 
   const handleDelete = async (customerId: string) => {
-    if (window.confirm('Are you sure you want to delete this customer?')) {
+    if (window.confirm(tr("Are you sure you want to delete this customer?"))) {
       try {
         setCustomers((prev) => prev.filter((c) => c.id !== customerId));
         console.log('Deleted customer:', customerId);
-        alert('Customer deleted successfully!');
+        alert(tr("Customer deleted successfully!"));
       } catch (error) {
         console.error('Error deleting customer:', error);
-        alert('Failed to delete customer. Please try again.');
+        alert(tr("Failed to delete customer. Please try again."));
       }
     }
   };
@@ -222,10 +223,10 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
-              Customer Management
+              {tr("Customer Management")}
             </h1>
             <p className="text-gray-600">
-              Manage customer information and loyalty programs
+              {tr("Manage customer information and loyalty programs")}
             </p>
           </div>
           <button
@@ -233,7 +234,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
             className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 flex items-center"
           >
             <PlusIcon className="w-5 h-5 mr-2" />
-            Add Customer
+            {tr("Add Customer")}
           </button>
         </div>
 
@@ -246,7 +247,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                 <h3 className="text-2xl font-bold text-gray-900">
                   {stats.totalCustomers}
                 </h3>
-                <p className="text-gray-600">Total Customers</p>
+                <p className="text-gray-600">{tr("Total Customers")}</p>
               </div>
             </div>
           </div>
@@ -259,7 +260,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                 <h3 className="text-2xl font-bold text-green-600">
                   {stats.activeCustomers}
                 </h3>
-                <p className="text-gray-600">Active Customers</p>
+                <p className="text-gray-600">{tr("Active Customers")}</p>
               </div>
             </div>
           </div>
@@ -270,7 +271,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                 <h3 className="text-2xl font-bold text-purple-600">
                   {stats.newCustomersThisMonth}
                 </h3>
-                <p className="text-gray-600">New This Month</p>
+                <p className="text-gray-600">{tr("New This Month")}</p>
               </div>
             </div>
           </div>
@@ -281,7 +282,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                 <h3 className="text-2xl font-bold text-orange-600">
                   {stats.averageSpent} MMK
                 </h3>
-                <p className="text-gray-600">Average Spent</p>
+                <p className="text-gray-600">{tr("Average Spent")}</p>
               </div>
             </div>
           </div>
@@ -290,9 +291,9 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
               <CreditCardIcon className="h-8 w-8 text-yellow-600 mr-3" />
               <div>
                 <h3 className="text-xl font-bold text-yellow-600">
-                  {stats.topSpender?.contactPerson || 'N/A'}
+                  {stats.topSpender?.contactPerson || tr("N/A")}
                 </h3>
-                <p className="text-gray-600">Top Spender</p>
+                <p className="text-gray-600">{tr("Top Spender")}</p>
               </div>
             </div>
           </div>
@@ -304,7 +305,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
             <MagnifyingGlassIcon className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
             <input
               type="text"
-              placeholder="Search customers..."
+              placeholder={tr("Search customers...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -319,16 +320,16 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
             }}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            <option value="lastName-asc">Last Name (A-Z)</option>
-            <option value="lastName-desc">Last Name (Z-A)</option>
-            <option value="firstName-asc">First Name (A-Z)</option>
-            <option value="firstName-desc">First Name (Z-A)</option>
-            <option value="totalSpent-desc">Total Spent (High-Low)</option>
-            <option value="totalSpent-asc">Total Spent (Low-High)</option>
+            <option value="lastName-asc">{tr("Last Name (A-Z)")}</option>
+            <option value="lastName-desc">{tr("Last Name (Z-A)")}</option>
+            <option value="firstName-asc">{tr("First Name (A-Z)")}</option>
+            <option value="firstName-desc">{tr("First Name (Z-A)")}</option>
+            <option value="totalSpent-desc">{tr("Total Spent (High-Low)")}</option>
+            <option value="totalSpent-asc">{tr("Total Spent (Low-High)")}</option>
             <option value="loyaltyPoints-desc">
-              Loyalty Points (High-Low)
+              {tr("Loyalty Points (High-Low)")}
             </option>
-            <option value="lastVisit-desc">Last Visit (Recent)</option>
+            <option value="lastVisit-desc">{tr("Last Visit (Recent)")}</option>
           </select>
         </div>
       </div>
@@ -340,31 +341,31 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Customer
+                  {tr("Customer")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Type
+                  {tr("Type")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Contact
+                  {tr("Contact")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Total Spent
+                  {tr("Total Spent")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Credit
+                  {tr("Credit")}
                 </th>
                 {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Loyalty Points
                 </th> */}
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Last Visit
+                  {tr("Last Visit")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
+                  {tr("Status")}
                 </th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
+                  {tr("Actions")}
                 </th>
               </tr>
             </thead>
@@ -414,7 +415,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                       {customer.totalPurchases || 0} MMK
                     </div>
                     <div className="text-gray-500">
-                      Avg:
+                      {tr("Avg:")}
                       {(customer.totalPurchases || 0) / 1} MMK
                     </div>
                   </td>
@@ -429,7 +430,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {customer.lastPurchase
                       ? customer.lastPurchase.toLocaleDateString()
-                      : 'Never'}
+                      : tr("Never")}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span
@@ -439,7 +440,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                           : 'bg-red-100 text-red-800'
                       }`}
                     >
-                      {customer.active ? 'Active' : 'Inactive'}
+                      {customer.active ? tr("Active") : tr("Inactive")}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -473,9 +474,11 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
           <div className="px-6 py-3 border-t border-gray-200 bg-gray-50">
             <div className="flex items-center justify-between">
               <div className="text-sm text-gray-700">
-                Showing {startIndex + 1} to{' '}
-                {Math.min(startIndex + itemsPerPage, filteredCustomers.length)}{' '}
-                of {filteredCustomers.length} customers
+                {tr("Showing {0} to {1} of {2} customers", {
+                  0: startIndex + 1,
+                  1: Math.min(startIndex + itemsPerPage, filteredCustomers.length),
+                  2: filteredCustomers.length,
+                })}
               </div>
               <div className="flex space-x-2">
                 <button
@@ -485,7 +488,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                   disabled={currentPage === 1}
                   className="px-3 py-1 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                 >
-                  Previous
+                  {tr("Previous")}
                 </button>
                 {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                   const page = currentPage <= 3 ? i + 1 : currentPage - 2 + i;
@@ -510,7 +513,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                   disabled={currentPage === totalPages}
                   className="px-3 py-1 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                 >
-                  Next
+                  {tr("Next")}
                 </button>
               </div>
             </div>
@@ -524,7 +527,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
           <div className="relative top-10 mx-auto p-6 border w-[700px] shadow-lg rounded-md bg-white">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-medium text-gray-900">
-                {editingCustomer ? 'Edit Customer' : 'Add New Customer'}
+                {editingCustomer ? tr("Edit Customer") : tr("Add New Customer")}
               </h3>
               <button
                 onClick={closeModal}
@@ -538,7 +541,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
               {/* Customer Type */}
               <div>
                 <label className="block text-sm font-medium text-gray-700">
-                  Customer Type *
+                  {tr("Customer Type *")}
                 </label>
                 <select
                   value={formData.type || 'FARMER'}
@@ -551,10 +554,10 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                   className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   required
                 >
-                  <option value="">Select type</option>
-                  <option value="FARMER">Farmer</option>
-                  <option value="REGULAR">Regular</option>
-                  <option value="WHOLESALE">Wholesale</option>
+                  <option value="">{tr("Select type")}</option>
+                  <option value="FARMER">{tr("Farmer")}</option>
+                  <option value="REGULAR">{tr("Regular")}</option>
+                  <option value="WHOLESALE">{tr("Wholesale")}</option>
                 </select>
               </div>
 
@@ -562,7 +565,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Business Name
+                    {tr("Business Name")}
                   </label>
                   <input
                     type="text"
@@ -578,7 +581,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Contact Person *
+                    {tr("Contact Person *")}
                   </label>
                   <input
                     type="text"
@@ -599,7 +602,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Email
+                    {tr("Email")}
                   </label>
                   <input
                     type="email"
@@ -615,7 +618,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Phone
+                    {tr("Phone")}
                   </label>
                   <input
                     type="tel"
@@ -634,11 +637,11 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
               {/* Address */}
               <div>
                 <label className="block text-sm font-medium text-gray-700">
-                  Address
+                  {tr("Address")}
                 </label>
                 <input
                   type="text"
-                  placeholder="Full Address"
+                  placeholder={tr("Full Address")}
                   value={formData.address || ''}
                   onChange={(e) =>
                     setFormData((prev) => ({
@@ -654,7 +657,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Credit Limit
+                    {tr("Credit Limit")}
                   </label>
                   <input
                     type="number"
@@ -670,7 +673,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Payment Terms (days)
+                    {tr("Payment Terms (days)")}
                   </label>
                   <input
                     type="number"
@@ -686,7 +689,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Credit Status
+                    {tr("Credit Status")}
                   </label>
                   <select
                     value={formData.creditStatus || 'CURRENT'}
@@ -700,11 +703,11 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                     }
                     className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
                   >
-                    <option value="CURRENT">Current</option>
-                    <option value="OVERDUE_30">Overdue 30</option>
-                    <option value="OVERDUE_60">Overdue 60</option>
-                    <option value="OVERDUE_90">Overdue 90</option>
-                    <option value="BAD_DEBT">Bad Debt</option>
+                    <option value="CURRENT">{tr("Current")}</option>
+                    <option value="OVERDUE_30">{tr("Overdue 30")}</option>
+                    <option value="OVERDUE_60">{tr("Overdue 60")}</option>
+                    <option value="OVERDUE_90">{tr("Overdue 90")}</option>
+                    <option value="BAD_DEBT">{tr("Bad Debt")}</option>
                   </select>
                 </div>
               </div>
@@ -713,7 +716,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
               {formData.type === 'FARMER' && (
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700">
-                    Farm Size (acres)
+                    {tr("Farm Size (acres)")}
                   </label>
                   <input
                     type="number"
@@ -727,7 +730,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                     className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
                   />
                   <label className="block text-sm font-medium text-gray-700">
-                    Animal Types (comma separated)
+                    {tr("Animal Types (comma separated)")}
                   </label>
                   <input
                     type="text"
@@ -755,7 +758,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                 <div className="grid grid-cols-3 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Hen Eggs (daily)
+                      {tr("Hen Eggs (daily)")}
                     </label>
                     <input
                       type="number"
@@ -771,7 +774,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Duck Eggs (daily)
+                      {tr("Duck Eggs (daily)")}
                     </label>
                     <input
                       type="number"
@@ -788,7 +791,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Collection Schedule
+                      {tr("Collection Schedule")}
                     </label>
                     <select
                       value={formData.collectionSchedule || 'DAILY'}
@@ -802,10 +805,10 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                       }
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
                     >
-                      <option value="DAILY">Daily</option>
-                      <option value="WEEKLY">Weekly</option>
-                      <option value="ALTERNATE">Alternate</option>
-                      <option value="CUSTOM">Custom</option>
+                      <option value="DAILY">{tr("Daily")}</option>
+                      <option value="WEEKLY">{tr("Weekly")}</option>
+                      <option value="ALTERNATE">{tr("Alternate")}</option>
+                      <option value="CUSTOM">{tr("Custom")}</option>
                     </select>
                   </div>
                 </div>
@@ -830,7 +833,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                     htmlFor="isRetail"
                     className="ml-2 block text-sm text-gray-900"
                   >
-                    Retail Customer
+                    {tr("Retail Customer")}
                   </label>
                 </div>
               )}
@@ -838,7 +841,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
               {/* Loyalty Points */}
               <div>
                 <label className="block text-sm font-medium text-gray-700">
-                  Loyalty Points
+                  {tr("Loyalty Points")}
                 </label>
                 <input
                   type="number"
@@ -871,7 +874,7 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                   htmlFor="active"
                   className="ml-2 block text-sm text-gray-900"
                 >
-                  Customer is active
+                  {tr("Customer is active")}
                 </label>
               </div>
 
@@ -882,13 +885,13 @@ const CustomerManagement: React.FC<{ onViewCustomer: (id: any) => void }> = ({
                   onClick={closeModal}
                   className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                 >
-                  {editingCustomer ? 'Update Customer' : 'Create Customer'}
+                  {editingCustomer ? tr("Update Customer") : tr("Create Customer")}
                 </button>
               </div>
             </form>

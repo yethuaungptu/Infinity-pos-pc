@@ -14,6 +14,7 @@ import {
   TruckIcon,
   ChartBarIcon,
   CurrencyDollarIcon,
+  BanknotesIcon,
 } from '@heroicons/react/24/outline';
 import './App.css';
 import { TAB_PERMISSIONS } from '../shared/permissions';
@@ -28,11 +29,14 @@ import StaffManagement from './components/Staff/StaffManagement';
 import VendorManagement from './components/Vendors/VendorManagement';
 import EggCollectionComponent from './components/EggCollection/EggCollection';
 import FinancialDashboard from './components/Financial/FinancialDashboard';
+import ExpenseManagement from './components/Expenses/ExpenseManagement';
 import LoginPage from './components/Login/LoginPage';
 import CustomerDetail from './components/Customers/CustomerDetail';
 import PurchaseOrderList from './components/Inventory/PurchaseOrderList';
 import ReceiveShipment from './components/Inventory/ReceiveShipment';
 import VendorDetail from './components/Vendors/VendorDetail';
+import { tr, trMessage, dateLocale } from './i18n';
+import LanguageSwitch from './i18n/LanguageSwitch';
 
 type TabType =
   | 'pos'
@@ -47,6 +51,7 @@ type TabType =
   | 'staff'
   | 'eggs'
   | 'financial'
+  | 'expenses'
   | 'settings';
 
 interface AppState {
@@ -190,11 +195,11 @@ const App: React.FC = () => {
     try {
       const status = await window.api.syncNow();
       if (status?.state === 'idle') {
-        addNotification('success', 'Data synchronized successfully');
+        addNotification('success', tr("Data synchronized successfully"));
       } else if (status?.state === 'offline') {
-        addNotification('warning', 'Cloud not reachable - will retry later');
+        addNotification('warning', tr("Cloud not reachable - will retry later"));
       } else if (status?.state === 'error') {
-        addNotification('error', `Sync failed: ${status.lastError}`);
+        addNotification('error', tr("Sync failed: {0}", { 0: trMessage(status.lastError) }));
       }
     } catch (error) {
       console.error('Sync failed', error);
@@ -205,7 +210,7 @@ const App: React.FC = () => {
   useEffect(() => {
     const handleOnline = () => {
       setAppState((prev) => ({ ...prev, isOnline: true }));
-      addNotification('success', 'Connection restored - syncing data...');
+      addNotification('success', tr("Connection restored - syncing data..."));
       if (user) syncNow();
     };
 
@@ -213,7 +218,7 @@ const App: React.FC = () => {
       setAppState((prev) => ({ ...prev, isOnline: false }));
       addNotification(
         'warning',
-        'Working offline - changes will sync when connection is restored',
+        tr("Working offline - changes will sync when connection is restored"),
       );
     };
 
@@ -236,56 +241,63 @@ const App: React.FC = () => {
     },
     {
       id: 'inventory',
-      name: 'Inventory',
+      name: tr("Inventory"),
       icon: CubeIcon,
       shortcut: 'F2',
       color: 'text-green-600',
     },
     {
       id: 'customers',
-      name: 'Customers',
+      name: tr("Customers"),
       icon: UserGroupIcon,
       shortcut: 'F3',
       color: 'text-purple-600',
     },
     {
       id: 'vendors',
-      name: 'Vendors',
+      name: tr("Vendors"),
       icon: BuildingOfficeIcon,
       shortcut: 'F4',
       color: 'text-orange-600',
     },
     {
       id: 'eggs',
-      name: 'Egg Collection',
+      name: tr("Egg Collection"),
       icon: TruckIcon,
       shortcut: 'F5',
       color: 'text-yellow-600',
     },
     {
       id: 'financial',
-      name: 'Financial',
+      name: tr("Financial"),
       icon: ChartBarIcon,
       shortcut: 'F6',
       color: 'text-indigo-600',
     },
     {
+      id: 'expenses',
+      name: tr("Expenses"),
+      icon: BanknotesIcon,
+      shortcut: '',
+      color: 'text-red-600',
+    },
+    {
       id: 'reports',
-      name: 'Reports',
+      name: tr("Reports"),
       icon: DocumentTextIcon,
       shortcut: 'F7',
       color: 'text-gray-600',
     },
     {
       id: 'staff',
-      name: 'Staff',
+      name: tr("Staff"),
       icon: UsersIcon,
       shortcut: 'F8',
       color: 'text-pink-600',
     },
     {
       id: 'settings',
-      name: 'Settings',
+      name: tr("Settings"),
       icon: CogIcon,
       shortcut: 'F9',
       color: 'text-gray-600',
@@ -298,7 +310,7 @@ const App: React.FC = () => {
     if (!canOpen(appState.activeTab)) {
       return (
         <div className="p-10 text-center text-gray-600">
-          You do not have access to this screen.
+          {tr("You do not have access to this screen.")}
         </div>
       );
     }
@@ -381,6 +393,8 @@ const App: React.FC = () => {
         return <EggCollectionComponent />;
       case 'financial':
         return <FinancialDashboard />;
+      case 'expenses':
+        return <ExpenseManagement currentUser={appState.currentUser} />;
       case 'reports':
         return <TransactionHistory />;
       case 'staff':
@@ -427,50 +441,60 @@ const App: React.FC = () => {
 
   const getTabDisplayName = (tabId: string): string => {
     const tabNames: Record<string, string> = {
-      pos: 'Point of Sale',
-      inventory: 'Inventory Management',
-      purchaseOrders: 'Purchase Orders',
-      receiveShipment: 'Receive Shipment',
-      customers: 'Customer Management',
-      customerDetail: 'Customer Detail',
-      vendors: 'Vendor Management',
-      vendorDetail: 'Vendor Detail',
-      eggs: 'Egg Collection',
-      financial: 'Financial Dashboard',
-      reports: 'Transaction Reports',
-      staff: 'Staff Management',
-      settings: 'System Settings',
+      pos: tr("Point of Sale"),
+      inventory: tr("Inventory Management"),
+      purchaseOrders: tr("Purchase Orders"),
+      receiveShipment: tr("Receive Shipment"),
+      customers: tr("Customer Management"),
+      customerDetail: tr("Customer Detail"),
+      vendors: tr("Vendor Management"),
+      vendorDetail: tr("Vendor Detail"),
+      eggs: tr("Egg Collection"),
+      financial: tr("Financial Dashboard"),
+      expenses: tr("Expenses"),
+      reports: tr("Transaction Reports"),
+      staff: tr("Staff Management"),
+      settings: tr("System Settings"),
     };
     return tabNames[tabId] || tabId;
   };
 
   const stat = (key: string) => Number(salesSummary?.[key]) || 0;
   const isSyncing = syncStatus?.state === 'syncing';
-  let syncLabel = 'Not synced yet';
-  if (syncStatus?.state === 'disabled') syncLabel = 'Auto-sync off';
-  else if (syncStatus?.state === 'error') syncLabel = 'Sync failed';
+  let syncLabel = tr("Not synced yet");
+  if (syncStatus?.state === 'disabled') syncLabel = tr("Auto-sync off");
+  else if (syncStatus?.state === 'error') syncLabel = tr("Sync failed");
   else if (syncStatus?.lastSuccessAt)
-    syncLabel = `Synced ${new Date(syncStatus.lastSuccessAt).toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
-    })}`;
+    syncLabel = tr("Synced {0}", {
+      0: new Date(syncStatus.lastSuccessAt).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    });
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-100">
-        <div className="text-gray-600 animate-pulse">Checking session...</div>
+        <div className="text-gray-600 animate-pulse">{tr("Checking session...")}</div>
       </div>
     );
   }
 
   if (!user) {
-    return <LoginPage onLogin={applyUser} />;
+    return (
+      <>
+        <div className="fixed top-3 right-3 z-50">
+          <LanguageSwitch />
+        </div>
+        <LoginPage onLogin={applyUser} />
+      </>
+    );
   }
 
   if (!salesSummary) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-100">
-        <div className="text-gray-600 animate-pulse">Loading dashboard...</div>
+        <div className="text-gray-600 animate-pulse">{tr("Loading dashboard...")}</div>
       </div>
     );
   }
@@ -486,8 +510,8 @@ const App: React.FC = () => {
               🚜
             </div>
             <div className="ml-3">
-              <h1 className="text-xl font-bold text-gray-900">AgriPOS</h1>
-              <p className="text-sm text-gray-600">Farm Supply & Eggs</p>
+              <h1 className="text-xl font-bold text-gray-900">{tr("Infinity POS")}</h1>
+              <p className="text-sm text-gray-600">{tr("Livestock Farm & Supply")}</p>
             </div>
           </div>
         </div>
@@ -502,19 +526,19 @@ const App: React.FC = () => {
               <span
                 className={`text-sm font-medium ${appState.isOnline ? 'text-green-600' : 'text-red-600'}`}
               >
-                {appState.isOnline ? 'Online' : 'Offline'}
+                {appState.isOnline ? tr("Online") : tr("Offline")}
               </span>
             </div>
             {isSyncing ? (
               <div className="flex items-center">
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600" />
-                <span className="ml-2 text-xs text-gray-600">Syncing...</span>
+                <span className="ml-2 text-xs text-gray-600">{tr("Syncing...")}</span>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={syncNow}
-                title={syncStatus?.lastError || 'Sync now'}
+                title={trMessage(syncStatus?.lastError) || tr("Sync now")}
                 className={`text-xs hover:underline ${
                   syncStatus?.state === 'error' ? 'text-red-600' : 'text-gray-500'
                 }`}
@@ -581,32 +605,32 @@ const App: React.FC = () => {
             <div className="text-2xl font-bold text-gray-900">
               {Math.round(stat('totalSales')).toLocaleString()} MMK
             </div>
-            <div className="text-sm text-gray-600">Today's Sales</div>
+            <div className="text-sm text-gray-600">{tr("Today's Sales")}</div>
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="text-center">
               <div className="font-semibold text-gray-900">
                 {stat('totalTransactions')}
               </div>
-              <div className="text-gray-600">Transactions</div>
+              <div className="text-gray-600">{tr("Transactions")}</div>
             </div>
             <div className="text-center">
               <div className="font-semibold text-gray-900">
                 {stat('totalItemsSold')}
               </div>
-              <div className="text-gray-600">Items Sold</div>
+              <div className="text-gray-600">{tr("Items Sold")}</div>
             </div>
             <div className="text-center">
               <div className="font-semibold text-yellow-600">
                 {stat('eggsCollected').toLocaleString()}
               </div>
-              <div className="text-gray-600">Eggs Today</div>
+              <div className="text-gray-600">{tr("Eggs Today")}</div>
             </div>
             <div className="text-center">
               <div className="font-semibold text-red-600">
                 {Math.round(stat('creditOutToday')).toLocaleString()} MMK
               </div>
-              <div className="text-gray-600">Credit Given Today</div>
+              <div className="text-gray-600">{tr("Credit Given Today")}</div>
             </div>
           </div>
 
@@ -614,7 +638,7 @@ const App: React.FC = () => {
           {stat('creditOutstanding') > 0 && (
             <div className="mt-3 p-2 bg-red-50 border border-red-200 rounded-lg text-xs">
               <div className="font-medium text-red-800">
-                Customers owe
+                {tr("Customers owe")}
               </div>
               <div className="text-red-700">
                 {Math.round(stat('creditOutstanding')).toLocaleString()} MMK
@@ -627,7 +651,7 @@ const App: React.FC = () => {
                 <CurrencyDollarIcon className="w-4 h-4 text-yellow-600 mr-2" />
                 <div className="text-xs">
                   <div className="font-medium text-yellow-800">
-                    We owe vendors
+                    {tr("We owe vendors")}
                   </div>
                   <div className="text-yellow-700">
                     {Math.round(stat('vendorPaymentsDue')).toLocaleString()} MMK
@@ -651,19 +675,19 @@ const App: React.FC = () => {
               {appState.activeTab === 'pos' && (
                 <div className="ml-4 flex items-center text-sm text-gray-600">
                   <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                  System Ready
+                  {tr("System Ready")}
                 </div>
               )}
               {appState.activeTab === 'eggs' && (
                 <div className="ml-4 flex items-center text-sm text-gray-600">
                   <div className="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
-                  Collection Mode
+                  {tr("Collection Mode")}
                 </div>
               )}
               {appState.activeTab === 'financial' && (
                 <div className="ml-4 flex items-center text-sm text-gray-600">
                   <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
-                  Live Analytics
+                  {tr("Live Analytics")}
                 </div>
               )}
             </div>
@@ -683,7 +707,7 @@ const App: React.FC = () => {
 
               {/* Current Date & Time */}
               <div className="text-sm text-gray-600">
-                {new Date().toLocaleDateString('en-US', {
+                {new Date().toLocaleDateString(dateLocale(), {
                   weekday: 'long',
                   year: 'numeric',
                   month: 'long',
@@ -693,11 +717,13 @@ const App: React.FC = () => {
 
               {/* Current Time */}
               <div className="text-sm font-mono text-gray-600">
-                {new Date().toLocaleTimeString('en-US', {
+                {new Date().toLocaleTimeString(dateLocale(), {
                   hour: '2-digit',
                   minute: '2-digit',
                 })}
               </div>
+
+              <LanguageSwitch />
 
               {/* Logout */}
               <button
@@ -707,7 +733,7 @@ const App: React.FC = () => {
                 }}
                 className="text-sm text-gray-500 hover:text-red-600"
               >
-                Logout
+                {tr("Logout")}
               </button>
             </div>
           </div>
@@ -779,9 +805,9 @@ const App: React.FC = () => {
       {/* Keyboard Shortcuts Help (can be toggled) */}
       <div className="hidden fixed bottom-4 right-4 bg-gray-800 text-white p-4 rounded-lg shadow-lg">
         <div className="text-sm">
-          <div className="font-medium mb-2">Keyboard Shortcuts</div>
+          <div className="font-medium mb-2">{tr("Keyboard Shortcuts")}</div>
           <div className="space-y-1">
-            {visibleTabs.slice(0, 6).map((tab) => (
+            {visibleTabs.filter((tab) => tab.shortcut).slice(0, 6).map((tab) => (
               <div key={tab.id} className="flex justify-between">
                 <span>{tab.name}</span>
                 <span className="text-gray-400">{tab.shortcut}</span>

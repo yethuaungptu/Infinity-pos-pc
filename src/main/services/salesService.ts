@@ -357,6 +357,9 @@ export class SalesServiceClass {
     const payments = await client.paymentRecord.findMany({
       where: { type: 'CUSTOMER_PAYMENT', paymentDate: { gte: start, lte: end } },
     });
+    const expenses = await client.expense.findMany({
+      where: { voided: false, expenseDate: { gte: start, lte: end } },
+    });
 
     const byMethod: Record<string, { count: number; total: number; paid: number }> = {};
     const byStaff: Record<string, { name: string; count: number; total: number }> = {};
@@ -399,6 +402,11 @@ export class SalesServiceClass {
       .filter((p) => p.paymentMethod === 'CASH')
       .reduce((sum, p) => sum + p.amount, 0);
 
+    const expenseTotal = (expenses as any[]).reduce((sum, e) => sum + e.amount, 0);
+    const cashExpenses = (expenses as any[])
+      .filter((e) => e.paymentMethod === 'CASH')
+      .reduce((sum, e) => sum + e.amount, 0);
+
     return {
       date: start.toISOString(),
       salesCount: sales.length,
@@ -413,9 +421,13 @@ export class SalesServiceClass {
       collectedAtSale: round(paidNow),
       creditGiven: round(creditGiven),
       customerPayments: round(customerPayments),
-      // Cash expected in drawer: cash sales paid + cash debt payments - cash refunds
+      expensesCount: expenses.length,
+      expenses: round(expenseTotal),
+      cashExpenses: round(cashExpenses),
+      // Cash expected in drawer: cash sales paid + cash debt payments
+      // - cash refunds - expenses paid in cash
       expectedCash: round(
-        (byMethod.CASH?.paid || 0) + cashPayments - refundCash,
+        (byMethod.CASH?.paid || 0) + cashPayments - refundCash - cashExpenses,
       ),
       byPaymentMethod: byMethod,
       byStaff: Object.values(byStaff),

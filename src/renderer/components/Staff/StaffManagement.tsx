@@ -14,6 +14,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { Staff, StaffPermission } from '../../types/core';
 import { errorMessage } from '../../utils/errors';
+import { tr } from '../../i18n';
 
 const StaffManagement: React.FC = () => {
   const [staff, setStaff] = useState<Staff[]>([]);
@@ -49,68 +50,68 @@ const StaffManagement: React.FC = () => {
   }> = [
     {
       key: 'pos_sales',
-      label: 'POS Sales',
-      description: 'Make sales transactions',
+      label: tr("POS Sales"),
+      description: tr("Make sales transactions"),
       category: 'sales',
     },
     {
       key: 'inventory_manage',
-      label: 'Inventory Management',
-      description: 'Manage products and stock',
+      label: tr("Inventory Management"),
+      description: tr("Manage products and stock"),
       category: 'inventory',
     },
     {
       key: 'customer_manage',
-      label: 'Customer Management',
-      description: 'Manage customer accounts',
+      label: tr("Customer Management"),
+      description: tr("Manage customer accounts"),
       category: 'sales',
     },
     {
       key: 'egg_collection',
-      label: 'Egg Collection',
-      description: 'Collect eggs from farms',
+      label: tr("Egg Collection"),
+      description: tr("Collect eggs from farms"),
       category: 'inventory',
     },
     {
       key: 'vendor_manage',
-      label: 'Vendor Management',
-      description: 'Manage supplier accounts',
+      label: tr("Vendor Management"),
+      description: tr("Manage supplier accounts"),
       category: 'financial',
     },
     {
       key: 'reports_view',
-      label: 'View Reports',
-      description: 'View business reports',
+      label: tr("View Reports"),
+      description: tr("View business reports"),
       category: 'financial',
     },
     {
       key: 'reports_export',
-      label: 'Export Reports',
-      description: 'Export reports to files',
+      label: tr("Export Reports"),
+      description: tr("Export reports to files"),
       category: 'financial',
     },
     {
       key: 'credit_approve',
-      label: 'Credit Approval',
-      description: 'Approve credit transactions',
+      label: tr("Credit Approval"),
+      description: tr("Approve credit transactions"),
       category: 'financial',
     },
     {
       key: 'cash_handle',
-      label: 'Cash Handling',
-      description: 'Handle cash transactions',
+      label: tr("Cash Handling"),
+      description: tr("Handle cash transactions"),
       category: 'financial',
     },
     {
       key: 'settings_manage',
-      label: 'System Settings',
-      description: 'Configure system settings',
+      label: tr("System Settings"),
+      description: tr("Configure system settings"),
       category: 'admin',
     },
     {
       key: 'staff_manage',
-      label: 'Staff Management',
-      description: 'Manage other staff members',
+      label: tr("Staff Management"),
+      description: tr("Manage other staff members"),
       category: 'admin',
     },
   ];
@@ -201,12 +202,12 @@ const StaffManagement: React.FC = () => {
       closeModal();
       alert(
         editingStaff
-          ? 'Staff updated successfully!'
-          : 'Staff created successfully!',
+          ? tr("Staff updated successfully!")
+          : tr("Staff created successfully!"),
       );
     } catch (error) {
       console.error('Error saving staff:', error);
-      alert(errorMessage(error, 'Failed to save staff. Please try again.'));
+      alert(errorMessage(error, tr("Failed to save staff. Please try again.")));
     }
   };
 
@@ -216,17 +217,17 @@ const StaffManagement: React.FC = () => {
     if (!member) return;
     if (
       window.confirm(
-        `Deactivate ${member.firstName} ${member.lastName}? They will no longer be able to log in. Their sales history is kept.`,
+        tr("Deactivate {0} {1}? They will no longer be able to log in. Their sales history is kept.", { 0: member.firstName, 1: member.lastName }),
       )
     ) {
       try {
         const { createdAt, updatedAt, password, ...rest } = member as any;
         await window.api.updateStaff({ ...rest, active: false });
         await reloadStaff();
-        alert('Staff member deactivated.');
+        alert(tr("Staff member deactivated."));
       } catch (error) {
         console.error('Error deactivating staff:', error);
-        alert(errorMessage(error, 'Failed to deactivate staff.'));
+        alert(errorMessage(error, tr("Failed to deactivate staff.")));
       }
     }
   };
@@ -282,10 +283,10 @@ const StaffManagement: React.FC = () => {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
-              Staff Management
+              {tr("Staff Management")}
             </h1>
             <p className="text-gray-600">
-              Manage team members and their permissions
+              {tr("Manage team members and their permissions")}
             </p>
           </div>
           <button
@@ -293,7 +294,7 @@ const StaffManagement: React.FC = () => {
             className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 flex items-center"
           >
             <PlusIcon className="w-5 h-5 mr-2" />
-            Add Staff Member
+            {tr("Add Staff Member")}
           </button>
         </div>
 
@@ -306,7 +307,7 @@ const StaffManagement: React.FC = () => {
                 <h3 className="text-2xl font-bold text-gray-900">
                   {staff.length}
                 </h3>
-                <p className="text-gray-600">Total Staff</p>
+                <p className="text-gray-600">{tr("Total Staff")}</p>
               </div>
             </div>
           </div>
@@ -317,7 +318,7 @@ const StaffManagement: React.FC = () => {
                 <h3 className="text-2xl font-bold text-green-600">
                   {staff.filter((s) => s.active).length}
                 </h3>
-                <p className="text-gray-600">Active Staff</p>
+                <p className="text-gray-600">{tr("Active Staff")}</p>
               </div>
             </div>
           </div>
@@ -328,7 +329,7 @@ const StaffManagement: React.FC = () => {
                 <h3 className="text-2xl font-bold text-purple-600">
                   {staff.filter((s) => s.position === 'COLLECTOR').length}
                 </h3>
-                <p className="text-gray-600">Collectors</p>
+                <p className="text-gray-600">{tr("Collectors")}</p>
               </div>
             </div>
           </div>
@@ -340,7 +341,7 @@ const StaffManagement: React.FC = () => {
                   {staff.reduce((sum, s) => sum + s.salary, 0).toLocaleString()}{' '}
                   MMK
                 </h3>
-                <p className="text-gray-600">Total Payroll</p>
+                <p className="text-gray-600">{tr("Total Payroll")}</p>
               </div>
             </div>
           </div>
@@ -352,7 +353,7 @@ const StaffManagement: React.FC = () => {
             <MagnifyingGlassIcon className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
             <input
               type="text"
-              placeholder="Search staff..."
+              placeholder={tr("Search staff...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -363,24 +364,24 @@ const StaffManagement: React.FC = () => {
             onChange={(e) => setDepartmentFilter(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            <option value="ALL">All Departments</option>
-            <option value="SALES">Sales</option>
-            <option value="COLLECTION">Collection</option>
-            <option value="INVENTORY">Inventory</option>
-            <option value="ADMIN">Admin</option>
-            <option value="MANAGEMENT">Management</option>
+            <option value="ALL">{tr("All Departments")}</option>
+            <option value="SALES">{tr("Sales")}</option>
+            <option value="COLLECTION">{tr("Collection")}</option>
+            <option value="INVENTORY">{tr("Inventory")}</option>
+            <option value="ADMIN">{tr("Admin")}</option>
+            <option value="MANAGEMENT">{tr("Management")}</option>
           </select>
           <select
             value={positionFilter}
             onChange={(e) => setPositionFilter(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            <option value="ALL">All Positions</option>
-            <option value="MANAGER">Manager</option>
-            <option value="CASHIER">Cashier</option>
-            <option value="COLLECTOR">Collector</option>
-            <option value="ADMIN">Admin</option>
-            <option value="SUPERVISOR">Supervisor</option>
+            <option value="ALL">{tr("All Positions")}</option>
+            <option value="MANAGER">{tr("Manager")}</option>
+            <option value="CASHIER">{tr("Cashier")}</option>
+            <option value="COLLECTOR">{tr("Collector")}</option>
+            <option value="ADMIN">{tr("Admin")}</option>
+            <option value="SUPERVISOR">{tr("Supervisor")}</option>
           </select>
         </div>
       </div>
@@ -392,25 +393,25 @@ const StaffManagement: React.FC = () => {
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Employee
+                  {tr("Employee")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Position & Department
+                  {tr("Position & Department")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Contact
+                  {tr("Contact")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Salary
+                  {tr("Salary")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Last Login
+                  {tr("Last Login")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
+                  {tr("Status")}
                 </th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
+                  {tr("Actions")}
                 </th>
               </tr>
             </thead>
@@ -451,26 +452,26 @@ const StaffManagement: React.FC = () => {
                     member.performanceMetrics ? (
                       <div className="text-sm">
                         <div className="text-gray-900">
-                          Collections:{' '}
+                          {tr("Collections:")}{' '}
                           {member.performanceMetrics.totalCollections}
                         </div>
                         <div className="text-gray-500">
-                          Quality: {member.performanceMetrics.averageQuality}/5
+                          {tr("Quality:")} {member.performanceMetrics.averageQuality}/5
                         </div>
                         <div className="text-gray-500">
-                          On-time: {member.performanceMetrics.onTimeRate}%
+                          {tr("On-time:")} {member.performanceMetrics.onTimeRate}%
                         </div>
                       </div>
                     ) : (
                       <div className="text-sm text-gray-900">
-                        {member.salary.toLocaleString()} MMK/month
+                        {member.salary.toLocaleString()} {tr("MMK/month")}
                       </div>
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {member.lastLogin
                       ? member.lastLogin.toLocaleString()
-                      : 'Never'}
+                      : tr("Never")}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span
@@ -480,7 +481,7 @@ const StaffManagement: React.FC = () => {
                           : 'bg-red-100 text-red-800'
                       }`}
                     >
-                      {member.active ? 'Active' : 'Inactive'}
+                      {member.active ? tr("Active") : tr("Inactive")}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -495,14 +496,14 @@ const StaffManagement: React.FC = () => {
                       <button
                         onClick={() => openModal(member)}
                         className="text-indigo-600 hover:text-indigo-900"
-                        title="Edit Staff"
+                        title={tr("Edit Staff")}
                       >
                         <PencilIcon className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(member.id)}
                         className="text-red-600 hover:text-red-900"
-                        title="Delete Staff"
+                        title={tr("Delete Staff")}
                       >
                         <TrashIcon className="h-4 w-4" />
                       </button>
@@ -522,7 +523,7 @@ const StaffManagement: React.FC = () => {
             <div className="mt-3">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-medium text-gray-900">
-                  {editingStaff ? 'Edit Staff Member' : 'Add New Staff Member'}
+                  {editingStaff ? tr("Edit Staff Member") : tr("Add New Staff Member")}
                 </h3>
                 <button
                   onClick={closeModal}
@@ -536,7 +537,7 @@ const StaffManagement: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      First Name *
+                      {tr("First Name *")}
                     </label>
                     <input
                       type="text"
@@ -556,7 +557,7 @@ const StaffManagement: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Last Name *
+                      {tr("Last Name *")}
                     </label>
                     <input
                       type="text"
@@ -579,7 +580,7 @@ const StaffManagement: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Email
+                      {tr("Email")}
                     </label>
                     <input
                       type="email"
@@ -595,7 +596,7 @@ const StaffManagement: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Phone
+                      {tr("Phone")}
                     </label>
                     <input
                       type="tel"
@@ -614,7 +615,7 @@ const StaffManagement: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Position *
+                      {tr("Position *")}
                     </label>
                     <select
                       value={formData.position || 'CASHIER'}
@@ -627,16 +628,16 @@ const StaffManagement: React.FC = () => {
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                       required
                     >
-                      <option value="MANAGER">Manager</option>
-                      <option value="CASHIER">Cashier</option>
-                      <option value="COLLECTOR">Collector</option>
-                      <option value="ADMIN">Admin</option>
-                      <option value="SUPERVISOR">Supervisor</option>
+                      <option value="MANAGER">{tr("Manager")}</option>
+                      <option value="CASHIER">{tr("Cashier")}</option>
+                      <option value="COLLECTOR">{tr("Collector")}</option>
+                      <option value="ADMIN">{tr("Admin")}</option>
+                      <option value="SUPERVISOR">{tr("Supervisor")}</option>
                     </select>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Department *
+                      {tr("Department *")}
                     </label>
                     <select
                       value={formData.department || 'sales'}
@@ -649,11 +650,11 @@ const StaffManagement: React.FC = () => {
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                       required
                     >
-                      <option value="SALES">Sales</option>
-                      <option value="COLLECTION">Collection</option>
-                      <option value="INVENTORY">Inventory</option>
-                      <option value="ADMIN">Admin</option>
-                      <option value="MANAGEMENT">Management</option>
+                      <option value="SALES">{tr("Sales")}</option>
+                      <option value="COLLECTION">{tr("Collection")}</option>
+                      <option value="INVENTORY">{tr("Inventory")}</option>
+                      <option value="ADMIN">{tr("Admin")}</option>
+                      <option value="MANAGEMENT">{tr("Management")}</option>
                     </select>
                   </div>
                 </div>
@@ -661,7 +662,7 @@ const StaffManagement: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Monthly Salary *
+                      {tr("Monthly Salary *")}
                     </label>
                     <input
                       type="number"
@@ -678,7 +679,7 @@ const StaffManagement: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Hire Date
+                      {tr("Hire Date")}
                     </label>
                     <input
                       type="date"
@@ -705,7 +706,7 @@ const StaffManagement: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Username *
+                      {tr("Username *")}
                     </label>
                     <input
                       type="text"
@@ -723,8 +724,8 @@ const StaffManagement: React.FC = () => {
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
                       {editingStaff
-                        ? 'New password (leave blank to keep current)'
-                        : 'Password * (at least 6 characters)'}
+                        ? tr("New password (leave blank to keep current)")
+                        : tr("Password * (at least 6 characters)")}
                     </label>
                     <input
                       type="password"
@@ -758,7 +759,7 @@ const StaffManagement: React.FC = () => {
                     htmlFor="active"
                     className="ml-2 block text-sm text-gray-900"
                   >
-                    Staff member is active
+                    {tr("Staff member is active")}
                   </label>
                 </div>
 
@@ -768,13 +769,13 @@ const StaffManagement: React.FC = () => {
                     onClick={closeModal}
                     className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
                   >
-                    Cancel
+                    {tr("Cancel")}
                   </button>
                   <button
                     type="submit"
                     className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                   >
-                    {editingStaff ? 'Update Staff' : 'Create Staff'}
+                    {editingStaff ? tr("Update Staff") : tr("Create Staff")}
                   </button>
                 </div>
               </form>
@@ -790,7 +791,7 @@ const StaffManagement: React.FC = () => {
             <div className="mt-3">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-medium text-gray-900">
-                  Manage Permissions - {selectedStaffForPermissions.firstName}{' '}
+                  {tr("Manage Permissions -")} {selectedStaffForPermissions.firstName}{' '}
                   {selectedStaffForPermissions.lastName}
                 </h3>
                 <button
@@ -810,7 +811,7 @@ const StaffManagement: React.FC = () => {
                       className="border border-gray-200 rounded-lg p-4"
                     >
                       <h4 className="font-medium text-gray-900 mb-3 capitalize">
-                        {category} Permissions
+                        {category} {tr("Permissions")}
                       </h4>
                       <div className="space-y-3">
                         {availablePermissions
@@ -857,7 +858,7 @@ const StaffManagement: React.FC = () => {
                   onClick={() => setShowPermissionsModal(false)}
                   className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                 >
-                  Done
+                  {tr("Done")}
                 </button>
               </div>
             </div>

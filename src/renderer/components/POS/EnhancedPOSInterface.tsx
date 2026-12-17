@@ -14,6 +14,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { Product, Customer, PaymentMethod } from '../../types/core';
 import { errorMessage } from '../../utils/errors';
+import { tr } from '../../i18n';
 
 // Cart lines only keep product + quantity; prices are always worked out from
 // the current product and customer, the same way the main process does.
@@ -61,10 +62,10 @@ const priceFor = (product: Product, customer: Customer | null) => {
 
 const PAYMENT_OPTIONS: { value: PaymentMethod; label: string; icon: string }[] =
   [
-    { value: 'CASH', label: 'Cash', icon: '💵' },
-    { value: 'BANK_TRANSFER', label: 'Bank Transfer', icon: '🏦' },
-    { value: 'DIGITAL', label: 'Mobile Pay', icon: '📱' },
-    { value: 'CREDIT', label: 'Credit', icon: '💳' },
+    { value: 'CASH', label: tr("Cash"), icon: '💵' },
+    { value: 'BANK_TRANSFER', label: tr("Bank Transfer"), icon: '🏦' },
+    { value: 'DIGITAL', label: tr("Mobile Pay"), icon: '📱' },
+    { value: 'CREDIT', label: tr("Credit"), icon: '💳' },
   ];
 
 const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
@@ -162,7 +163,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
     }
     if (quantity > product.stock) {
       showMessage(
-        `Only ${product.stock} ${product.unit} of "${product.name}" in stock.`,
+        tr("Only {0} {1} of \"{2}\" in stock.", { 0: product.stock, 1: product.unit, 2: product.name }),
       );
       quantity = product.stock;
       if (quantity <= 0) return;
@@ -178,7 +179,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
   const addToCart = (product: Product) => {
     setLastSale(null);
     if (product.stock <= 0) {
-      showMessage(`"${product.name}" is out of stock.`);
+      showMessage(tr("\"{0}\" is out of stock.", { 0: product.name }));
       return;
     }
     const current =
@@ -228,13 +229,13 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
     : 0;
 
   let blockReason: string | null = null;
-  if (cartRows.length === 0) blockReason = 'Cart is empty';
+  if (cartRows.length === 0) blockReason = tr("Cart is empty");
   else if (onCredit > 0 && !selectedCustomer)
-    blockReason = 'Select a customer to put part of the sale on credit';
+    blockReason = tr("Select a customer to put part of the sale on credit");
   else if (onCredit > 0 && onCredit > availableCredit)
-    blockReason = `Insufficient credit (available ${fmt(
+    blockReason = tr("Insufficient credit (available {0} {1})", { 0: fmt(
       Math.max(availableCredit, 0),
-    )} ${currency})`;
+    ), 1: currency });
 
   const resetSale = () => {
     setLines([]);
@@ -268,7 +269,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
     } catch (error) {
       console.error('Payment failed:', error);
       showMessage(
-        errorMessage(error, 'Payment failed. Please try again.'),
+        errorMessage(error, tr("Payment failed. Please try again.")),
         'error',
       );
       // Stock or credit may have changed elsewhere; refresh what we show.
@@ -285,7 +286,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
     try {
       await window.api.printReceipt(lastSale.id);
     } catch (error) {
-      showMessage(errorMessage(error, 'Printing failed.'), 'error');
+      showMessage(errorMessage(error, tr("Printing failed.")), 'error');
     } finally {
       setPrinting(false);
     }
@@ -300,7 +301,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
       customerId: selectedCustomer?.id || null,
       customerName: selectedCustomer
         ? selectedCustomer.businessName || selectedCustomer.contactPerson
-        : 'Walk-in',
+        : tr("Walk-in"),
       lines,
       discount,
     };
@@ -313,7 +314,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
   const recallSale = (held: HeldSale) => {
     if (
       lines.length &&
-      !window.confirm('Replace the current cart with this held sale?')
+      !window.confirm(tr("Replace the current cart with this held sale?"))
     )
       return;
     const customer = customers.find((c) => c.id === held.customerId) || null;
@@ -359,7 +360,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
       addToCart(match);
       setSearchTerm('');
     } else {
-      showMessage(`No product found for "${searchTerm.trim()}".`);
+      showMessage(tr("No product found for \"{0}\".", { 0: searchTerm.trim() }));
     }
   };
 
@@ -373,13 +374,13 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
   const types = ['all', ...new Set(products.map((p) => p.type))];
 
   const payLabel = () => {
-    if (paymentMethod === 'CASH') return 'Cash received';
-    if (paymentMethod === 'CREDIT') return 'Paid now (rest on credit)';
-    return 'Amount paid';
+    if (paymentMethod === 'CASH') return tr("Cash received");
+    if (paymentMethod === 'CREDIT') return tr("Paid now (rest on credit)");
+    return tr("Amount paid");
   };
 
   const checkoutLabel = () => {
-    if (processing) return 'Processing...';
+    if (processing) return tr("Processing...");
     if (onCredit > 0) {
       return paidNow > 0 ? 'Process Partial Payment' : 'Process Credit Sale';
     }
@@ -393,7 +394,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
             <h1 className="text-3xl font-bold text-gray-900">
-              Agricultural POS
+              {tr("Livestock Farm POS")}
             </h1>
             <div className="flex items-center space-x-4">
               <div
@@ -403,7 +404,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                     : 'bg-green-100 text-green-800'
                 }`}
               >
-                {isOffline ? 'Offline Mode' : 'Online'}
+                {isOffline ? tr("Offline Mode") : tr("Online")}
               </div>
               <button
                 type="button"
@@ -411,7 +412,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                 className="px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 hover:bg-gray-200 flex items-center"
               >
                 <ArrowUturnLeftIcon className="w-4 h-4 mr-1" />
-                Held sales ({heldSales.length})
+                {tr("Held sales (")}{heldSales.length})
               </button>
             </div>
           </div>
@@ -422,7 +423,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
               <input
                 ref={searchRef}
                 type="text"
-                placeholder="Search or scan barcode / SKU, then press Enter..."
+                placeholder={tr("Search or scan barcode / SKU, then press Enter...")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={handleSearchKey}
@@ -437,7 +438,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
               {types.map((category) => (
                 <option key={category} value={category}>
                   {category === 'all'
-                    ? 'All types'
+                    ? tr("All types")
                     : category.replace('_', ' ').toUpperCase()}
                 </option>
               ))}
@@ -501,7 +502,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                   )}
                   {inCart > 0 && (
                     <div className="absolute bottom-1 right-1 bg-blue-600 text-white text-xs rounded-full px-2 py-0.5">
-                      {inCart} in cart
+                      {inCart} {tr("in cart")}
                     </div>
                   )}
                 </div>
@@ -509,7 +510,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                 <h3 className="font-semibold text-gray-900 mb-1 text-sm">
                   {product.name}
                 </h3>
-                <p className="text-xs text-gray-600 mb-2">SKU: {product.sku}</p>
+                <p className="text-xs text-gray-600 mb-2">{tr("SKU:")} {product.sku}</p>
 
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-lg font-bold text-blue-600">
@@ -520,9 +521,9 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                     product.wholesalePrice && (
                       <span className="text-xs text-green-600">
                         {selectedCustomer.type === 'FARMER'
-                          ? 'Farmer'
-                          : 'Wholesale'}{' '}
-                        price
+                          ? tr("Farmer")
+                          : tr("Wholesale")}{' '}
+                        {tr("price")}
                       </span>
                     )}
                 </div>
@@ -530,12 +531,12 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                 <div className="flex items-center justify-between text-xs">
                   <span className={`px-2 py-1 rounded ${stockClass}`}>
                     {outOfStock
-                      ? 'Out of stock'
-                      : `Stock: ${product.stock} ${product.unit}`}
+                      ? tr("Out of stock")
+                      : tr("Stock: {0} {1}", { 0: product.stock, 1: product.unit })}
                   </span>
                   {product.expiryDate && (
                     <span className="text-gray-500">
-                      Exp: {new Date(product.expiryDate).toLocaleDateString()}
+                      {tr("Exp:")} {new Date(product.expiryDate).toLocaleDateString()}
                     </span>
                   )}
                 </div>
@@ -551,19 +552,19 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
           <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg">
             <div className="flex items-center text-green-800 font-semibold mb-1">
               <CheckCircleIcon className="w-5 h-5 mr-2" />
-              Sale completed
+              {tr("Sale completed")}
             </div>
             <div className="text-sm text-green-900">
-              Receipt {lastSale.receiptNumber}
+              {tr("Receipt")} {lastSale.receiptNumber}
             </div>
             <div className="text-sm text-green-900">
-              Total {fmt(lastSale.total)} {currency}
+              {tr("Total")} {fmt(lastSale.total)} {currency}
               {lastSale.balanceAmount > 0 &&
-                ` • ${fmt(lastSale.balanceAmount)} on credit`}
+                tr(" • {0} on credit", { 0: fmt(lastSale.balanceAmount) })}
             </div>
             {lastSale.change > 0 && (
               <div className="text-lg font-bold text-green-900 mt-1">
-                Change due: {fmt(lastSale.change)} {currency}
+                {tr("Change due:")} {fmt(lastSale.change)} {currency}
               </div>
             )}
             <div className="flex gap-2 mt-3">
@@ -574,14 +575,14 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                 className="flex-1 bg-gray-700 text-white py-2 rounded-lg text-sm hover:bg-gray-800 disabled:bg-gray-400 flex items-center justify-center"
               >
                 <PrinterIcon className="w-4 h-4 mr-1" />
-                {printing ? 'Printing...' : 'Print Receipt'}
+                {printing ? tr("Printing...") : tr("Print Receipt")}
               </button>
               <button
                 type="button"
                 onClick={() => setLastSale(null)}
                 className="flex-1 border border-gray-300 py-2 rounded-lg text-sm hover:bg-gray-50"
               >
-                New Sale
+                {tr("New Sale")}
               </button>
             </div>
           </div>
@@ -592,14 +593,14 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center">
               <UserIcon className="w-5 h-5 text-gray-600 mr-2" />
-              <span className="font-medium text-gray-900">Customer</span>
+              <span className="font-medium text-gray-900">{tr("Customer")}</span>
             </div>
             <button
               type="button"
               onClick={() => setShowCustomerModal(true)}
               className="text-blue-600 hover:text-blue-800 text-sm"
             >
-              Select Customer
+              {tr("Select Customer")}
             </button>
           </div>
 
@@ -626,24 +627,24 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                   }}
                   className="text-red-500 hover:text-red-700 text-xs"
                 >
-                  Remove
+                  {tr("Remove")}
                 </button>
               </div>
               <div className="text-sm text-gray-600">
                 <div className="flex justify-between">
-                  <span>Credit Limit:</span>
+                  <span>{tr("Credit Limit:")}</span>
                   <span>
                     {fmt(selectedCustomer.creditLimit)} {currency}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Outstanding:</span>
+                  <span>{tr("Outstanding:")}</span>
                   <span className="text-red-600">
                     {fmt(selectedCustomer.creditBalance)} {currency}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Available Credit:</span>
+                  <span>{tr("Available Credit:")}</span>
                   <span className="text-green-600">
                     {fmt(Math.max(availableCredit, 0))} {currency}
                   </span>
@@ -652,7 +653,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
             </div>
           ) : (
             <div className="bg-gray-100 p-3 rounded-lg text-center text-gray-500">
-              Walk-in Customer
+              {tr("Walk-in Customer")}
             </div>
           )}
         </div>
@@ -661,7 +662,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
         <div className="mb-4">
           <h2 className="text-lg font-semibold mb-3 flex items-center">
             <ShoppingCartIcon className="w-5 h-5 mr-2" />
-            Cart ({cartRows.length})
+            {tr("Cart (")}{cartRows.length})
           </h2>
           <div className="space-y-3 max-h-72 overflow-y-auto">
             {cartRows.map((row) => (
@@ -675,7 +676,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                     onClick={() => setQuantity(row.productId, 0)}
                     className="text-red-500 hover:text-red-700 text-sm"
                   >
-                    Remove
+                    {tr("Remove")}
                   </button>
                 </div>
                 <div className="flex items-center justify-between">
@@ -733,7 +734,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
             htmlFor="pos-discount"
             className="block text-sm font-medium text-gray-900 mb-1"
           >
-            Discount
+            {tr("Discount")}
           </label>
           <div className="flex gap-2">
             <input
@@ -758,7 +759,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
 
         {/* Payment */}
         <div className="mb-4">
-          <h3 className="font-medium text-gray-900 mb-2">Payment Method</h3>
+          <h3 className="font-medium text-gray-900 mb-2">{tr("Payment Method")}</h3>
           <div className="grid grid-cols-2 gap-2 text-sm">
             {PAYMENT_OPTIONS.map((opt) => {
               const disabled = opt.value === 'CREDIT' && !selectedCustomer;
@@ -807,12 +808,11 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
           />
           {onCredit > 0 && cartRows.length > 0 && (
             <div className="text-xs text-gray-600 mt-1">
-              {fmt(onCredit)} {currency} will be added to the customer&apos;s
-              balance
+              {fmt(onCredit)} {currency} {tr("will be added to the customer's balance")}
               {selectedCustomer &&
-                ` (due ${new Date(
+                tr(" (due {0})", { 0: new Date(
                   Date.now() + selectedCustomer.paymentTerms * 86400000,
-                ).toLocaleDateString()})`}
+                ).toLocaleDateString() })}
               .
             </div>
           )}
@@ -827,14 +827,14 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
         {/* Totals */}
         <div className="border-t border-gray-200 pt-4 mb-4 space-y-1">
           <div className="flex justify-between">
-            <span>Subtotal:</span>
+            <span>{tr("Subtotal:")}</span>
             <span>
               {fmt(subtotal)} {currency}
             </span>
           </div>
           {discount > 0 && (
             <div className="flex justify-between text-green-700">
-              <span>Discount:</span>
+              <span>{tr("Discount:")}</span>
               <span>
                 -{fmt(discount)} {currency}
               </span>
@@ -842,21 +842,21 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
           )}
           {taxRate > 0 && (
             <div className="flex justify-between">
-              <span>Tax ({taxRate}%):</span>
+              <span>{tr("Tax (")}{taxRate}%):</span>
               <span>
                 {fmt(tax)} {currency}
               </span>
             </div>
           )}
           <div className="flex justify-between text-lg font-bold">
-            <span>Total:</span>
+            <span>{tr("Total:")}</span>
             <span>
               {fmt(total)} {currency}
             </span>
           </div>
           {change > 0 && (
             <div className="flex justify-between text-blue-700 font-medium">
-              <span>Change:</span>
+              <span>{tr("Change:")}</span>
               <span>
                 {fmt(change)} {currency}
               </span>
@@ -887,7 +887,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
               className="flex-1 bg-yellow-500 text-white py-2 rounded-lg font-medium hover:bg-yellow-600 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center"
             >
               <PauseIcon className="w-4 h-4 mr-1" />
-              Hold
+              {tr("Hold")}
             </button>
             <button
               type="button"
@@ -895,7 +895,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
               disabled={cartRows.length === 0}
               className="flex-1 bg-red-600 text-white py-2 rounded-lg font-medium hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
             >
-              Clear Cart
+              {tr("Clear Cart")}
             </button>
           </div>
         </div>
@@ -906,7 +906,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
           <div className="relative top-20 mx-auto p-5 border w-[600px] shadow-lg rounded-md bg-white">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-medium text-gray-900">Held sales</h3>
+              <h3 className="text-lg font-medium text-gray-900">{tr("Held sales")}</h3>
               <button
                 type="button"
                 onClick={() => setShowHeldModal(false)}
@@ -917,7 +917,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
             </div>
             {heldSales.length === 0 ? (
               <div className="text-center text-gray-500 py-8">
-                No held sales.
+                {tr("No held sales.")}
               </div>
             ) : (
               <div className="max-h-96 overflow-y-auto space-y-2">
@@ -929,7 +929,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                     <div>
                       <div className="font-medium">{h.customerName}</div>
                       <div className="text-sm text-gray-600">
-                        {h.lines.reduce((s, l) => s + l.quantity, 0)} items •{' '}
+                        {h.lines.reduce((s, l) => s + l.quantity, 0)} {tr("items •")}{' '}
                         {new Date(h.heldAt).toLocaleString()}
                       </div>
                     </div>
@@ -939,14 +939,14 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                         onClick={() => recallSale(h)}
                         className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
                       >
-                        Recall
+                        {tr("Recall")}
                       </button>
                       <button
                         type="button"
                         onClick={() => deleteHeld(h.id)}
                         className="px-3 py-1 border border-red-300 text-red-600 rounded text-sm hover:bg-red-50"
                       >
-                        Delete
+                        {tr("Delete")}
                       </button>
                     </div>
                   </div>
@@ -963,7 +963,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
           <div className="relative top-20 mx-auto p-5 border w-[600px] shadow-lg rounded-md bg-white">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-medium text-gray-900">
-                Select Customer
+                {tr("Select Customer")}
               </h3>
               <button
                 type="button"
@@ -976,7 +976,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
             <div className="mb-4">
               <input
                 type="text"
-                placeholder="Search customers..."
+                placeholder={tr("Search customers...")}
                 value={customerSearchTerm}
                 onChange={(e) => setCustomerSearchTerm(e.target.value)}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -1015,7 +1015,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                       </div>
                       <div className="text-right text-sm">
                         <div className="text-gray-600">
-                          Credit: {fmt(customer.creditLimit)} {currency}
+                          {tr("Credit:")} {fmt(customer.creditLimit)} {currency}
                         </div>
                         <div
                           className={
@@ -1024,7 +1024,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                               : 'text-green-600'
                           }
                         >
-                          Balance: {fmt(customer.creditBalance)} {currency}
+                          {tr("Balance:")} {fmt(customer.creditBalance)} {currency}
                         </div>
                       </div>
                     </div>
@@ -1038,7 +1038,7 @@ const EnhancedPOSInterface: React.FC<{ onDataChanged: () => void }> = ({
                 onClick={() => setShowCustomerModal(false)}
                 className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
               >
-                Cancel
+                {tr("Cancel")}
               </button>
             </div>
           </div>

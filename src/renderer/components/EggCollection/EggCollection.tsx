@@ -15,6 +15,7 @@ import {
   DeliveryStatus,
   PaymentMethod,
 } from '../../types/core.js';
+import { tr } from '../../i18n';
 
 const EggCollectionComponent: React.FC = () => {
   const [collections, setCollections] = useState<EggCollection[]>([]);
@@ -153,7 +154,7 @@ const EggCollectionComponent: React.FC = () => {
       } catch (error) {
         console.error('Failed to load egg collection data:', error);
         if (isMounted) {
-          setErrorMessage('Failed to load egg collection data.');
+          setErrorMessage(tr("Failed to load egg collection data."));
         }
       } finally {
         if (isMounted) {
@@ -197,7 +198,7 @@ const EggCollectionComponent: React.FC = () => {
       } catch (error) {
         console.error('Failed to load collections:', error);
         if (isMounted) {
-          setErrorMessage('Failed to load collections for the selected date.');
+          setErrorMessage(tr("Failed to load collections for the selected date."));
         }
       } finally {
         if (isMounted) {
@@ -240,7 +241,7 @@ const EggCollectionComponent: React.FC = () => {
       } catch (error) {
         console.error('Failed to load deliveries:', error);
         if (isMounted) {
-          setErrorMessage('Failed to load deliveries for the selected date.');
+          setErrorMessage(tr("Failed to load deliveries for the selected date."));
         }
       } finally {
         if (isMounted) setLoadingDeliveries(false);
@@ -342,7 +343,7 @@ const EggCollectionComponent: React.FC = () => {
       closeRouteModal();
     } catch (error) {
       console.error('Failed to save collection route:', error);
-      setErrorMessage('Failed to save collection route.');
+      setErrorMessage(tr("Failed to save collection route."));
     } finally {
       setRouteSaving(false);
     }
@@ -350,7 +351,7 @@ const EggCollectionComponent: React.FC = () => {
 
   const handleRouteDelete = async (routeId: string) => {
     const confirmed = window.confirm(
-      'Are you sure you want to delete this route?',
+      tr("Are you sure you want to delete this route?"),
     );
     if (!confirmed) return;
     setErrorMessage(null);
@@ -362,13 +363,13 @@ const EggCollectionComponent: React.FC = () => {
       }
     } catch (error) {
       console.error('Failed to delete route:', error);
-      setErrorMessage('Failed to delete collection route.');
+      setErrorMessage(tr("Failed to delete collection route."));
     }
   };
 
   const handleMarkPaid = async (collection: EggCollection) => {
     const confirmed = window.confirm(
-      `Mark this collection as paid for ${Math.round(collection.totalValue).toLocaleString()} MMK?`,
+      tr("Mark this collection as paid for {0} MMK?", { 0: Math.round(collection.totalValue).toLocaleString() }),
     );
     if (!confirmed) return;
     setErrorMessage(null);
@@ -385,7 +386,7 @@ const EggCollectionComponent: React.FC = () => {
       );
     } catch (error) {
       console.error('Failed to mark collection as paid:', error);
-      setErrorMessage('Failed to mark collection as paid.');
+      setErrorMessage(tr("Failed to mark collection as paid."));
     }
   };
 
@@ -491,13 +492,13 @@ const EggCollectionComponent: React.FC = () => {
       closeDeliveryModal();
     } catch (error) {
       console.error('Failed to save delivery:', error);
-      setErrorMessage('Failed to save delivery.');
+      setErrorMessage(tr("Failed to save delivery."));
     }
   };
 
   const handleDeliveryDelete = async (deliveryId: string) => {
     const confirmed = window.confirm(
-      'Are you sure you want to delete this delivery?',
+      tr("Are you sure you want to delete this delivery?"),
     );
     if (!confirmed) return;
 
@@ -507,12 +508,12 @@ const EggCollectionComponent: React.FC = () => {
       setDeliveries((prev) => prev.filter((d) => d.id !== deliveryId));
     } catch (error) {
       console.error('Failed to delete delivery:', error);
-      setErrorMessage('Failed to delete delivery.');
+      setErrorMessage(tr("Failed to delete delivery."));
     }
   };
 
   const handleMarkDelivered = async (delivery: EggDelivery) => {
-    const confirmed = window.confirm('Mark this delivery as delivered?');
+    const confirmed = window.confirm(tr("Mark this delivery as delivered?"));
     if (!confirmed) return;
 
     setErrorMessage(null);
@@ -538,7 +539,7 @@ const EggCollectionComponent: React.FC = () => {
       setEggInventory(inventory);
     } catch (error) {
       console.error('Failed to mark delivery as delivered:', error);
-      setErrorMessage('Failed to mark delivery as delivered.');
+      setErrorMessage(tr("Failed to mark delivery as delivered."));
     }
   };
 
@@ -613,12 +614,12 @@ const EggCollectionComponent: React.FC = () => {
       closeModal();
       alert(
         editingCollection
-          ? 'Collection updated successfully!'
-          : 'Collection recorded successfully!',
+          ? tr("Collection updated successfully!")
+          : tr("Collection recorded successfully!"),
       );
     } catch (error) {
       console.error('Error saving collection:', error);
-      alert('Failed to save collection. Please try again.');
+      alert(tr("Failed to save collection. Please try again."));
     }
   };
   console.log(collections);
@@ -668,9 +669,9 @@ const EggCollectionComponent: React.FC = () => {
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Egg Collection</h1>
+            <h1 className="text-3xl font-bold text-gray-900">{tr("Egg Collection")}</h1>
             <p className="text-gray-600">
-              Collect eggs from farms and manage routes
+              {tr("Collect eggs from farms and manage routes")}
             </p>
           </div>
           {activeTab === 'collections' && (
@@ -679,7 +680,7 @@ const EggCollectionComponent: React.FC = () => {
               className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 flex items-center"
             >
               <PlusIcon className="w-5 h-5 mr-2" />
-              Record Collection
+              {tr("Record Collection")}
             </button>
           )}
           {activeTab === 'routes' && (
@@ -688,7 +689,7 @@ const EggCollectionComponent: React.FC = () => {
               className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700 flex items-center"
             >
               <PlusIcon className="w-5 h-5 mr-2" />
-              Add New Collection Route
+              {tr("Add New Collection Route")}
             </button>
           )}
           {activeTab === 'inventory' && (
@@ -697,7 +698,7 @@ const EggCollectionComponent: React.FC = () => {
               className="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 flex items-center"
             >
               <PlusIcon className="w-5 h-5 mr-2" />
-              Schedule Delivery
+              {tr("Schedule Delivery")}
             </button>
           )}
         </div>
@@ -711,7 +712,7 @@ const EggCollectionComponent: React.FC = () => {
                 : 'border-transparent text-gray-600 hover:text-gray-800'
             }`}
           >
-            Collections
+            {tr("Collections")}
           </button>
           <button
             onClick={() => setActiveTab('routes')}
@@ -721,7 +722,7 @@ const EggCollectionComponent: React.FC = () => {
                 : 'border-transparent text-gray-600 hover:text-gray-800'
             }`}
           >
-            Routes
+            {tr("Routes")}
           </button>
           <button
             onClick={() => setActiveTab('inventory')}
@@ -731,7 +732,7 @@ const EggCollectionComponent: React.FC = () => {
                 : 'border-transparent text-gray-600 hover:text-gray-800'
             }`}
           >
-            Inventory & Deliveries
+            {tr("Inventory & Deliveries")}
           </button>
         </div>
 
@@ -739,7 +740,7 @@ const EggCollectionComponent: React.FC = () => {
         <div className="flex gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Date
+              {tr("Date")}
             </label>
             <input
               type="date"
@@ -752,14 +753,14 @@ const EggCollectionComponent: React.FC = () => {
             <>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Route
+                  {tr("Route")}
                 </label>
                 <select
                   value={selectedRoute}
                   onChange={(e) => setSelectedRoute(e.target.value)}
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="all">All Routes</option>
+                  <option value="all">{tr("All Routes")}</option>
                   {routes.map((route) => (
                     <option key={route.id} value={route.id}>
                       {route.name}
@@ -769,14 +770,14 @@ const EggCollectionComponent: React.FC = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Collector
+                  {tr("Collector")}
                 </label>
                 <select
                   value={selectedStaff}
                   onChange={(e) => setSelectedStaff(e.target.value)}
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="all">All Collectors</option>
+                  <option value="all">{tr("All Collectors")}</option>
                   {staff
                     .filter((s) => s.department === 'COLLECTION')
                     .map((member) => (
@@ -799,13 +800,13 @@ const EggCollectionComponent: React.FC = () => {
 
       {(loading || loadingCollections) && (
         <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-          Loading egg collection data...
+          {tr("Loading egg collection data...")}
         </div>
       )}
 
       {loadingDeliveries && (
         <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-          Loading delivery data...
+          {tr("Loading delivery data...")}
         </div>
       )}
 
@@ -814,19 +815,19 @@ const EggCollectionComponent: React.FC = () => {
           {/* Market Prices */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
             <h3 className="font-medium text-yellow-800 mb-2">
-              Today's Market Prices
+              {tr("Today's Market Prices")}
             </h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex justify-between">
-                <span className="text-yellow-700">Hen Eggs:</span>
+                <span className="text-yellow-700">{tr("Hen Eggs:")}</span>
                 <span className="font-medium text-yellow-800">
-                  {Math.round(marketPrices.henEggs).toLocaleString()} MMK/dozen
+                  {Math.round(marketPrices.henEggs).toLocaleString()} {tr("MMK/dozen")}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-yellow-700">Duck Eggs:</span>
+                <span className="text-yellow-700">{tr("Duck Eggs:")}</span>
                 <span className="font-medium text-yellow-800">
-                  {Math.round(marketPrices.duckEggs).toLocaleString()} MMK/dozen
+                  {Math.round(marketPrices.duckEggs).toLocaleString()} {tr("MMK/dozen")}
                 </span>
               </div>
             </div>
@@ -843,7 +844,7 @@ const EggCollectionComponent: React.FC = () => {
                   <h3 className="text-2xl font-bold text-gray-900">
                     {dailyTotals.henEggs}
                   </h3>
-                  <p className="text-gray-600">Hen Eggs Collected</p>
+                  <p className="text-gray-600">{tr("Hen Eggs Collected")}</p>
                 </div>
               </div>
             </div>
@@ -856,7 +857,7 @@ const EggCollectionComponent: React.FC = () => {
                   <h3 className="text-2xl font-bold text-gray-900">
                     {dailyTotals.duckEggs}
                   </h3>
-                  <p className="text-gray-600">Duck Eggs Collected</p>
+                  <p className="text-gray-600">{tr("Duck Eggs Collected")}</p>
                 </div>
               </div>
             </div>
@@ -867,7 +868,7 @@ const EggCollectionComponent: React.FC = () => {
                   <h3 className="text-2xl font-bold text-green-600">
                     {Math.round(dailyTotals.totalValue).toLocaleString()} MMK
                   </h3>
-                  <p className="text-gray-600">Total Value</p>
+                  <p className="text-gray-600">{tr("Total Value")}</p>
                 </div>
               </div>
             </div>
@@ -878,7 +879,7 @@ const EggCollectionComponent: React.FC = () => {
                   <h3 className="text-2xl font-bold text-purple-600">
                     {dailyTotals.collections}
                   </h3>
-                  <p className="text-gray-600">Collections</p>
+                  <p className="text-gray-600">{tr("Collections")}</p>
                 </div>
               </div>
             </div>
@@ -890,14 +891,14 @@ const EggCollectionComponent: React.FC = () => {
         <div className="bg-white rounded-lg shadow overflow-hidden mb-6">
           <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-gray-900">
-              Collection Routes
+              {tr("Collection Routes")}
             </h2>
             <button
               onClick={() => openRouteModal()}
               className="bg-green-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-green-700 flex items-center"
             >
               <PlusIcon className="w-4 h-4 mr-2" />
-              Add Route
+              {tr("Add Route")}
             </button>
           </div>
           <div className="overflow-x-auto">
@@ -905,22 +906,22 @@ const EggCollectionComponent: React.FC = () => {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Route
+                    {tr("Route")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Schedule
+                    {tr("Schedule")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Farms
+                    {tr("Farms")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Collector
+                    {tr("Collector")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Status
+                    {tr("Status")}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
+                    {tr("Actions")}
                   </th>
                 </tr>
               </thead>
@@ -931,7 +932,7 @@ const EggCollectionComponent: React.FC = () => {
                       colSpan={6}
                       className="px-6 py-6 text-center text-sm text-gray-500"
                     >
-                      No routes created yet.
+                      {tr("No routes created yet.")}
                     </td>
                   </tr>
                 )}
@@ -953,19 +954,19 @@ const EggCollectionComponent: React.FC = () => {
                           {route.name}
                         </div>
                         <div className="text-xs text-gray-500">
-                          {route.description || 'No description'}
+                          {route.description || tr("No description")}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {route.schedule}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                        {farmNames || 'No farms'}
+                        {farmNames || tr("No farms")}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                         {collector
                           ? `${collector.firstName} ${collector.lastName}`
-                          : 'Unassigned'}
+                          : tr("Unassigned")}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span
@@ -975,7 +976,7 @@ const EggCollectionComponent: React.FC = () => {
                               : 'bg-gray-100 text-gray-800'
                           }`}
                         >
-                          {route.active ? 'Active' : 'Inactive'}
+                          {route.active ? tr("Active") : tr("Inactive")}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
@@ -983,13 +984,13 @@ const EggCollectionComponent: React.FC = () => {
                           onClick={() => openRouteModal(route)}
                           className="text-indigo-600 hover:text-indigo-900"
                         >
-                          Edit
+                          {tr("Edit")}
                         </button>
                         <button
                           onClick={() => handleRouteDelete(route.id)}
                           className="text-red-600 hover:text-red-900"
                         >
-                          Delete
+                          {tr("Delete")}
                         </button>
                       </td>
                     </tr>
@@ -1007,45 +1008,45 @@ const EggCollectionComponent: React.FC = () => {
           <div className="bg-white rounded-lg shadow p-4 mb-6">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-lg font-semibold text-gray-900">
-                Current Egg Inventory
+                {tr("Current Egg Inventory")}
               </h2>
               <span className="text-xs text-gray-500">
-                Updated:{' '}
+                {tr("Updated:")}{' '}
                 {eggInventory?.updatedAt
                   ? new Date(eggInventory.updatedAt).toLocaleString()
-                  : 'N/A'}
+                  : tr("N/A")}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-gray-700">
-                    Hen Eggs
+                    {tr("Hen Eggs")}
                   </span>
                   <span className="text-sm font-semibold text-gray-900">
-                    Total: {inventoryTotals.henTotal}
+                    {tr("Total:")} {inventoryTotals.henTotal}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs text-gray-600">
-                  <span>Small: {eggInventory?.henEggsSmall || 0}</span>
-                  <span>Medium: {eggInventory?.henEggsMedium || 0}</span>
-                  <span>Large: {eggInventory?.henEggsLarge || 0}</span>
-                  <span>XL: {eggInventory?.henEggsExtraLarge || 0}</span>
+                  <span>{tr("Small:")} {eggInventory?.henEggsSmall || 0}</span>
+                  <span>{tr("Medium:")} {eggInventory?.henEggsMedium || 0}</span>
+                  <span>{tr("Large:")} {eggInventory?.henEggsLarge || 0}</span>
+                  <span>{tr("XL:")} {eggInventory?.henEggsExtraLarge || 0}</span>
                 </div>
               </div>
               <div className="border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-gray-700">
-                    Duck Eggs
+                    {tr("Duck Eggs")}
                   </span>
                   <span className="text-sm font-semibold text-gray-900">
-                    Total: {inventoryTotals.duckTotal}
+                    {tr("Total:")} {inventoryTotals.duckTotal}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs text-gray-600">
-                  <span>Small: {eggInventory?.duckEggsSmall || 0}</span>
-                  <span>Medium: {eggInventory?.duckEggsMedium || 0}</span>
-                  <span>Large: {eggInventory?.duckEggsLarge || 0}</span>
+                  <span>{tr("Small:")} {eggInventory?.duckEggsSmall || 0}</span>
+                  <span>{tr("Medium:")} {eggInventory?.duckEggsMedium || 0}</span>
+                  <span>{tr("Large:")} {eggInventory?.duckEggsLarge || 0}</span>
                 </div>
               </div>
             </div>
@@ -1057,14 +1058,14 @@ const EggCollectionComponent: React.FC = () => {
         <div className="bg-white rounded-lg shadow overflow-hidden mb-6">
           <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-gray-900">
-              Egg Deliveries
+              {tr("Egg Deliveries")}
             </h2>
             <button
               onClick={() => openDeliveryModal()}
               className="bg-indigo-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 flex items-center"
             >
               <PlusIcon className="w-4 h-4 mr-2" />
-              Schedule Delivery
+              {tr("Schedule Delivery")}
             </button>
           </div>
           <div className="overflow-x-auto">
@@ -1072,25 +1073,25 @@ const EggCollectionComponent: React.FC = () => {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Customer
+                    {tr("Customer")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Delivery Date
+                    {tr("Delivery Date")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Eggs
+                    {tr("Eggs")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Total Value
+                    {tr("Total Value")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Status
+                    {tr("Status")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Paid
+                    {tr("Paid")}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
+                    {tr("Actions")}
                   </th>
                 </tr>
               </thead>
@@ -1101,7 +1102,7 @@ const EggCollectionComponent: React.FC = () => {
                       colSpan={7}
                       className="px-6 py-6 text-center text-sm text-gray-500"
                     >
-                      No deliveries scheduled for this date.
+                      {tr("No deliveries scheduled for this date.")}
                     </td>
                   </tr>
                 )}
@@ -1123,7 +1124,7 @@ const EggCollectionComponent: React.FC = () => {
                         {new Date(delivery.deliveryDate).toLocaleDateString()}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                        Hen: {delivery.totalHenEggs} | Duck:{' '}
+                        {tr("Hen:")} {delivery.totalHenEggs} {tr("| Duck:")}{' '}
                         {delivery.totalDuckEggs}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-green-600">
@@ -1152,7 +1153,7 @@ const EggCollectionComponent: React.FC = () => {
                               : 'bg-gray-100 text-gray-800'
                           }`}
                         >
-                          {delivery.paid ? 'Paid' : 'Unpaid'}
+                          {delivery.paid ? tr("Paid") : tr("Unpaid")}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
@@ -1161,20 +1162,20 @@ const EggCollectionComponent: React.FC = () => {
                             onClick={() => handleMarkDelivered(delivery)}
                             className="text-green-600 hover:text-green-900"
                           >
-                            Mark Delivered
+                            {tr("Mark Delivered")}
                           </button>
                         )}
                         <button
                           onClick={() => openDeliveryModal(delivery)}
                           className="text-indigo-600 hover:text-indigo-900"
                         >
-                          Edit
+                          {tr("Edit")}
                         </button>
                         <button
                           onClick={() => handleDeliveryDelete(delivery.id)}
                           className="text-red-600 hover:text-red-900"
                         >
-                          Delete
+                          {tr("Delete")}
                         </button>
                       </td>
                     </tr>
@@ -1194,28 +1195,28 @@ const EggCollectionComponent: React.FC = () => {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Farm
+                    {tr("Farm")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Route & Collector
+                    {tr("Route & Collector")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Hen Eggs
+                    {tr("Hen Eggs")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Duck Eggs
+                    {tr("Duck Eggs")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Total Value
+                    {tr("Total Value")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Quality
+                    {tr("Quality")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Status
+                    {tr("Status")}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
+                    {tr("Actions")}
                   </th>
                 </tr>
               </thead>
@@ -1250,7 +1251,7 @@ const EggCollectionComponent: React.FC = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-900">
-                          {route?.name || 'Direct'}
+                          {route?.name || tr("Direct")}
                         </div>
                         <div className="text-sm text-gray-500">
                           {collector?.firstName} {collector?.lastName}
@@ -1259,17 +1260,17 @@ const EggCollectionComponent: React.FC = () => {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-900">
                           <div className="grid grid-cols-2 gap-1 text-xs">
-                            <span>S: {collection.henEggs.small}</span>
-                            <span>M: {collection.henEggs.medium}</span>
-                            <span>L: {collection.henEggs.large}</span>
-                            <span>XL: {collection.henEggs.extraLarge}</span>
+                            <span>{tr("S:")} {collection.henEggs.small}</span>
+                            <span>{tr("M:")} {collection.henEggs.medium}</span>
+                            <span>{tr("L:")} {collection.henEggs.large}</span>
+                            <span>{tr("XL:")} {collection.henEggs.extraLarge}</span>
                           </div>
                           <div className="font-medium mt-1">
-                            Total: {collection.totalHenEggs}
+                            {tr("Total:")} {collection.totalHenEggs}
                           </div>
                           {collection.henEggs.damaged > 0 && (
                             <div className="text-red-500 text-xs">
-                              Damaged: {collection.henEggs.damaged}
+                              {tr("Damaged:")} {collection.henEggs.damaged}
                             </div>
                           )}
                         </div>
@@ -1277,17 +1278,17 @@ const EggCollectionComponent: React.FC = () => {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-900">
                           <div className="grid grid-cols-2 gap-1 text-xs">
-                            <span>S: {collection.duckEggs.small}</span>
-                            <span>M: {collection.duckEggs.medium}</span>
-                            <span>L: {collection.duckEggs.large}</span>
+                            <span>{tr("S:")} {collection.duckEggs.small}</span>
+                            <span>{tr("M:")} {collection.duckEggs.medium}</span>
+                            <span>{tr("L:")} {collection.duckEggs.large}</span>
                             <span></span>
                           </div>
                           <div className="font-medium mt-1">
-                            Total: {collection.totalDuckEggs}
+                            {tr("Total:")} {collection.totalDuckEggs}
                           </div>
                           {collection.duckEggs.damaged > 0 && (
                             <div className="text-red-500 text-xs">
-                              Damaged: {collection.duckEggs.damaged}
+                              {tr("Damaged:")} {collection.duckEggs.damaged}
                             </div>
                           )}
                         </div>
@@ -1298,19 +1299,19 @@ const EggCollectionComponent: React.FC = () => {
                           MMK
                         </div>
                         <div className="text-xs text-gray-500">
-                          H:{' '}
+                          {tr("H:")}{' '}
                           {Math.round(collection.henEggPrice).toLocaleString()}
-                          MMK/dz | D:{' '}
+                          {tr("MMK/dz | D:")}{' '}
                           {Math.round(collection.duckEggPrice).toLocaleString()}
-                          MMK/dz
+                          {tr("MMK/dz")}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-900">
                           {collection.qualityNotes ? (
-                            <span className="text-green-600">✓ Notes</span>
+                            <span className="text-green-600">{tr("✓ Notes")}</span>
                           ) : (
-                            <span className="text-gray-400">No notes</span>
+                            <span className="text-gray-400">{tr("No notes")}</span>
                           )}
                         </div>
                       </td>
@@ -1322,7 +1323,7 @@ const EggCollectionComponent: React.FC = () => {
                               : 'bg-yellow-100 text-yellow-800'
                           }`}
                         >
-                          {collection.paid ? 'Paid' : 'Unpaid'}
+                          {collection.paid ? tr("Paid") : tr("Unpaid")}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
@@ -1330,15 +1331,15 @@ const EggCollectionComponent: React.FC = () => {
                           <button
                             onClick={() => handleMarkPaid(collection)}
                             className="text-green-600 hover:text-green-900"
-                            title="Mark as Paid"
+                            title={tr("Mark as Paid")}
                           >
-                            Mark Paid
+                            {tr("Mark Paid")}
                           </button>
                         )}
                         <button
                           onClick={() => openModal(collection)}
                           className="text-indigo-600 hover:text-indigo-900"
-                          title="View/Edit Collection"
+                          title={tr("View/Edit Collection")}
                         >
                           <EyeIcon className="h-4 w-4" />
                         </button>
@@ -1360,8 +1361,8 @@ const EggCollectionComponent: React.FC = () => {
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-medium text-gray-900">
                   {editingCollection
-                    ? 'Edit Collection'
-                    : 'Record New Collection'}
+                    ? tr("Edit Collection")
+                    : tr("Record New Collection")}
                 </h3>
                 <button
                   onClick={closeModal}
@@ -1376,7 +1377,7 @@ const EggCollectionComponent: React.FC = () => {
                 <div className="grid grid-cols-3 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Farm *
+                      {tr("Farm *")}
                     </label>
                     <select
                       value={formData.farmerId}
@@ -1389,7 +1390,7 @@ const EggCollectionComponent: React.FC = () => {
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                       required
                     >
-                      <option value="">Select Farm</option>
+                      <option value="">{tr("Select Farm")}</option>
                       {farmers
                         .filter((f) => f.type === 'FARMER')
                         .map((farmer) => (
@@ -1401,7 +1402,7 @@ const EggCollectionComponent: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Route
+                      {tr("Route")}
                     </label>
                     <select
                       value={formData.routeId}
@@ -1413,7 +1414,7 @@ const EggCollectionComponent: React.FC = () => {
                       }
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                     >
-                      <option value="">Direct Collection</option>
+                      <option value="">{tr("Direct Collection")}</option>
                       {routes.map((route) => (
                         <option key={route.id} value={route.id}>
                           {route.name}
@@ -1423,7 +1424,7 @@ const EggCollectionComponent: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Collector *
+                      {tr("Collector *")}
                     </label>
                     <select
                       value={formData.staffId}
@@ -1436,7 +1437,7 @@ const EggCollectionComponent: React.FC = () => {
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                       required
                     >
-                      <option value="">Select Collector</option>
+                      <option value="">{tr("Select Collector")}</option>
                       {staff
                         .filter((s) => s.department === 'COLLECTION')
                         .map((member) => (
@@ -1451,15 +1452,15 @@ const EggCollectionComponent: React.FC = () => {
                 {/* Hen Eggs */}
                 <div className="border border-gray-200 rounded-lg p-4">
                   <h4 className="font-medium text-gray-900 mb-3 flex items-center">
-                    🐔 Hen Eggs Collection
+                    {tr("🐔 Hen Eggs Collection")}
                     <span className="ml-2 text-sm font-normal text-gray-600">
-                      (Price: {formData.henEggPrice.toLocaleString()} MMK/dozen)
+                      {tr("(Price:")} {formData.henEggPrice.toLocaleString()} {tr("MMK/dozen)")}
                     </span>
                   </h4>
                   <div className="grid grid-cols-5 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Small
+                        {tr("Small")}
                       </label>
                       <input
                         type="number"
@@ -1478,7 +1479,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Medium
+                        {tr("Medium")}
                       </label>
                       <input
                         type="number"
@@ -1497,7 +1498,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Large
+                        {tr("Large")}
                       </label>
                       <input
                         type="number"
@@ -1516,7 +1517,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Extra Large
+                        {tr("Extra Large")}
                       </label>
                       <input
                         type="number"
@@ -1535,7 +1536,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-red-700">
-                        Damaged
+                        {tr("Damaged")}
                       </label>
                       <input
                         type="number"
@@ -1558,16 +1559,16 @@ const EggCollectionComponent: React.FC = () => {
                 {/* Duck Eggs */}
                 <div className="border border-gray-200 rounded-lg p-4">
                   <h4 className="font-medium text-gray-900 mb-3 flex items-center">
-                    🦆 Duck Eggs Collection
+                    {tr("🦆 Duck Eggs Collection")}
                     <span className="ml-2 text-sm font-normal text-gray-600">
-                      (Price: {formData.duckEggPrice.toLocaleString()}{' '}
-                      MMK/dozen)
+                      {tr("(Price:")} {formData.duckEggPrice.toLocaleString()}{' '}
+                      {tr("MMK/dozen)")}
                     </span>
                   </h4>
                   <div className="grid grid-cols-4 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Small
+                        {tr("Small")}
                       </label>
                       <input
                         type="number"
@@ -1586,7 +1587,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Medium
+                        {tr("Medium")}
                       </label>
                       <input
                         type="number"
@@ -1605,7 +1606,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Large
+                        {tr("Large")}
                       </label>
                       <input
                         type="number"
@@ -1624,7 +1625,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-red-700">
-                        Damaged
+                        {tr("Damaged")}
                       </label>
                       <input
                         type="number"
@@ -1648,7 +1649,7 @@ const EggCollectionComponent: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Hen Egg Price (per dozen, MMK)
+                      {tr("Hen Egg Price (per dozen, MMK)")}
                     </label>
                     <input
                       type="number"
@@ -1666,7 +1667,7 @@ const EggCollectionComponent: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Duck Egg Price (per dozen, MMK)
+                      {tr("Duck Egg Price (per dozen, MMK)")}
                     </label>
                     <input
                       type="number"
@@ -1687,7 +1688,7 @@ const EggCollectionComponent: React.FC = () => {
                 {/* Quality Notes */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Quality Notes
+                    {tr("Quality Notes")}
                   </label>
                   <textarea
                     value={formData.qualityNotes}
@@ -1698,7 +1699,7 @@ const EggCollectionComponent: React.FC = () => {
                       }))
                     }
                     rows={3}
-                    placeholder="Notes about egg quality, condition, or any issues..."
+                    placeholder={tr("Notes about egg quality, condition, or any issues...")}
                     className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
@@ -1706,31 +1707,31 @@ const EggCollectionComponent: React.FC = () => {
                 {/* Summary */}
                 <div className="bg-gray-50 rounded-lg p-4">
                   <h4 className="font-medium text-gray-900 mb-2">
-                    Collection Summary
+                    {tr("Collection Summary")}
                   </h4>
                   <div className="grid grid-cols-3 gap-4 text-sm">
                     <div>
-                      <span className="text-gray-600">Hen Eggs:</span>
+                      <span className="text-gray-600">{tr("Hen Eggs:")}</span>
                       <div className="font-medium">
-                        {calculateTotals().totalHenEggs} eggs (
-                        {calculateTotals().henDozens} dozen)
+                        {calculateTotals().totalHenEggs} {tr("eggs (")}
+                        {calculateTotals().henDozens} {tr("dozen)")}
                       </div>
                       <div className="text-green-600">
                         {calculateTotals().henValue.toLocaleString()} MMK
                       </div>
                     </div>
                     <div>
-                      <span className="text-gray-600">Duck Eggs:</span>
+                      <span className="text-gray-600">{tr("Duck Eggs:")}</span>
                       <div className="font-medium">
-                        {calculateTotals().totalDuckEggs} eggs (
-                        {calculateTotals().duckDozens} dozen)
+                        {calculateTotals().totalDuckEggs} {tr("eggs (")}
+                        {calculateTotals().duckDozens} {tr("dozen)")}
                       </div>
                       <div className="text-green-600">
                         {calculateTotals().duckValue.toLocaleString()} MMK
                       </div>
                     </div>
                     <div>
-                      <span className="text-gray-600">Total Value:</span>
+                      <span className="text-gray-600">{tr("Total Value:")}</span>
                       <div className="text-lg font-bold text-green-600">
                         {calculateTotals().totalValue.toLocaleString()} MMK
                       </div>
@@ -1744,15 +1745,15 @@ const EggCollectionComponent: React.FC = () => {
                     onClick={closeModal}
                     className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
                   >
-                    Cancel
+                    {tr("Cancel")}
                   </button>
                   <button
                     type="submit"
                     className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                   >
                     {editingCollection
-                      ? 'Update Collection'
-                      : 'Record Collection'}
+                      ? tr("Update Collection")
+                      : tr("Record Collection")}
                   </button>
                 </div>
               </form>
@@ -1768,7 +1769,7 @@ const EggCollectionComponent: React.FC = () => {
             <div className="mt-3">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-medium text-gray-900">
-                  {editingDelivery ? 'Edit Delivery' : 'Schedule Delivery'}
+                  {editingDelivery ? tr("Edit Delivery") : tr("Schedule Delivery")}
                 </h3>
                 <button
                   onClick={closeDeliveryModal}
@@ -1782,7 +1783,7 @@ const EggCollectionComponent: React.FC = () => {
                 <div className="grid grid-cols-3 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Wholesale Customer *
+                      {tr("Wholesale Customer *")}
                     </label>
                     <select
                       value={deliveryForm.customerId}
@@ -1795,7 +1796,7 @@ const EggCollectionComponent: React.FC = () => {
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                       required
                     >
-                      <option value="">Select Customer</option>
+                      <option value="">{tr("Select Customer")}</option>
                       {wholesaleCustomers.map((customer) => (
                         <option key={customer.id} value={customer.id}>
                           {customer.businessName || customer.contactPerson}
@@ -1805,7 +1806,7 @@ const EggCollectionComponent: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Delivery Date *
+                      {tr("Delivery Date *")}
                     </label>
                     <input
                       type="date"
@@ -1822,7 +1823,7 @@ const EggCollectionComponent: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Status
+                      {tr("Status")}
                     </label>
                     <select
                       value={deliveryForm.status}
@@ -1834,10 +1835,10 @@ const EggCollectionComponent: React.FC = () => {
                       }
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                     >
-                      <option value="SCHEDULED">Scheduled</option>
-                      <option value="IN_TRANSIT">In Transit</option>
-                      <option value="DELIVERED">Delivered</option>
-                      <option value="CANCELLED">Cancelled</option>
+                      <option value="SCHEDULED">{tr("Scheduled")}</option>
+                      <option value="IN_TRANSIT">{tr("In Transit")}</option>
+                      <option value="DELIVERED">{tr("Delivered")}</option>
+                      <option value="CANCELLED">{tr("Cancelled")}</option>
                     </select>
                   </div>
                 </div>
@@ -1845,7 +1846,7 @@ const EggCollectionComponent: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Assigned Staff
+                      {tr("Assigned Staff")}
                     </label>
                     <select
                       value={deliveryForm.staffId}
@@ -1857,7 +1858,7 @@ const EggCollectionComponent: React.FC = () => {
                       }
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                     >
-                      <option value="">Unassigned</option>
+                      <option value="">{tr("Unassigned")}</option>
                       {staff.map((member) => (
                         <option key={member.id} value={member.id}>
                           {member.firstName} {member.lastName}
@@ -1878,7 +1879,7 @@ const EggCollectionComponent: React.FC = () => {
                         }
                         className="h-4 w-4 text-blue-600"
                       />
-                      <span className="text-sm text-gray-700">Paid</span>
+                      <span className="text-sm text-gray-700">{tr("Paid")}</span>
                     </label>
                     <select
                       value={deliveryForm.paymentMethod}
@@ -1888,13 +1889,13 @@ const EggCollectionComponent: React.FC = () => {
                           paymentMethod: e.target.value as PaymentMethod,
                         }))
                       }
-                      className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
+                      className="border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                     >
-                      <option value="CASH">Cash</option>
-                      <option value="CREDIT">Credit</option>
-                      <option value="BANK_TRANSFER">Bank Transfer</option>
-                      <option value="CHECK">Check</option>
-                      <option value="DIGITAL">Digital</option>
+                      <option value="CASH">{tr("Cash")}</option>
+                      <option value="CREDIT">{tr("Credit")}</option>
+                      <option value="BANK_TRANSFER">{tr("Bank Transfer")}</option>
+                      <option value="CHECK">{tr("Check")}</option>
+                      <option value="DIGITAL">{tr("Digital")}</option>
                     </select>
                   </div>
                 </div>
@@ -1902,16 +1903,16 @@ const EggCollectionComponent: React.FC = () => {
                 {/* Hen Eggs */}
                 <div className="border border-gray-200 rounded-lg p-4">
                   <h4 className="font-medium text-gray-900 mb-3 flex items-center">
-                    🐔 Hen Eggs Delivery
+                    {tr("🐔 Hen Eggs Delivery")}
                     <span className="ml-2 text-sm font-normal text-gray-600">
-                      (Price: {deliveryForm.henEggPrice.toLocaleString()}{' '}
-                      MMK/dozen)
+                      {tr("(Price:")} {deliveryForm.henEggPrice.toLocaleString()}{' '}
+                      {tr("MMK/dozen)")}
                     </span>
                   </h4>
                   <div className="grid grid-cols-4 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Small
+                        {tr("Small")}
                       </label>
                       <input
                         type="number"
@@ -1930,7 +1931,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Medium
+                        {tr("Medium")}
                       </label>
                       <input
                         type="number"
@@ -1949,7 +1950,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Large
+                        {tr("Large")}
                       </label>
                       <input
                         type="number"
@@ -1968,7 +1969,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Extra Large
+                        {tr("Extra Large")}
                       </label>
                       <input
                         type="number"
@@ -1991,16 +1992,16 @@ const EggCollectionComponent: React.FC = () => {
                 {/* Duck Eggs */}
                 <div className="border border-gray-200 rounded-lg p-4">
                   <h4 className="font-medium text-gray-900 mb-3 flex items-center">
-                    🦆 Duck Eggs Delivery
+                    {tr("🦆 Duck Eggs Delivery")}
                     <span className="ml-2 text-sm font-normal text-gray-600">
-                      (Price: {deliveryForm.duckEggPrice.toLocaleString()}{' '}
-                      MMK/dozen)
+                      {tr("(Price:")} {deliveryForm.duckEggPrice.toLocaleString()}{' '}
+                      {tr("MMK/dozen)")}
                     </span>
                   </h4>
                   <div className="grid grid-cols-3 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Small
+                        {tr("Small")}
                       </label>
                       <input
                         type="number"
@@ -2019,7 +2020,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Medium
+                        {tr("Medium")}
                       </label>
                       <input
                         type="number"
@@ -2038,7 +2039,7 @@ const EggCollectionComponent: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700">
-                        Large
+                        {tr("Large")}
                       </label>
                       <input
                         type="number"
@@ -2062,7 +2063,7 @@ const EggCollectionComponent: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Hen Egg Price (per dozen, MMK)
+                      {tr("Hen Egg Price (per dozen, MMK)")}
                     </label>
                     <input
                       type="number"
@@ -2080,7 +2081,7 @@ const EggCollectionComponent: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Duck Egg Price (per dozen, MMK)
+                      {tr("Duck Egg Price (per dozen, MMK)")}
                     </label>
                     <input
                       type="number"
@@ -2100,7 +2101,7 @@ const EggCollectionComponent: React.FC = () => {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Notes
+                    {tr("Notes")}
                   </label>
                   <textarea
                     value={deliveryForm.notes}
@@ -2117,14 +2118,14 @@ const EggCollectionComponent: React.FC = () => {
 
                 <div className="bg-gray-50 rounded-lg p-4">
                   <h4 className="font-medium text-gray-900 mb-2">
-                    Delivery Summary
+                    {tr("Delivery Summary")}
                   </h4>
                   <div className="grid grid-cols-3 gap-4 text-sm">
                     <div>
-                      <span className="text-gray-600">Hen Eggs:</span>
+                      <span className="text-gray-600">{tr("Hen Eggs:")}</span>
                       <div className="font-medium">
-                        {calculateDeliveryTotals().totalHenEggs} eggs (
-                        {calculateDeliveryTotals().henDozens} dozen)
+                        {calculateDeliveryTotals().totalHenEggs} {tr("eggs (")}
+                        {calculateDeliveryTotals().henDozens} {tr("dozen)")}
                       </div>
                       <div className="text-green-600">
                         {calculateDeliveryTotals().henValue.toLocaleString()}{' '}
@@ -2132,10 +2133,10 @@ const EggCollectionComponent: React.FC = () => {
                       </div>
                     </div>
                     <div>
-                      <span className="text-gray-600">Duck Eggs:</span>
+                      <span className="text-gray-600">{tr("Duck Eggs:")}</span>
                       <div className="font-medium">
-                        {calculateDeliveryTotals().totalDuckEggs} eggs (
-                        {calculateDeliveryTotals().duckDozens} dozen)
+                        {calculateDeliveryTotals().totalDuckEggs} {tr("eggs (")}
+                        {calculateDeliveryTotals().duckDozens} {tr("dozen)")}
                       </div>
                       <div className="text-green-600">
                         {calculateDeliveryTotals().duckValue.toLocaleString()}{' '}
@@ -2143,7 +2144,7 @@ const EggCollectionComponent: React.FC = () => {
                       </div>
                     </div>
                     <div>
-                      <span className="text-gray-600">Total Value:</span>
+                      <span className="text-gray-600">{tr("Total Value:")}</span>
                       <div className="text-lg font-bold text-green-600">
                         {calculateDeliveryTotals().totalValue.toLocaleString()}{' '}
                         MMK
@@ -2158,13 +2159,13 @@ const EggCollectionComponent: React.FC = () => {
                     onClick={closeDeliveryModal}
                     className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
                   >
-                    Cancel
+                    {tr("Cancel")}
                   </button>
                   <button
                     type="submit"
                     className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
                   >
-                    {editingDelivery ? 'Update Delivery' : 'Create Delivery'}
+                    {editingDelivery ? tr("Update Delivery") : tr("Create Delivery")}
                   </button>
                 </div>
               </form>
@@ -2180,7 +2181,7 @@ const EggCollectionComponent: React.FC = () => {
             <div className="mt-3">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-medium text-gray-900">
-                  {editingRoute ? 'Edit Route' : 'Add New Route'}
+                  {editingRoute ? tr("Edit Route") : tr("Add New Route")}
                 </h3>
                 <button
                   onClick={closeRouteModal}
@@ -2194,7 +2195,7 @@ const EggCollectionComponent: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Route Name *
+                      {tr("Route Name *")}
                     </label>
                     <input
                       type="text"
@@ -2211,7 +2212,7 @@ const EggCollectionComponent: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Schedule *
+                      {tr("Schedule *")}
                     </label>
                     <select
                       value={routeForm.schedule}
@@ -2225,17 +2226,17 @@ const EggCollectionComponent: React.FC = () => {
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                       required
                     >
-                      <option value="DAILY">Daily</option>
-                      <option value="ALTERNATE">Alternate</option>
-                      <option value="WEEKLY">Weekly</option>
-                      <option value="CUSTOM">Custom</option>
+                      <option value="DAILY">{tr("Daily")}</option>
+                      <option value="ALTERNATE">{tr("Alternate")}</option>
+                      <option value="WEEKLY">{tr("Weekly")}</option>
+                      <option value="CUSTOM">{tr("Custom")}</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Description
+                    {tr("Description")}
                   </label>
                   <textarea
                     value={routeForm.description}
@@ -2253,7 +2254,7 @@ const EggCollectionComponent: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Estimated Time (minutes)
+                      {tr("Estimated Time (minutes)")}
                     </label>
                     <input
                       type="number"
@@ -2270,7 +2271,7 @@ const EggCollectionComponent: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Estimated Distance (km)
+                      {tr("Estimated Distance (km)")}
                     </label>
                     <input
                       type="number"
@@ -2291,7 +2292,7 @@ const EggCollectionComponent: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Collector
+                      {tr("Collector")}
                     </label>
                     <select
                       value={routeForm.staffId}
@@ -2303,7 +2304,7 @@ const EggCollectionComponent: React.FC = () => {
                       }
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                     >
-                      <option value="">Unassigned</option>
+                      <option value="">{tr("Unassigned")}</option>
                       {staff
                         .filter((s) => s.department === 'COLLECTION')
                         .map((member) => (
@@ -2326,19 +2327,19 @@ const EggCollectionComponent: React.FC = () => {
                         }
                         className="h-4 w-4 text-blue-600"
                       />
-                      <span className="text-sm text-gray-700">Active</span>
+                      <span className="text-sm text-gray-700">{tr("Active")}</span>
                     </label>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Assign Farms
+                    {tr("Assign Farms")}
                   </label>
                   <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-md p-3 space-y-2">
                     {farmers.length === 0 && (
                       <p className="text-sm text-gray-500">
-                        No farmers available.
+                        {tr("No farmers available.")}
                       </p>
                     )}
                     {farmers.map((farmer) => (
@@ -2376,7 +2377,7 @@ const EggCollectionComponent: React.FC = () => {
                     onClick={closeRouteModal}
                     className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
                   >
-                    Cancel
+                    {tr("Cancel")}
                   </button>
                   <button
                     type="submit"
@@ -2384,10 +2385,10 @@ const EggCollectionComponent: React.FC = () => {
                     className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
                   >
                     {routeSaving
-                      ? 'Saving...'
+                      ? tr("Saving...")
                       : editingRoute
-                        ? 'Update Route'
-                        : 'Create Route'}
+                        ? tr("Update Route")
+                        : tr("Create Route")}
                   </button>
                 </div>
               </form>

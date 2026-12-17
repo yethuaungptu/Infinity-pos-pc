@@ -17,13 +17,16 @@ import { TransactionService } from './services/transactionService';
 import { StaffService } from './services/staffService';
 import { AuthService } from './services/authService';
 import { PaymentRecordService } from './services/paymentService';
+import { ExpenseService } from './services/expenseService';
+import { PdfService } from './services/pdfService';
 import { PurchaseService } from './services/purchaseService';
 import { EggCollectionService } from './services/eggCollectionService';
 import { FinancialService } from './services/financialService';
 import { EggInventoryService } from './services/eggInventoryService.js';
 import { SyncService } from './services/syncService.js';
-import { LicenseService } from './services/licenseService.js';
+import { LicenseService, getMachineCode } from './services/licenseService.js';
 import { SalesService } from './services/salesService';
+import { SetupService } from './services/setupService';
 import { PrintService } from './services/printService';
 import { BackupService } from './services/backupService';
 import { AppSettingsService, audit } from './services/appSettingsService';
@@ -100,6 +103,19 @@ handle('auth:login', 'public', (data) => AuthService.login(data));
 handle('auth:logout', 'public', () => AuthService.logout());
 handle('auth:check', 'public', () => AuthService.checkAuth());
 handle('auth:changePassword', 'auth', (data) => AuthService.changePassword(data));
+handle('auth:resetWithCode', 'public', (data) => AuthService.resetWithCode(data));
+
+// --- First-run setup (refuses to run once any staff account exists) ---
+handle('setup:status', 'public', () => SetupService.getStatus());
+handle('setup:testCloud', 'public', (data) => SetupService.testCloud(data));
+handle('setup:createShop', 'public', (data) => SetupService.createShop(data));
+handle('setup:chooseFile', 'public', () => SetupService.chooseSetupFile());
+handle('setup:unlockFile', 'public', (pin: string) => SetupService.unlockSetupFile(pin));
+handle('setup:joinShop', 'public', async (data) => {
+  const result = await SetupService.joinShop(data);
+  notifyDataChanged();
+  return result;
+});
 
 // --- Dashboard / sales ---
 handle('db:getTodaySalesSummary', 'auth', () => SalesService.getDashboardStats());
@@ -118,6 +134,9 @@ handle('print:receipt', 'auth', (data) =>
   PrintService.printReceipt(data?.id ?? data, { reprint: !!data?.reprint }),
 );
 handle('print:dailyReport', 'reports', (report) => PrintService.printDailyReport(report));
+handle('print:voucherPdf', 'auth', (id) => PrintService.saveVoucherPdf(id, mainWindow));
+handle('print:voucherPreview', 'auth', (header) => PrintService.voucherPreview(header));
+handle('print:testVoucher', 'settings', () => PrintService.testVoucher());
 handle('print:test', 'settings', () => PrintService.testPrint());
 handle('print:getPrinters', 'settings', () => PrintService.getPrinters());
 
@@ -215,6 +234,17 @@ handle('db:updateEggDelivery', 'eggs', (data) => EggInventoryService.updateEggDe
 handle('db:deleteEggDelivery', 'eggs', (id) => EggInventoryService.deleteEggDelivery(id));
 
 // --- Financial ---
+// --- PDF export (any logged-in user: a report holds only what their screen shows) ---
+handle('pdf:save', 'auth', (report, staff) => PdfService.save(report, staff, mainWindow));
+handle('pdf:openLast', 'auth', () => PdfService.openLast());
+
+// --- Expenses ---
+handle('expenses:list', 'expenses', (filter) => ExpenseService.list(filter));
+handle('expenses:summary', 'expenses', (filter) => ExpenseService.summary(filter));
+handle('expenses:create', 'expenses', (data, staff) => ExpenseService.create(data, staff));
+handle('expenses:update', 'expenses', (data, staff) => ExpenseService.update(data, staff));
+handle('expenses:void', 'expenses', (data, staff) => ExpenseService.void(data, staff));
+
 handle('db:getFinancialDashboardData', 'financial', (data) =>
   FinancialService.getFinancialDashboardData(data.period, data.date),
 );
@@ -264,12 +294,15 @@ handle('backup:restore', 'settings', (_d, staff) => BackupService.restoreWithDia
 handle('backup:list', 'settings', () => BackupService.listBackups());
 
 // --- License (available before login) ---
-handle('license:status', 'public', async () => {
-  await LicenseService.ensureDefaultAdmin();
-  return LicenseService.getLicenseStatus();
-});
+handle('license:status', 'public', () => LicenseService.getLicenseStatus());
 handle('license:activate', 'public', (key: string) => LicenseService.activate(key));
-handle('license:restore', 'public', () => LicenseService.restoreFromCloud());
+// Shop license: the shop's computers (Settings > License & Computers).
+handle('license:devices', 'settings', () => LicenseService.listDevices());
+handle('license:setDeviceRemoved', 'settings', (data) =>
+  LicenseService.setDeviceRemoved(data.id, !!data.removed),
+);
+// Device ID only (no database access), so the login screen can always show it.
+handle('license:machineCode', 'public', () => getMachineCode());
 
 // ---------------------------
 // Error handling & Debugging
@@ -375,6 +408,8 @@ app
   .whenReady()
   .then(() => {
     createWindow();
+    // After each sync, refresh this computer's place in the shop license.
+    SyncService.onSynced(() => LicenseService.checkSeat());
     SyncService.onStatusChange((status) => {
       mainWindow?.webContents.send('sync:statusChanged', status);
     });

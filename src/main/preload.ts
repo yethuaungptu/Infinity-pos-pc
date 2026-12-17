@@ -128,7 +128,25 @@ contextBridge.exposeInMainWorld('api', {
   clearSyncLogs: () => ipcRenderer.invoke('db:clearSyncLogs'),
   getLicenseStatus: () => ipcRenderer.invoke('license:status'),
   activateLicense: (key: string) => ipcRenderer.invoke('license:activate', key),
-  restoreFromCloud: () => ipcRenderer.invoke('license:restore'),
+  resetPasswordWithCode: (data: {
+    code: string;
+    username: string;
+    newPassword: string;
+  }) => ipcRenderer.invoke('auth:resetWithCode', data),
+
+  // First-run setup
+  getSetupStatus: () => ipcRenderer.invoke('setup:status'),
+  setupTestCloud: (data: { uri: string; dbName?: string }) =>
+    ipcRenderer.invoke('setup:testCloud', data),
+  setupCreateShop: (data: any) => ipcRenderer.invoke('setup:createShop', data),
+  setupChooseFile: () => ipcRenderer.invoke('setup:chooseFile'),
+  setupUnlockFile: (pin: string) => ipcRenderer.invoke('setup:unlockFile', pin),
+  getShopDevices: () => ipcRenderer.invoke('license:devices'),
+  setShopDeviceRemoved: (id: string, removed: boolean) =>
+    ipcRenderer.invoke('license:setDeviceRemoved', { id, removed }),
+  setupJoinShop: (data: { uri?: string; dbName?: string; fromFile?: boolean }) =>
+    ipcRenderer.invoke('setup:joinShop', data),
+  getMachineCode: () => ipcRenderer.invoke('license:machineCode'),
 
   // Auth
   changePassword: (data: { currentPassword: string; newPassword: string }) =>
@@ -142,6 +160,19 @@ contextBridge.exposeInMainWorld('api', {
     reason?: string;
   }) => ipcRenderer.invoke('sales:refund', data),
   getDailyReport: (date?: string) => ipcRenderer.invoke('sales:dailyReport', date),
+  // A5 voucher
+  saveVoucherPdf: (id: string) => ipcRenderer.invoke('print:voucherPdf', id),
+  getVoucherPreview: (header?: any) => ipcRenderer.invoke('print:voucherPreview', header),
+  testVoucher: () => ipcRenderer.invoke('print:testVoucher'),
+  // PDF export
+  savePdf: (report: any) => ipcRenderer.invoke('pdf:save', report),
+  openLastPdf: () => ipcRenderer.invoke('pdf:openLast'),
+  // Expenses
+  getExpenses: (filter?: any) => ipcRenderer.invoke('expenses:list', filter),
+  getExpenseSummary: (filter?: any) => ipcRenderer.invoke('expenses:summary', filter),
+  createExpense: (data: any) => ipcRenderer.invoke('expenses:create', data),
+  updateExpense: (data: any) => ipcRenderer.invoke('expenses:update', data),
+  voidExpense: (data: { id: string; reason: string }) => ipcRenderer.invoke('expenses:void', data),
   recordCustomerPayment: (data: any) =>
     ipcRenderer.invoke('db:recordCustomerPayment', data),
 

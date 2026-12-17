@@ -14,6 +14,7 @@ import {
   EyeIcon,
 } from '@heroicons/react/24/outline';
 import { Vendor, ProductType } from '../../types/core';
+import { tr } from '../../i18n';
 
 // declare global {
 //   interface Window {
@@ -142,12 +143,12 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
       closeModal();
       alert(
         editingVendor
-          ? 'Vendor updated successfully!'
-          : 'Vendor created successfully!',
+          ? tr("Vendor updated successfully!")
+          : tr("Vendor created successfully!"),
       );
     } catch (error) {
       console.error('Error saving vendor:', error);
-      alert('Failed to save vendor. Please try again.');
+      alert(tr("Failed to save vendor. Please try again."));
     }
   };
 
@@ -155,19 +156,19 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
     const vendor = vendors.find((v) => v.id === vendorId);
     if (vendor && vendor.creditBalance > 0) {
       alert(
-        'Cannot delete vendor with outstanding balance. Please clear the balance first.',
+        tr("Cannot delete vendor with outstanding balance. Please clear the balance first."),
       );
       return;
     }
 
-    if (window.confirm('Are you sure you want to delete this vendor?')) {
+    if (window.confirm(tr("Are you sure you want to delete this vendor?"))) {
       try {
         setVendors((prev) => prev.filter((v) => v.id !== vendorId));
         console.log('Deleted vendor:', vendorId);
-        alert('Vendor deleted successfully!');
+        alert(tr("Vendor deleted successfully!"));
       } catch (error) {
         console.error('Error deleting vendor:', error);
-        alert('Failed to delete vendor. Please try again.');
+        alert(tr("Failed to delete vendor. Please try again."));
       }
     }
   };
@@ -209,11 +210,11 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
       setPaymentAmount(0);
       fetchVendors();
       alert(
-        `Payment of ${paymentAmount.toLocaleString()} MMK processed successfully!`,
+        tr("Payment of {0} MMK processed successfully!", { 0: paymentAmount.toLocaleString() }),
       );
     } catch (error) {
       console.error('Error processing payment:', error);
-      alert('Failed to process payment. Please try again.');
+      alert(tr("Failed to process payment. Please try again."));
     }
   };
 
@@ -274,16 +275,16 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
-              Vendor Management
+              {tr("Vendor Management")}
             </h1>
-            <p className="text-gray-600">Manage suppliers and payment terms</p>
+            <p className="text-gray-600">{tr("Manage suppliers and payment terms")}</p>
           </div>
           <button
             onClick={() => openModal()}
             className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 flex items-center"
           >
             <PlusIcon className="w-5 h-5 mr-2" />
-            Add Vendor
+            {tr("Add Vendor")}
           </button>
         </div>
 
@@ -296,7 +297,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                 <h3 className="text-2xl font-bold text-gray-900">
                   {vendors.length}
                 </h3>
-                <p className="text-gray-600">Total Vendors</p>
+                <p className="text-gray-600">{tr("Total Vendors")}</p>
               </div>
             </div>
           </div>
@@ -307,7 +308,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                 <h3 className="text-2xl font-bold text-green-600">
                   {totalCreditLimit.toLocaleString()} MMK
                 </h3>
-                <p className="text-gray-600">Total Credit Limit</p>
+                <p className="text-gray-600">{tr("Total Credit Limit")}</p>
               </div>
             </div>
           </div>
@@ -318,7 +319,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                 <h3 className="text-2xl font-bold text-red-600">
                   {totalOutstanding.toLocaleString()} MMK
                 </h3>
-                <p className="text-gray-600">Outstanding Balance</p>
+                <p className="text-gray-600">{tr("Outstanding Balance")}</p>
               </div>
             </div>
           </div>
@@ -329,7 +330,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                 <h3 className="text-2xl font-bold text-purple-600">
                   {averagePaymentRate.toFixed(1)}%
                 </h3>
-                <p className="text-gray-600">Avg On-Time Payment</p>
+                <p className="text-gray-600">{tr("Avg On-Time Payment")}</p>
               </div>
             </div>
           </div>
@@ -341,7 +342,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
             <MagnifyingGlassIcon className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
             <input
               type="text"
-              placeholder="Search vendors..."
+              placeholder={tr("Search vendors...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -352,21 +353,21 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
             onChange={(e) => setProductTypeFilter(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            <option value="all">All Product Types</option>
-            <option value="FEED">Feed</option>
-            <option value="MEDICINE">Medicine</option>
-            <option value="EQUIPMENT">Equipment</option>
-            <option value="SUPPLIES">Supplies</option>
+            <option value="all">{tr("All Product Types")}</option>
+            <option value="FEED">{tr("Feed")}</option>
+            <option value="MEDICINE">{tr("Medicine")}</option>
+            <option value="EQUIPMENT">{tr("Equipment")}</option>
+            <option value="SUPPLIES">{tr("Supplies")}</option>
           </select>
           <select
             value={creditStatusFilter}
             onChange={(e) => setCreditStatusFilter(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            <option value="all">All Credit Status</option>
-            <option value="low">Low Usage (&lt;30%)</option>
-            <option value="medium">Medium Usage (30-70%)</option>
-            <option value="high">High Usage (&gt;70%)</option>
+            <option value="all">{tr("All Credit Status")}</option>
+            <option value="low">{tr("Low Usage (<30%)")}</option>
+            <option value="medium">{tr("Medium Usage (30-70%)")}</option>
+            <option value="high">{tr("High Usage (>70%)")}</option>
           </select>
         </div>
       </div>
@@ -378,25 +379,25 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Company
+                  {tr("Company")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Contact
+                  {tr("Contact")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Products
+                  {tr("Products")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Credit Info
+                  {tr("Credit Info")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Payment Terms
+                  {tr("Payment Terms")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Performance
+                  {tr("Performance")}
                 </th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
+                  {tr("Actions")}
                 </th>
               </tr>
             </thead>
@@ -437,13 +438,13 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm">
                       <div className="flex justify-between">
-                        <span>Limit:</span>
+                        <span>{tr("Limit:")}</span>
                         <span className="font-medium">
                           {vendor.creditLimit.toLocaleString()} MMK
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Balance:</span>
+                        <span>{tr("Balance:")}</span>
                         <span
                           className={`font-medium ${getCreditStatusColor(vendor)}`}
                         >
@@ -470,23 +471,23 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    <div>{vendor.paymentTerms} days</div>
+                    <div>{vendor.paymentTerms} {tr("days")}</div>
                     {vendor.earlyPaymentDiscount && (
                       <div className="text-green-600">
-                        {vendor.earlyPaymentDiscount}% early discount
+                        {vendor.earlyPaymentDiscount}{tr("% early discount")}
                       </div>
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
                     <div className="text-gray-900">
-                      On-time: {vendor.onTimePaymentRate}%
+                      {tr("On-time:")} {vendor.onTimePaymentRate}%
                     </div>
                     <div className="text-gray-500">
-                      Total: {vendor.totalPurchases.toLocaleString()} MMK
+                      {tr("Total:")} {vendor.totalPurchases.toLocaleString()} MMK
                     </div>
                     <div className="text-gray-500">
-                      Last order:{' '}
-                      {vendor.lastOrder?.toLocaleDateString() || 'Never'}
+                      {tr("Last order:")}{' '}
+                      {vendor.lastOrder?.toLocaleDateString() || tr("Never")}
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -495,7 +496,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                         <button
                           onClick={() => openPaymentModal(vendor)}
                           className="text-green-600 hover:text-green-900"
-                          title="Make Payment"
+                          title={tr("Make Payment")}
                         >
                           <CurrencyDollarIcon className="h-4 w-4" />
                         </button>
@@ -503,7 +504,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                       <button
                         onClick={() => openModal(vendor)}
                         className="text-indigo-600 hover:text-indigo-900"
-                        title="Edit Vendor"
+                        title={tr("Edit Vendor")}
                       >
                         <PencilIcon className="h-4 w-4" />
                       </button>
@@ -536,7 +537,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
             <div className="mt-3">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-medium text-gray-900">
-                  {editingVendor ? 'Edit Vendor' : 'Add New Vendor'}
+                  {editingVendor ? tr("Edit Vendor") : tr("Add New Vendor")}
                 </h3>
                 <button
                   onClick={closeModal}
@@ -549,7 +550,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Company Name *
+                    {tr("Company Name *")}
                   </label>
                   <input
                     type="text"
@@ -568,7 +569,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Contact Person *
+                      {tr("Contact Person *")}
                     </label>
                     <input
                       type="text"
@@ -585,7 +586,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Email
+                      {tr("Email")}
                     </label>
                     <input
                       type="email"
@@ -604,7 +605,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Phone
+                      {tr("Phone")}
                     </label>
                     <input
                       type="tel"
@@ -620,7 +621,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Credit Limit *
+                      {tr("Credit Limit *")}
                     </label>
                     <input
                       type="number"
@@ -640,7 +641,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Payment Terms (Days) *
+                      {tr("Payment Terms (Days) *")}
                     </label>
                     <select
                       value={formData.paymentTerms || 30}
@@ -653,16 +654,16 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                       className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                       required
                     >
-                      <option value={15}>15 days</option>
-                      <option value={30}>30 days</option>
-                      <option value={45}>45 days</option>
-                      <option value={60}>60 days</option>
-                      <option value={90}>90 days</option>
+                      <option value={15}>{tr("15 days")}</option>
+                      <option value={30}>{tr("30 days")}</option>
+                      <option value={45}>{tr("45 days")}</option>
+                      <option value={60}>{tr("60 days")}</option>
+                      <option value={90}>{tr("90 days")}</option>
                     </select>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Credit Balance
+                      {tr("Credit Balance")}
                     </label>
                     <input
                       type="number"
@@ -680,7 +681,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Product Types *
+                    {tr("Product Types *")}
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     {(
@@ -729,7 +730,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                     htmlFor="active"
                     className="ml-2 block text-sm text-gray-900"
                   >
-                    Vendor is active
+                    {tr("Vendor is active")}
                   </label>
                 </div>
 
@@ -739,13 +740,13 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                     onClick={closeModal}
                     className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
                   >
-                    Cancel
+                    {tr("Cancel")}
                   </button>
                   <button
                     type="submit"
                     className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                   >
-                    {editingVendor ? 'Update Vendor' : 'Create Vendor'}
+                    {editingVendor ? tr("Update Vendor") : tr("Create Vendor")}
                   </button>
                 </div>
               </form>
@@ -761,7 +762,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
             <div className="mt-3">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-medium text-gray-900">
-                  Make Payment - {selectedVendorForPayment.companyName}
+                  {tr("Make Payment -")} {selectedVendorForPayment.companyName}
                 </h3>
                 <button
                   onClick={() => setShowPaymentModal(false)}
@@ -774,22 +775,22 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
               <div className="space-y-4">
                 <div className="bg-gray-50 p-4 rounded-lg">
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-gray-600">Outstanding Balance:</span>
+                    <span className="text-gray-600">{tr("Outstanding Balance:")}</span>
                     <span className="text-lg font-bold text-red-600">
                       {selectedVendorForPayment.creditBalance.toLocaleString()}{' '}
                       MMK
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Payment Terms:</span>
+                    <span className="text-gray-600">{tr("Payment Terms:")}</span>
                     <span className="font-medium">
-                      {selectedVendorForPayment.paymentTerms} days
+                      {selectedVendorForPayment.paymentTerms} {tr("days")}
                     </span>
                   </div>
                   {selectedVendorForPayment.earlyPaymentDiscount && (
                     <div className="flex justify-between items-center">
                       <span className="text-gray-600">
-                        Early Payment Discount:
+                        {tr("Early Payment Discount:")}
                       </span>
                       <span className="font-medium text-green-600">
                         {selectedVendorForPayment.earlyPaymentDiscount}%
@@ -799,7 +800,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Payment Method *
+                    {tr("Payment Method *")}
                   </label>
                   <select
                     value={paymentMethod}
@@ -807,15 +808,15 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                     required
                   >
-                    <option value="CASH">Cash</option>
-                    <option value="BANK_TRANSFER">Bank Transfer</option>
-                    <option value="CHECK">Check</option>
-                    <option value="DIGITAL">Digital Payment</option>
+                    <option value="CASH">{tr("Cash")}</option>
+                    <option value="BANK_TRANSFER">{tr("Bank Transfer")}</option>
+                    <option value="CHECK">{tr("Check")}</option>
+                    <option value="DIGITAL">{tr("Digital Payment")}</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Payment Amount
+                    {tr("Payment Amount")}
                   </label>
                   <input
                     type="number"
@@ -867,7 +868,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                       }
                       className="px-2 py-1 text-xs bg-gray-200 text-gray-700 rounded"
                     >
-                      Full
+                      {tr("Full")}
                     </button>
                   </div>
                 </div>
@@ -879,17 +880,16 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                         <CheckCircleIcon className="h-5 w-5 text-green-600 mr-2" />
                         <div>
                           <div className="text-green-800 font-medium">
-                            Early Payment Discount Available!
+                            {tr("Early Payment Discount Available!")}
                           </div>
                           <div className="text-green-600 text-sm">
-                            Save{' '}
+                            {tr("Save")}{' '}
                             {Math.round(
                               (paymentAmount *
                                 selectedVendorForPayment.earlyPaymentDiscount) /
                                 100,
                             ).toLocaleString()}{' '}
-                            MMK
-                            ({selectedVendorForPayment.earlyPaymentDiscount}%)
+                            {tr("MMK (")}{selectedVendorForPayment.earlyPaymentDiscount}%)
                           </div>
                         </div>
                       </div>
@@ -901,7 +901,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                     onClick={() => setShowPaymentModal(false)}
                     className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
                   >
-                    Cancel
+                    {tr("Cancel")}
                   </button>
                   <button
                     onClick={handlePayment}
@@ -911,7 +911,7 @@ const VendorManagement: React.FC<VendorManagementProps> = ({
                     }
                     className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Process Payment
+                    {tr("Process Payment")}
                   </button>
                 </div>
               </div>

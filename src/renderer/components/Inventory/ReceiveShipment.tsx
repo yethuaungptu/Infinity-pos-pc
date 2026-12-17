@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CheckCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
 import { Transaction } from '../../types/core';
+import { tr } from '../../i18n';
 
 interface ReceiveItem {
   id: string;
@@ -105,7 +106,7 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
     const itemsToReceive = items.filter((item) => item.quantityToReceive > 0);
 
     if (itemsToReceive.length === 0) {
-      alert('Please enter quantities to receive');
+      alert(tr("Please enter quantities to receive"));
       return;
     }
 
@@ -178,18 +179,18 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
         }
       }
 
-      alert('Shipment received successfully! Product stock has been updated.');
+      alert(tr("Shipment received successfully! Product stock has been updated."));
       onBack();
     } catch (error) {
       console.error('Error receiving shipment:', error);
-      alert('Failed to receive shipment. Please try again.');
+      alert(tr("Failed to receive shipment. Please try again."));
     }
   };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="text-gray-600 animate-pulse">Loading...</div>
+        <div className="text-gray-600 animate-pulse">{tr("Loading...")}</div>
       </div>
     );
   }
@@ -197,7 +198,7 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
   if (!order) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="text-red-600">Order not found</div>
+        <div className="text-red-600">{tr("Order not found")}</div>
       </div>
     );
   }
@@ -218,17 +219,17 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
           <div className="flex items-center justify-between mb-4">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">
-                Receive Shipment
+                {tr("Receive Shipment")}
               </h1>
               <p className="text-gray-600">
-                Order #{order.orderNumber} from {order.vendor.companyName}
+                {tr("Order #{0} from {1}", { 0: order.orderNumber, 1: order.vendor.companyName })}
               </p>
             </div>
             <button
               onClick={onBack}
               className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              ← Back
+              {tr("← Back")}
             </button>
           </div>
 
@@ -237,11 +238,10 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
               <CheckCircleIcon className="h-5 w-5 text-blue-600 mt-0.5 mr-3" />
               <div>
                 <p className="text-sm text-blue-900 font-medium">
-                  Update inventory quantities as items arrive
+                  {tr("Update inventory quantities as items arrive")}
                 </p>
                 <p className="text-sm text-blue-700 mt-1">
-                  Enter the quantity received for each item. Product stock will
-                  be automatically updated.
+                  {tr("Enter the quantity received for each item. Product stock will be automatically updated.")}
                 </p>
               </div>
             </div>
@@ -254,7 +254,7 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
               <div className="flex items-center space-x-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Received Date
+                    {tr("Received Date")}
                   </label>
                   <input
                     type="date"
@@ -266,7 +266,7 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
                 </div>
                 <div className="pt-6">
                   <span className="text-sm text-gray-600">
-                    Receiving {totalToReceive} items
+                    {tr("Receiving")} {totalToReceive} {tr("items")}
                   </span>
                 </div>
               </div>
@@ -276,14 +276,14 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
                   onClick={setAllToMax}
                   className="px-3 py-2 bg-green-100 text-green-700 rounded-md hover:bg-green-200 text-sm"
                 >
-                  Receive All
+                  {tr("Receive All")}
                 </button>
                 <button
                   type="button"
                   onClick={clearAll}
                   className="px-3 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 text-sm"
                 >
-                  Clear All
+                  {tr("Clear All")}
                 </button>
               </div>
             </div>
@@ -294,28 +294,28 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                    Product
+                    {tr("Product")}
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                     SKU
                   </th>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                    Current Stock
+                    {tr("Current Stock")}
                   </th>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                    Ordered
+                    {tr("Ordered")}
                   </th>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                    Already Received
+                    {tr("Already Received")}
                   </th>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                    Receive Now
+                    {tr("Receive Now")}
                   </th>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                    New Stock
+                    {tr("New Stock")}
                   </th>
                   <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                    Status
+                    {tr("Status")}
                   </th>
                 </tr>
               </thead>
@@ -373,7 +373,7 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
                           className="w-24 border border-gray-300 rounded px-2 py-1 text-center text-sm focus:ring-2 focus:ring-blue-500"
                         />
                         <div className="text-xs text-gray-500 mt-1">
-                          max: {remaining}
+                          {tr("max:")} {remaining}
                         </div>
                       </td>
                       <td className="px-6 py-4 text-center">
@@ -392,19 +392,19 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
                         {willBeComplete ? (
                           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                             <CheckCircleIcon className="w-3 h-3 mr-1" />
-                            Complete
+                            {tr("Complete")}
                           </span>
                         ) : item.quantityToReceive > 0 ? (
                           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                            Partial
+                            {tr("Partial")}
                           </span>
                         ) : item.quantityReceived > 0 ? (
                           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
-                            Pending
+                            {tr("Pending")}
                           </span>
                         ) : (
                           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                            Not Started
+                            {tr("Not Started")}
                           </span>
                         )}
                       </td>
@@ -417,14 +417,14 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
 
           <div className="bg-white rounded-lg shadow p-4 mb-6">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Receiving Notes (Optional)
+              {tr("Receiving Notes (Optional)")}
             </label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
               className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
-              placeholder="Condition of items, any damages, delivery notes, etc..."
+              placeholder={tr("Condition of items, any damages, delivery notes, etc...")}
             />
           </div>
 
@@ -432,31 +432,31 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  Shipment Summary
+                  {tr("Shipment Summary")}
                 </h3>
                 <div className="space-y-1 text-sm">
                   <p className="text-gray-600">
-                    Receiving{' '}
+                    {tr("Receiving")}{' '}
                     <span className="font-semibold text-gray-900">
                       {totalToReceive}
                     </span>{' '}
-                    items
+                    {tr("items")}
                   </p>
                   <p className="text-gray-600">
                     {allItemsFullyReceived ? (
                       <span className="text-green-600 font-medium">
-                        ✓ All items will be fully received
+                        {tr("✓ All items will be fully received")}
                       </span>
                     ) : (
                       <span className="text-orange-600 font-medium">
-                        ⚠ Partial shipment
+                        {tr("⚠ Partial shipment")}
                       </span>
                     )}
                   </p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-sm text-gray-600 mb-2">Order Status</p>
+                <p className="text-sm text-gray-600 mb-2">{tr("Order Status")}</p>
                 <p className="text-lg font-bold text-blue-600">
                   {allItemsFullyReceived ? 'RECEIVED' : 'PARTIAL_RECEIVED'}
                 </p>
@@ -470,14 +470,14 @@ const ReceiveShipment: React.FC<ReceiveShipmentProps> = ({
               onClick={() => window.history.back()}
               className="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium"
             >
-              Cancel
+              {tr("Cancel")}
             </button>
             <button
               type="submit"
               disabled={totalToReceive === 0}
               className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-medium"
             >
-              Confirm Receipt ({totalToReceive} items)
+              {tr("Confirm Receipt (")}{totalToReceive} {tr("items)")}
             </button>
           </div>
         </form>

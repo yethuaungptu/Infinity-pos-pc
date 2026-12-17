@@ -8,6 +8,7 @@ export type Permission =
   | 'customers'
   | 'eggs'
   | 'financial'
+  | 'expenses' // record and view expenses; managers can edit/void any
   | 'reports'
   | 'staff'
   | 'settings'; // settings, market prices, backup/restore, sync logs
@@ -20,6 +21,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'customers',
     'eggs',
     'financial',
+    'expenses',
     'reports',
     'staff',
     'settings',
@@ -31,6 +33,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'customers',
     'eggs',
     'financial',
+    'expenses',
     'reports',
     'staff',
     'settings',
@@ -42,6 +45,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'customers',
     'eggs',
     'financial',
+    'expenses',
     'reports',
   ],
   CASHIER: ['pos', 'customers', 'reports'],
@@ -72,6 +76,7 @@ export const TAB_PERMISSIONS: Record<string, Permission> = {
   vendorDetail: 'inventory',
   eggs: 'eggs',
   financial: 'financial',
+  expenses: 'expenses',
   reports: 'reports',
   staff: 'staff',
   settings: 'settings',

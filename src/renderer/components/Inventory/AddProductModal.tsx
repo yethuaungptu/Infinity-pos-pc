@@ -1,5 +1,6 @@
 import React from 'react';
 import { Product } from '../../types/core';
+import { tr } from '../../i18n';
 
 interface AddProductModalProps {
   showModal: boolean;
@@ -29,7 +30,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
       <div className="relative top-10 mx-auto p-5 border w-3/4 shadow-lg rounded-md bg-white mb-10">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-medium text-gray-900">
-            {editingProduct ? 'Edit Product' : 'Add New Product'}
+            {editingProduct ? tr("Edit Product") : tr("Add New Product")}
           </h3>
           <button
             onClick={onClose}
@@ -61,7 +62,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
               onClick={generateSKU}
               className="mt-6 px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300"
             >
-              Generate
+              {tr("Generate")}
             </button>
           </div>
 
@@ -69,7 +70,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Name
+                {tr("Name")}
               </label>
               <input
                 type="text"
@@ -83,7 +84,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Type
+                {tr("Type")}
               </label>
               <select
                 value={formData.type || ''}
@@ -93,20 +94,20 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
                 className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
                 required
               >
-                <option value="">Select type</option>
-                <option value="FEED">Feed</option>
-                <option value="MEDICINE">Medicine</option>
-                <option value="EQUIPMENT">Equipment</option>
-                <option value="EGGS">Eggs</option>
-                <option value="SUPPLIES">Supplies</option>
-                <option value="OTHER">Other</option>
+                <option value="">{tr("Select type")}</option>
+                <option value="FEED">{tr("Feed")}</option>
+                <option value="MEDICINE">{tr("Medicine")}</option>
+                <option value="EQUIPMENT">{tr("Equipment")}</option>
+                <option value="EGGS">{tr("Eggs")}</option>
+                <option value="SUPPLIES">{tr("Supplies")}</option>
+                <option value="OTHER">{tr("Other")}</option>
               </select>
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700">
-              Description
+              {tr("Description")}
             </label>
             <textarea
               value={formData.description || ''}
@@ -122,7 +123,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Cost Price
+                {tr("Cost Price")}
               </label>
               <input
                 type="number"
@@ -140,7 +141,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Selling Price
+                {tr("Selling Price")}
               </label>
               <input
                 type="number"
@@ -158,7 +159,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Wholesale Price
+                {tr("Wholesale Price")}
               </label>
               <input
                 type="number"
@@ -179,7 +180,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Stock
+                {tr("Stock")}
               </label>
               <input
                 type="number"
@@ -196,7 +197,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Unit
+                {tr("Unit")}
               </label>
               <select
                 value={formData.unit || ''}
@@ -206,16 +207,16 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
                 className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
                 required
               >
-                <option value="">Select unit</option>
-                <option value="kg">Kg</option>
-                <option value="bags">Bags</option>
-                <option value="pieces">Pieces</option>
-                <option value="dozens">Dozens</option>
+                <option value="">{tr("Select unit")}</option>
+                <option value="kg">{tr("Kg")}</option>
+                <option value="bags">{tr("Bags")}</option>
+                <option value="pieces">{tr("Pieces")}</option>
+                <option value="dozens">{tr("Dozens")}</option>
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Minimum Stock
+                {tr("Minimum Stock")}
               </label>
               <input
                 type="number"
@@ -235,7 +236,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Expiry Date
+                {tr("Expiry Date")}
               </label>
               <input
                 type="date"
@@ -257,7 +258,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Batch No
+                {tr("Batch No")}
               </label>
               <input
                 type="text"
@@ -270,7 +271,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">
-                Manufacturer
+                {tr("Manufacturer")}
               </label>
               <input
                 type="text"
@@ -286,11 +287,11 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
           {/* Medicine-specific */}
           {formData.type === 'MEDICINE' && (
             <div className="space-y-2 border p-3 rounded-md">
-              <h4 className="font-medium">Medicine Details</h4>
+              <h4 className="font-medium">{tr("Medicine Details")}</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Active Ingredient
+                    {tr("Active Ingredient")}
                   </label>
                   <input
                     type="text"
@@ -306,7 +307,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Dosage
+                    {tr("Dosage")}
                   </label>
                   <input
                     type="text"
@@ -332,7 +333,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
                   className="h-4 w-4 text-blue-600 border-gray-300 rounded"
                 />
                 <label htmlFor="prescription" className="ml-2 text-sm">
-                  Requires Prescription
+                  {tr("Requires Prescription")}
                 </label>
               </div>
             </div>
@@ -341,11 +342,11 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
           {/* Feed-specific */}
           {formData.type === 'FEED' && (
             <div className="space-y-2 border p-3 rounded-md">
-              <h4 className="font-medium">Feed Details</h4>
+              <h4 className="font-medium">{tr("Feed Details")}</h4>
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Animal Type
+                    {tr("Animal Type")}
                   </label>
                   <select
                     value={formData.animalType || ''}
@@ -354,15 +355,18 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
                     }
                     className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
                   >
-                    <option value="">Select Animal Type</option>
-                    <option value="poultry">Poultry</option>
-                    <option value="cattle">Cattle</option>
-                    <option value="dairy">Dairy</option>
+                    <option value="">{tr("Select Animal Type")}</option>
+                    <option value="poultry">{tr("Poultry")}</option>
+                    <option value="cattle">{tr("Cattle")}</option>
+                    <option value="dairy">{tr("Dairy")}</option>
+                    <option value="pig">{tr("Pig")}</option>
+                    <option value="goat">{tr("Goat & Sheep")}</option>
+                    <option value="fish">{tr("Fish")}</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Feed Type
+                    {tr("Feed Type")}
                   </label>
                   <select
                     value={formData.feedType || ''}
@@ -371,15 +375,15 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
                     }
                     className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
                   >
-                    <option value="">Select Feed Type</option>
-                    <option value="starter">Starter</option>
-                    <option value="grower">Grower</option>
-                    <option value="layer">Layer</option>
+                    <option value="">{tr("Select Feed Type")}</option>
+                    <option value="starter">{tr("Starter")}</option>
+                    <option value="grower">{tr("Grower")}</option>
+                    <option value="layer">{tr("Layer")}</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
-                    Nutrition Info
+                    {tr("Nutrition Info")}
                   </label>
                   <input
                     type="text"
@@ -400,7 +404,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
           {/* Vendor */}
           <div>
             <label className="block text-sm font-medium text-gray-700">
-              Primary Vendor
+              {tr("Primary Vendor")}
             </label>
             <select
               value={formData.primaryVendorId || ''}
@@ -410,7 +414,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
               className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
               required
             >
-              <option value="">Select Primary Vendor</option>
+              <option value="">{tr("Select Primary Vendor")}</option>
               {vendors.map((vendor) => (
                 <option key={vendor.id} value={vendor.id}>
                   {vendor.companyName}
@@ -430,7 +434,7 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
               className="h-4 w-4 text-blue-600 border-gray-300 rounded"
             />
             <label htmlFor="active" className="ml-2 text-sm">
-              Product is active
+              {tr("Product is active")}
             </label>
           </div>
 
@@ -441,13 +445,13 @@ const AddProductModal: React.FC<AddProductModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
             >
-              Cancel
+              {tr("Cancel")}
             </button>
             <button
               type="submit"
               className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
             >
-              {editingProduct ? 'Update Product' : 'Create Product'}
+              {editingProduct ? tr("Update Product") : tr("Create Product")}
             </button>
           </div>
         </form>

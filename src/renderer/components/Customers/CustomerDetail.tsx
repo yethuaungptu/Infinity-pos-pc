@@ -25,6 +25,7 @@ import { errorMessage } from '../../utils/errors';
 //   notes?: string;
 // }
 import { Transaction, PaymentRecord } from '../../types/core';
+import { tr } from '../../i18n';
 
 interface Customer {
   farmerPayableBalance?: number;
@@ -136,12 +137,12 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
   const handleReceivePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (paymentAmount <= 0) {
-      alert('Payment amount must be greater than 0');
+      alert(tr("Payment amount must be greater than 0"));
       return;
     }
 
     if (paymentAmount > customer!.creditBalance) {
-      alert('Payment amount cannot exceed credit balance');
+      alert(tr("Payment amount cannot exceed credit balance"));
       return;
     }
 
@@ -160,10 +161,10 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
       setPaymentNotes('');
       setShowPaymentModal(false);
 
-      alert('Payment received successfully!');
+      alert(tr("Payment received successfully!"));
     } catch (error) {
       console.error('Error processing payment:', error);
-      alert(errorMessage(error, 'Failed to process payment. Please try again.'));
+      alert(errorMessage(error, tr("Failed to process payment. Please try again.")));
     }
   };
 
@@ -171,7 +172,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
     e.preventDefault();
 
     if (paymentAmount <= 0) {
-      alert('Payment amount must be greater than 0');
+      alert(tr("Payment amount must be greater than 0"));
       return;
     }
 
@@ -192,10 +193,10 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
       setPaymentNotes('');
       setShowPayFarmerModal(false);
 
-      alert('Farmer payment processed successfully!');
+      alert(tr("Farmer payment processed successfully!"));
     } catch (error) {
       console.error('Error processing farmer payment:', error);
-      alert(errorMessage(error, 'Failed to process payment. Please try again.'));
+      alert(errorMessage(error, tr("Failed to process payment. Please try again.")));
     }
   };
 
@@ -203,7 +204,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
     e.preventDefault();
 
     if (debitAmount <= 0) {
-      alert('Debit amount must be greater than 0');
+      alert(tr("Debit amount must be greater than 0"));
       return;
     }
 
@@ -224,11 +225,11 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
       setPaymentNotes('');
       setShowDebitFarmerModal(false);
 
-      alert('Farmer payment processed successfully!');
+      alert(tr("Farmer payment processed successfully!"));
       // window.location.reload();
     } catch (error) {
       console.error('Error processing farmer payment:', error);
-      alert(errorMessage(error, 'Failed to process payment. Please try again.'));
+      alert(errorMessage(error, tr("Failed to process payment. Please try again.")));
     }
   };
 
@@ -236,7 +237,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-gray-600 animate-pulse">
-          Loading customer details...
+          {tr("Loading customer details...")}
         </div>
       </div>
     );
@@ -245,7 +246,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
   if (!customer) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="text-red-600">Customer not found</div>
+        <div className="text-red-600">{tr("Customer not found")}</div>
       </div>
     );
   }
@@ -350,7 +351,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
           className="flex items-center text-gray-600 hover:text-gray-900 mb-4"
         >
           <ArrowLeftIcon className="w-5 h-5 mr-2" />
-          Back to Customers
+          {tr("Back to Customers")}
         </button>
 
         <div className="bg-white rounded-lg shadow p-6">
@@ -378,7 +379,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                         : 'bg-red-100 text-red-800'
                     }`}
                   >
-                    {customer.active ? 'Active' : 'Inactive'}
+                    {customer.active ? tr("Active") : tr("Inactive")}
                   </span>
                   <span className="px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
                     {customer.type}
@@ -399,7 +400,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-yellow-700 flex items-center"
                 >
                   <CurrencyDollarIcon className="w-5 h-5 mr-2" />
-                  Debit Farmer
+                  {tr("Debit Farmer")}
                 </button>
               )}
               {customer.type === 'FARMER' && (
@@ -408,7 +409,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 flex items-center"
                 >
                   <CurrencyDollarIcon className="w-5 h-5 mr-2" />
-                  Pay Farmer
+                  {tr("Pay Farmer")}
                 </button>
               )}
 
@@ -418,12 +419,12 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center"
                 >
                   <CreditCardIcon className="w-5 h-5 mr-2" />
-                  Receive Payment
+                  {tr("Receive Payment")}
                 </button>
               )}
 
               <div className="text-right">
-                <div className="text-sm text-gray-600 mb-1">Customer Since</div>
+                <div className="text-sm text-gray-600 mb-1">{tr("Customer Since")}</div>
                 <div className="text-lg font-semibold text-gray-900">
                   {new Date(customer.createdAt).toLocaleDateString()}
                 </div>
@@ -437,7 +438,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
               <div className="flex items-center">
                 <PhoneIcon className="w-5 h-5 text-gray-400 mr-2" />
                 <div>
-                  <div className="text-xs text-gray-600">Phone</div>
+                  <div className="text-xs text-gray-600">{tr("Phone")}</div>
                   <div className="text-sm font-medium">{customer.phone}</div>
                 </div>
               </div>
@@ -446,7 +447,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
               <div className="flex items-center">
                 <EnvelopeIcon className="w-5 h-5 text-gray-400 mr-2" />
                 <div>
-                  <div className="text-xs text-gray-600">Email</div>
+                  <div className="text-xs text-gray-600">{tr("Email")}</div>
                   <div className="text-sm font-medium">{customer.email}</div>
                 </div>
               </div>
@@ -455,7 +456,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
               <div className="flex items-center">
                 <MapPinIcon className="w-5 h-5 text-gray-400 mr-2" />
                 <div>
-                  <div className="text-xs text-gray-600">Address</div>
+                  <div className="text-xs text-gray-600">{tr("Address")}</div>
                   <div className="text-sm font-medium">{customer.address}</div>
                 </div>
               </div>
@@ -469,7 +470,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
         <div className="bg-white p-4 rounded-lg shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Total Purchases</p>
+              <p className="text-sm text-gray-600">{tr("Total Purchases")}</p>
               <p className="text-2xl font-bold text-gray-900">
                 {stats.totalSpent.toLocaleString()} MMK
               </p>
@@ -481,12 +482,12 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
         <div className="bg-white p-4 rounded-lg shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Credit Balance</p>
+              <p className="text-sm text-gray-600">{tr("Credit Balance")}</p>
               <p className="text-2xl font-bold text-orange-600">
                 {customer.creditBalance} MMK
               </p>
               <p className="text-xs text-gray-500">
-                Limit: {customer.creditLimit}
+                {tr("Limit:")} {customer.creditLimit}
               </p>
             </div>
             <CreditCardIcon className="w-8 h-8 text-orange-600" />
@@ -496,12 +497,12 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
         <div className="bg-white p-4 rounded-lg shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Transactions</p>
+              <p className="text-sm text-gray-600">{tr("Transactions")}</p>
               <p className="text-2xl font-bold text-gray-900">
                 {stats.totalTransactions}
               </p>
               <p className="text-xs text-gray-500">
-                Avg: {stats.avgTransaction.toFixed(0)} MMK
+                {tr("Avg:")} {stats.avgTransaction.toFixed(0)} MMK
               </p>
             </div>
             <DocumentTextIcon className="w-8 h-8 text-purple-600" />
@@ -511,7 +512,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
         <div className="bg-white p-4 rounded-lg shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Loyalty Points</p>
+              <p className="text-sm text-gray-600">{tr("Loyalty Points")}</p>
               <p className="text-2xl font-bold text-yellow-600">
                 {customer.loyaltyPoints}
               </p>
@@ -524,11 +525,11 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
           <div className="bg-white p-4 rounded-lg shadow">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Farmer Payable</p>
+                <p className="text-sm text-gray-600">{tr("Farmer Payable")}</p>
                 <p className="text-2xl font-bold text-green-600">
                   {(customer.farmerPayableBalance || 0).toLocaleString()} MMK
                 </p>
-                <p className="text-xs text-gray-500">Owner owes farmer</p>
+                <p className="text-xs text-gray-500">{tr("Owner owes farmer")}</p>
               </div>
               <CurrencyDollarIcon className="w-8 h-8 text-green-600" />
             </div>
@@ -548,7 +549,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >
-              Overview
+              {tr("Overview")}
             </button>
             <button
               onClick={() => setActiveTab('transactions')}
@@ -558,7 +559,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >
-              Transactions
+              {tr("Transactions")}
             </button>
             {customer.type === 'FARMER' && (
               <button
@@ -569,7 +570,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
-                Egg Production
+                {tr("Egg Production")}
               </button>
             )}
             <button
@@ -580,7 +581,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >
-              Payment Record
+              {tr("Payment Record")}
             </button>
           </nav>
         </div>
@@ -593,31 +594,31 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                 {/* Credit Information */}
                 <div>
                   <h3 className="text-lg font-semibold mb-4">
-                    Credit Information
+                    {tr("Credit Information")}
                   </h3>
                   <div className="space-y-3 bg-gray-50 p-4 rounded-lg">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Credit Limit:</span>
+                      <span className="text-gray-600">{tr("Credit Limit:")}</span>
                       <span className="font-medium">
                         {customer.creditLimit} MMK
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Current Balance:</span>
+                      <span className="text-gray-600">{tr("Current Balance:")}</span>
                       <span className="font-medium text-orange-600">
                         {customer.creditBalance} MMK
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Available Credit:</span>
+                      <span className="text-gray-600">{tr("Available Credit:")}</span>
                       <span className="font-medium text-green-600">
                         {customer.creditLimit - customer.creditBalance} MMK
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Payment Terms:</span>
+                      <span className="text-gray-600">{tr("Payment Terms:")}</span>
                       <span className="font-medium">
-                        {customer.paymentTerms} days
+                        {customer.paymentTerms} {tr("days")}
                       </span>
                     </div>
                   </div>
@@ -626,47 +627,47 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                 {/* Farmer Information */}
                 {customer.type === 'FARMER' && (
                   <div>
-                    <h3 className="text-lg font-semibold mb-4">Farm Details</h3>
+                    <h3 className="text-lg font-semibold mb-4">{tr("Farm Details")}</h3>
                     <div className="space-y-3 bg-gray-50 p-4 rounded-lg">
                       {customer.farmSize && (
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Farm Size:</span>
+                          <span className="text-gray-600">{tr("Farm Size:")}</span>
                           <span className="font-medium">
-                            {customer.farmSize} acres
+                            {customer.farmSize} {tr("acres")}
                           </span>
                         </div>
                       )}
                       {customer.animalTypes &&
                         customer.animalTypes.length > 0 && (
                           <div className="flex justify-between">
-                            <span className="text-gray-600">Animals:</span>
+                            <span className="text-gray-600">{tr("Animals:")}</span>
                             <span className="font-medium">
                               {customer.animalTypes.join(', ')}
                             </span>
                           </div>
                         )}
                       <div className="flex justify-between">
-                        <span className="text-gray-600">Hen Eggs/Day:</span>
+                        <span className="text-gray-600">{tr("Hen Eggs/Day:")}</span>
                         <span className="font-medium">
                           {customer.henEggsDailyProduction}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-600">Duck Eggs/Day:</span>
+                        <span className="text-gray-600">{tr("Duck Eggs/Day:")}</span>
                         <span className="font-medium">
                           {customer.duckEggsDailyProduction}
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-600">
-                          Collection Schedule:
+                          {tr("Collection Schedule:")}
                         </span>
                         <span className="font-medium">
                           {customer.collectionSchedule}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-600">Farmer Payable:</span>
+                        <span className="text-gray-600">{tr("Farmer Payable:")}</span>
                         <span className="font-medium text-green-600">
                           {(customer.farmerPayableBalance || 0).toLocaleString()}{' '}
                           MMK
@@ -679,12 +680,12 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
 
               {/* Recent Activity */}
               <div>
-                <h3 className="text-lg font-semibold mb-4">Recent Activity</h3>
+                <h3 className="text-lg font-semibold mb-4">{tr("Recent Activity")}</h3>
                 <div className="space-y-2">
                   {customer.lastPurchase && (
                     <div className="flex items-center text-sm">
                       <CalendarIcon className="w-4 h-4 text-gray-400 mr-2" />
-                      <span className="text-gray-600">Last Purchase:</span>
+                      <span className="text-gray-600">{tr("Last Purchase:")}</span>
                       <span className="ml-2 font-medium">
                         {new Date(customer.lastPurchase).toLocaleDateString()}
                       </span>
@@ -694,7 +695,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                     <div className="flex items-center text-sm">
                       <TruckIcon className="w-4 h-4 text-gray-400 mr-2" />
                       <span className="text-gray-600">
-                        Last Egg Collection:
+                        {tr("Last Egg Collection:")}
                       </span>
                       <span className="ml-2 font-medium">
                         {new Date(
@@ -718,13 +719,13 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                     onChange={(e) => setFilterType(e.target.value)}
                     className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="ALL">All Types</option>
-                    <option value="SALE">Sales</option>
-                    <option value="PURCHASE">Purchase</option>
-                    <option value="EGG_SALE">Egg Sale</option>
-                    <option value="EGG_COLLECTION">Egg Collections</option>
-                    <option value="REFUND">Refund</option>
-                    <option value="ADJUSTMENT">Adjustment</option>
+                    <option value="ALL">{tr("All Types")}</option>
+                    <option value="SALE">{tr("Sales")}</option>
+                    <option value="PURCHASE">{tr("Purchase")}</option>
+                    <option value="EGG_SALE">{tr("Egg Sale")}</option>
+                    <option value="EGG_COLLECTION">{tr("Egg Collections")}</option>
+                    <option value="REFUND">{tr("Refund")}</option>
+                    <option value="ADJUSTMENT">{tr("Adjustment")}</option>
                   </select>
 
                   <select
@@ -732,16 +733,15 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                     onChange={(e) => setDateRange(e.target.value as any)}
                     className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="7days">Last 7 Days</option>
-                    <option value="30days">Last 30 Days</option>
-                    <option value="90days">Last 90 Days</option>
-                    <option value="all">All Time</option>
+                    <option value="7days">{tr("Last 7 Days")}</option>
+                    <option value="30days">{tr("Last 30 Days")}</option>
+                    <option value="90days">{tr("Last 90 Days")}</option>
+                    <option value="all">{tr("All Time")}</option>
                   </select>
                 </div>
 
                 <div className="text-sm text-gray-600">
-                  Showing {filteredTransactions.length} of {transactions.length}{' '}
-                  transactions
+                  {tr("Showing {0} of {1} transactions", { 0: filteredTransactions.length, 1: transactions.length })}
                 </div>
               </div>
 
@@ -751,22 +751,22 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Date
+                        {tr("Date")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Type
+                        {tr("Type")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         ID
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Payment Method
+                        {tr("Payment Method")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Amount
+                        {tr("Amount")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Status
+                        {tr("Status")}
                       </th>
                     </tr>
                   </thead>
@@ -821,7 +821,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
 
                 {filteredTransactions.length === 0 && (
                   <div className="text-center py-12 text-gray-500">
-                    No transactions found
+                    {tr("No transactions found")}
                   </div>
                 )}
               </div>
@@ -833,24 +833,24 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
               <div className="grid grid-cols-3 gap-4">
                 <div className="bg-yellow-50 p-4 rounded-lg">
                   <p className="text-sm text-gray-600 mb-1">
-                    Daily Hen Production
+                    {tr("Daily Hen Production")}
                   </p>
                   <p className="text-3xl font-bold text-yellow-600">
                     {customer.henEggsDailyProduction}
                   </p>
-                  <p className="text-xs text-gray-500">eggs per day</p>
+                  <p className="text-xs text-gray-500">{tr("eggs per day")}</p>
                 </div>
                 <div className="bg-blue-50 p-4 rounded-lg">
                   <p className="text-sm text-gray-600 mb-1">
-                    Daily Duck Production
+                    {tr("Daily Duck Production")}
                   </p>
                   <p className="text-3xl font-bold text-blue-600">
                     {customer.duckEggsDailyProduction}
                   </p>
-                  <p className="text-xs text-gray-500">eggs per day</p>
+                  <p className="text-xs text-gray-500">{tr("eggs per day")}</p>
                 </div>
                 <div className="bg-green-50 p-4 rounded-lg">
-                  <p className="text-sm text-gray-600 mb-1">Total Egg Sales</p>
+                  <p className="text-sm text-gray-600 mb-1">{tr("Total Egg Sales")}</p>
                   <p className="text-3xl font-bold text-green-600">
                     {customer.totalEggSales.toLocaleString()}
                   </p>
@@ -859,11 +859,11 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
               </div>
 
               <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-semibold mb-2">Collection Schedule</h4>
+                <h4 className="font-semibold mb-2">{tr("Collection Schedule")}</h4>
                 <p className="text-gray-600">{customer.collectionSchedule}</p>
                 {customer.lastEggCollection && (
                   <p className="text-sm text-gray-500 mt-2">
-                    Last collection:{' '}
+                    {tr("Last collection:")}{' '}
                     {new Date(customer.lastEggCollection).toLocaleDateString()}
                   </p>
                 )}
@@ -880,10 +880,10 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                     onChange={(e) => setFilterRecordType(e.target.value)}
                     className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="ALL">All Types</option>
-                    <option value="DEBIT">Debit</option>
-                    <option value="CUSTOMER_PAYMENT">Customer Payment</option>
-                    <option value="EGG_PAYMENT">Egg Payment</option>
+                    <option value="ALL">{tr("All Types")}</option>
+                    <option value="DEBIT">{tr("Debit")}</option>
+                    <option value="CUSTOMER_PAYMENT">{tr("Customer Payment")}</option>
+                    <option value="EGG_PAYMENT">{tr("Egg Payment")}</option>
                   </select>
 
                   <select
@@ -891,16 +891,15 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                     onChange={(e) => setDateRangeRecord(e.target.value as any)}
                     className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="7days">Last 7 Days</option>
-                    <option value="30days">Last 30 Days</option>
-                    <option value="90days">Last 90 Days</option>
-                    <option value="all">All Time</option>
+                    <option value="7days">{tr("Last 7 Days")}</option>
+                    <option value="30days">{tr("Last 30 Days")}</option>
+                    <option value="90days">{tr("Last 90 Days")}</option>
+                    <option value="all">{tr("All Time")}</option>
                   </select>
                 </div>
 
                 <div className="text-sm text-gray-600">
-                  Showing {filteredPaymentRecord.length} of{' '}
-                  {paymentRecord.length} Record
+                  {tr("Showing {0} of {1} records", { 0: filteredPaymentRecord.length, 1: paymentRecord.length })}
                 </div>
               </div>
 
@@ -910,22 +909,22 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Date
+                        {tr("Date")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Type
+                        {tr("Type")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Payment Method
+                        {tr("Payment Method")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Amount
+                        {tr("Amount")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Staff
+                        {tr("Staff")}
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Note
+                        {tr("Note")}
                       </th>
                     </tr>
                   </thead>
@@ -974,7 +973,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
 
                 {filteredPaymentRecord.length === 0 && (
                   <div className="text-center py-12 text-gray-500">
-                    No Payment Record found
+                    {tr("No Payment Record found")}
                   </div>
                 )}
               </div>
@@ -987,7 +986,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
           <div className="relative top-20 mx-auto p-6 border w-[500px] shadow-lg rounded-md bg-white">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-medium text-gray-900">
-                Receive Payment
+                {tr("Receive Payment")}
               </h3>
               <button
                 onClick={() => setShowPaymentModal(false)}
@@ -1001,7 +1000,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
               <div className="bg-blue-50 p-4 rounded-lg">
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-sm text-gray-600">
-                    Current Credit Balance:
+                    {tr("Current Credit Balance:")}
                   </span>
                   <span className="text-xl font-bold text-blue-600">
                     {customer?.creditBalance.toLocaleString()} MMK
@@ -1011,7 +1010,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Payment Amount *
+                  {tr("Payment Amount *")}
                 </label>
                 <input
                   type="number"
@@ -1023,7 +1022,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   min="0"
                   step="0.01"
                   className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter amount"
+                  placeholder={tr("Enter amount")}
                   required
                 />
                 <div className="mt-1 flex space-x-2">
@@ -1059,14 +1058,14 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                     onClick={() => setPaymentAmount(customer!.creditBalance)}
                     className="text-xs bg-gray-100 px-2 py-1 rounded hover:bg-gray-200"
                   >
-                    Full
+                    {tr("Full")}
                   </button>
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Payment Method *
+                  {tr("Payment Method *")}
                 </label>
                 <select
                   value={paymentMethod}
@@ -1074,10 +1073,10 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   required
                 >
-                  <option value="CASH">Cash</option>
-                  <option value="BANK_TRANSFER">Bank Transfer</option>
-                  <option value="CHECK">Check</option>
-                  <option value="DIGITAL">Digital Payment</option>
+                  <option value="CASH">{tr("Cash")}</option>
+                  <option value="BANK_TRANSFER">{tr("Bank Transfer")}</option>
+                  <option value="CHECK">{tr("Check")}</option>
+                  <option value="DIGITAL">{tr("Digital Payment")}</option>
                 </select>
               </div>
 
@@ -1086,28 +1085,28 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                 paymentMethod === 'DIGITAL') && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Reference Number
+                    {tr("Reference Number")}
                   </label>
                   <input
                     type="text"
                     value={paymentReference}
                     onChange={(e) => setPaymentReference(e.target.value)}
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                    placeholder="Transaction/Check number"
+                    placeholder={tr("Transaction/Check number")}
                   />
                 </div>
               )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Notes
+                  {tr("Notes")}
                 </label>
                 <textarea
                   value={paymentNotes}
                   onChange={(e) => setPaymentNotes(e.target.value)}
                   rows={3}
                   className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                  placeholder="Additional notes..."
+                  placeholder={tr("Additional notes...")}
                 />
               </div>
 
@@ -1115,7 +1114,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                 <div className="bg-green-50 p-4 rounded-lg">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-600">
-                      Remaining Balance:
+                      {tr("Remaining Balance:")}
                     </span>
                     <span className="text-lg font-bold text-green-600">
                       {(
@@ -1133,13 +1132,13 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   onClick={() => setShowPaymentModal(false)}
                   className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
                 >
-                  Record Payment
+                  {tr("Record Payment")}
                 </button>
               </div>
             </form>
@@ -1153,7 +1152,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
           <div className="relative top-20 mx-auto p-6 border w-[500px] shadow-lg rounded-md bg-white">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-medium text-gray-900">
-                Pay Farmer for Eggs
+                {tr("Pay Farmer for Eggs")}
               </h3>
               <button
                 onClick={() => setShowPayFarmerModal(false)}
@@ -1166,14 +1165,14 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
             <form onSubmit={handlePayFarmer} className="space-y-4">
               <div className="bg-yellow-50 p-4 rounded-lg">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm text-gray-600">Farmer:</span>
+                  <span className="text-sm text-gray-600">{tr("Farmer:")}</span>
                   <span className="text-lg font-semibold text-gray-900">
                     {customer?.contactPerson}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-gray-600">
-                    Total Egg Sales:
+                    {tr("Total Egg Sales:")}
                   </span>
                   <span className="text-lg font-semibold text-yellow-600">
                     {customer?.totalEggSales?.toLocaleString()} MMK
@@ -1181,7 +1180,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                 </div>
                 <div className="flex justify-between items-center mt-2">
                   <span className="text-sm text-gray-600">
-                    Farmer Payable:
+                    {tr("Farmer Payable:")}
                   </span>
                   <span className="text-lg font-semibold text-green-600">
                     {(customer?.farmerPayableBalance || 0).toLocaleString()} MMK
@@ -1191,7 +1190,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Payment Amount *
+                  {tr("Payment Amount *")}
                 </label>
                 <input
                   type="number"
@@ -1202,14 +1201,14 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   min="0"
                   step="0.01"
                   className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter amount"
+                  placeholder={tr("Enter amount")}
                   required
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Payment Method *
+                  {tr("Payment Method *")}
                 </label>
                 <select
                   value={paymentMethod}
@@ -1217,10 +1216,10 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   required
                 >
-                  <option value="CASH">Cash</option>
-                  <option value="BANK_TRANSFER">Bank Transfer</option>
-                  <option value="CHECK">Check</option>
-                  <option value="DIGITAL">Digital Payment</option>
+                  <option value="CASH">{tr("Cash")}</option>
+                  <option value="BANK_TRANSFER">{tr("Bank Transfer")}</option>
+                  <option value="CHECK">{tr("Check")}</option>
+                  <option value="DIGITAL">{tr("Digital Payment")}</option>
                 </select>
               </div>
 
@@ -1229,28 +1228,28 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                 paymentMethod === 'DIGITAL') && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Reference Number
+                    {tr("Reference Number")}
                   </label>
                   <input
                     type="text"
                     value={paymentReference}
                     onChange={(e) => setPaymentReference(e.target.value)}
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                    placeholder="Transaction/Check number"
+                    placeholder={tr("Transaction/Check number")}
                   />
                 </div>
               )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Notes
+                  {tr("Notes")}
                 </label>
                 <textarea
                   value={paymentNotes}
                   onChange={(e) => setPaymentNotes(e.target.value)}
                   rows={3}
                   className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                  placeholder="Collection dates, quality notes, etc..."
+                  placeholder={tr("Collection dates, quality notes, etc...")}
                 />
               </div>
 
@@ -1260,13 +1259,13 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   onClick={() => false}
                   className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700"
                 >
-                  Process Payment
+                  {tr("Process Payment")}
                 </button>
               </div>
             </form>
@@ -1279,7 +1278,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
           <div className="relative top-20 mx-auto p-6 border w-[500px] shadow-lg rounded-md bg-white">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-medium text-gray-900">
-                Debit For Farmer
+                {tr("Debit For Farmer")}
               </h3>
               <button
                 onClick={() => setShowDebitFarmerModal(false)}
@@ -1309,7 +1308,7 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Debit Amount *
+                  {tr("Debit Amount *")}
                 </label>
                 <input
                   type="number"
@@ -1320,14 +1319,14 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   min="0"
                   step="0.01"
                   className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter amount"
+                  placeholder={tr("Enter amount")}
                   required
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Payment Method *
+                  {tr("Payment Method *")}
                 </label>
                 <select
                   value={paymentMethod}
@@ -1335,10 +1334,10 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   required
                 >
-                  <option value="CASH">Cash</option>
-                  <option value="BANK_TRANSFER">Bank Transfer</option>
-                  <option value="CHECK">Check</option>
-                  <option value="DIGITAL">Digital Payment</option>
+                  <option value="CASH">{tr("Cash")}</option>
+                  <option value="BANK_TRANSFER">{tr("Bank Transfer")}</option>
+                  <option value="CHECK">{tr("Check")}</option>
+                  <option value="DIGITAL">{tr("Digital Payment")}</option>
                 </select>
               </div>
 
@@ -1347,28 +1346,28 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                 paymentMethod === 'DIGITAL') && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Reference Number
+                    {tr("Reference Number")}
                   </label>
                   <input
                     type="text"
                     value={paymentReference}
                     onChange={(e) => setPaymentReference(e.target.value)}
                     className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                    placeholder="Transaction/Check number"
+                    placeholder={tr("Transaction/Check number")}
                   />
                 </div>
               )}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Notes
+                  {tr("Notes")}
                 </label>
                 <textarea
                   value={paymentNotes}
                   onChange={(e) => setPaymentNotes(e.target.value)}
                   rows={3}
                   className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
-                  placeholder="Collection dates, quality notes, etc..."
+                  placeholder={tr("Collection dates, quality notes, etc...")}
                 />
               </div>
 
@@ -1378,13 +1377,13 @@ const CustomerDetail: React.FC<CustomerDetailProps> = ({
                   onClick={() => setShowDebitFarmerModal(false)}
                   className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700"
                 >
-                  Process Payment
+                  {tr("Process Payment")}
                 </button>
               </div>
             </form>

@@ -1,6 +1,6 @@
 # Infinity POS
 
-Offline-first desktop point of sale for farm supply shops, built with Electron, React, Prisma and SQLite. It syncs to a MongoDB Atlas cloud database when one is reachable.
+Offline-first desktop point of sale for livestock farms and their supply shops (feed, medicine, equipment, egg collection), built with Electron, React, Prisma and SQLite. It syncs to a MongoDB Atlas cloud database when one is reachable.
 
 ## Features
 
@@ -67,9 +67,39 @@ Prisma 7 doesn't support MongoDB yet, so sync uses the official `mongodb` Node.j
 | CASHIER | POS, customers, reports |
 | COLLECTOR | Egg collection, customers |
 
-A new install creates `admin` / `admin123`, and the app asks for a new password at first login. Staff are deactivated, not deleted, so their sales history is kept.
+### First-time setup
 
-## Licensing (vendor only)
+A computer with no staff accounts shows a setup screen instead of the login page.
+
+The quickest way is **Open the shop setup file**: the `.ipos` file made in the IPOS License Generator (Shop setup). After the PIN, it fills in the shop details, the shop's Atlas connection and its shop license. It also checks the cloud database: an empty one means a new shop, and one with accounts means this computer joins it. Setting up from the file needs the internet once.
+
+Or set up by hand:
+
+- **Set up a new shop** (first computer): shop name, address and phone (used on receipts), the owner's admin account, and the shop's own MongoDB Atlas connection.
+- **Join an existing shop** (each extra computer): enter the shop's Atlas connection. The shop's data and staff accounts are downloaded, so everyone logs in with the same username and password on every computer.
+
+Then enter the license key for that computer, or skip it to use the 14-day trial. Each computer needs its own key, because keys are tied to its Device ID. More staff accounts are added from the **Staff** screen. Staff are deactivated, not deleted, so their sales history is kept.
+
+The setup screen only works while a computer has no accounts, so it can't be used later to take over a shop.
+
+### Forgotten admin password
+
+On the login page, **Forgot admin password?** shows the Device ID. The vendor makes a one-time code for that computer:
+
+```bash
+npm run license:reset -- --machine ABCD-1234-EF56-7890        # valid 24 hours
+```
+
+The shop enters the code, an admin or manager username, and a new password. Each code works once, on that computer only, and works offline.
+
+## Licensing
+
+- **Shop license** (`IPOSS1…`): one key for a whole shop, for a set number of computers. It needs the shop's Atlas database. Each computer takes a place in its `devices` collection: on activation, at startup and after every sync. A computer that's offline when activated has 7 days to connect once. The shop sees and frees places in **Settings > License & Computers**. A key entered on one computer reaches the others at their next sync.
+- **Single-computer key** (`IPOS1…`): tied to one Device ID, checked fully offline. Use it for shops without a cloud database.
+
+Make both, plus setup files and reset codes, with the IPOS License Generator app. The command line below does the same for single-computer keys and reset codes.
+
+## Licensing tools (vendor only)
 
 Keys are signed with an Ed25519 private key kept in `license-keys/private.pem`. This file is in `.gitignore` and is never shipped with the app. **Back it up somewhere safe.** If it's lost, you can't issue new keys for builds already sold.
 

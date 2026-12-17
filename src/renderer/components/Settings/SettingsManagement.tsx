@@ -10,8 +10,14 @@ import {
   DevicePhoneMobileIcon,
   CheckIcon,
   CurrencyDollarIcon,
+  ComputerDesktopIcon,
+  AdjustmentsHorizontalIcon,
+  DocumentTextIcon,
 } from '@heroicons/react/24/outline';
 import { errorMessage } from '../../utils/errors';
+import { tr, trMessage } from '../../i18n';
+import DisplayPanel from './DisplayPanel';
+import VoucherPanel from './VoucherPanel';
 
 interface StoreSettings {
   name: string;
@@ -24,6 +30,12 @@ interface StoreSettings {
   timezone: string;
   receiptHeader: string;
   receiptFooter: string;
+  // A5 voucher heading (Settings > Voucher)
+  ownerNames?: string;
+  shopTagline?: string;
+  voucherBlessings?: string;
+  voucherNote?: string;
+  voucherThanks?: string;
 }
 
 interface PaymentSettings {
@@ -49,6 +61,7 @@ interface PrinterSettings {
   printDuplicates: boolean;
   systemPrinterName: string;
   silentPrint: boolean;
+  receiptFormat?: '' | 'voucher' | 'thermal';
 }
 
 interface SyncSettings {
@@ -86,7 +99,15 @@ interface MarketPriceSettings {
 
 const SettingsManagement: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
-    'store' | 'payment' | 'printer' | 'sync' | 'notifications' | 'market'
+    | 'store'
+    | 'display'
+    | 'voucher'
+    | 'payment'
+    | 'printer'
+    | 'sync'
+    | 'computers'
+    | 'notifications'
+    | 'market'
   >('store');
   const [saveStatus, setSaveStatus] = useState<
     'idle' | 'saving' | 'saved' | 'error'
@@ -151,6 +172,60 @@ const SettingsManagement: React.FC = () => {
   const [cloudDb, setCloudDb] = useState('infinity_pos');
   const [cloudMsg, setCloudMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [cloudBusy, setCloudBusy] = useState(false);
+  const [licenseStatus, setLicenseStatus] = useState<any>(null);
+  const [devices, setDevices] = useState<{ shop: any; devices: any[] } | null>(null);
+  const [devicesError, setDevicesError] = useState('');
+  const [devicesBusy, setDevicesBusy] = useState(false);
+  const [newKey, setNewKey] = useState('');
+  const [keyMsg, setKeyMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const loadComputers = async () => {
+    setDevicesError('');
+    try {
+      const status = await window.api.getLicenseStatus();
+      setLicenseStatus(status);
+      if (status?.shop) setDevices(await window.api.getShopDevices());
+      else setDevices(null);
+    } catch (error) {
+      setDevicesError(errorMessage(error, tr("Could not load the computers.")));
+    }
+  };
+
+  const setRemoved = async (device: any, removed: boolean) => {
+    if (
+      removed &&
+      !window.confirm(
+        tr("Remove \"{0}\" from the shop license? It will stop working at its next sync and its place becomes free.", { 0: device.name || device.id }),
+      )
+    )
+      return;
+    setDevicesBusy(true);
+    setDevicesError('');
+    try {
+      setDevices(await window.api.setShopDeviceRemoved(device.id, removed));
+    } catch (error) {
+      setDevicesError(errorMessage(error, tr("Could not update the computer.")));
+    } finally {
+      setDevicesBusy(false);
+    }
+  };
+
+  const activateNewKey = async () => {
+    setKeyMsg(null);
+    setDevicesBusy(true);
+    try {
+      const res = await window.api.activateLicense(newKey.trim());
+      setKeyMsg({ ok: res.ok, text: trMessage(res.message) });
+      if (res.ok) {
+        setNewKey('');
+        await loadComputers();
+      }
+    } catch (error) {
+      setKeyMsg({ ok: false, text: errorMessage(error, tr("Activation failed.")) });
+    } finally {
+      setDevicesBusy(false);
+    }
+  };
 
   // Sync Settings
   const [syncSettings, setSyncSettings] = useState<SyncSettings>({
@@ -218,7 +293,7 @@ const SettingsManagement: React.FC = () => {
         console.error('Failed to load market prices:', error);
         if (isMounted) {
           setMarketStatus('error');
-          setMarketStatusMessage('Failed to load market prices.');
+          setMarketStatusMessage(tr("Failed to load market prices."));
         }
       }
     };
@@ -270,9 +345,9 @@ const SettingsManagement: React.FC = () => {
         uri: cloudUri || undefined,
         dbName: cloudDb || undefined,
       });
-      setCloudMsg({ ok: res.ok, text: res.message });
+      setCloudMsg({ ok: res.ok, text: trMessage(res.message) });
     } catch (error) {
-      setCloudMsg({ ok: false, text: errorMessage(error, 'Connection failed.') });
+      setCloudMsg({ ok: false, text: errorMessage(error, tr("Connection failed.")) });
     } finally {
       setCloudBusy(false);
     }
@@ -288,9 +363,9 @@ const SettingsManagement: React.FC = () => {
       });
       setCloud(saved);
       setCloudUri('');
-      setCloudMsg({ ok: true, text: 'Cloud connection saved.' });
+      setCloudMsg({ ok: true, text: tr("Cloud connection saved.") });
     } catch (error) {
-      setCloudMsg({ ok: false, text: errorMessage(error, 'Could not save.') });
+      setCloudMsg({ ok: false, text: errorMessage(error, tr("Could not save.")) });
     } finally {
       setCloudBusy(false);
     }
@@ -299,17 +374,17 @@ const SettingsManagement: React.FC = () => {
   const restoreFromCloud = async () => {
     if (
       !window.confirm(
-        'Download all data from MongoDB Atlas into this computer? A record already on this computer is only replaced when the cloud copy is newer.',
+        tr("Download all data from MongoDB Atlas into this computer? A record already on this computer is only replaced when the cloud copy is newer."),
       )
     )
       return;
     setCloudBusy(true);
-    setCloudMsg({ ok: true, text: 'Downloading from the cloud...' });
+    setCloudMsg({ ok: true, text: tr("Downloading from the cloud...") });
     try {
       await window.api.restoreFromCloudSettings();
-      setCloudMsg({ ok: true, text: 'Restore from cloud completed.' });
+      setCloudMsg({ ok: true, text: tr("Restore from cloud completed.") });
     } catch (error) {
-      setCloudMsg({ ok: false, text: errorMessage(error, 'Restore failed.') });
+      setCloudMsg({ ok: false, text: errorMessage(error, tr("Restore failed.")) });
     } finally {
       setCloudBusy(false);
     }
@@ -320,11 +395,11 @@ const SettingsManagement: React.FC = () => {
     try {
       const res = await window.api.createBackup();
       if (res?.ok) {
-        alert(`Backup saved to:\n${res.path}`);
+        alert(tr("Backup saved to:\n{0}", { 0: res.path }));
         setBackups(await window.api.listBackups());
       }
     } catch (error) {
-      alert(errorMessage(error, 'Backup failed.'));
+      alert(errorMessage(error, tr("Backup failed.")));
     } finally {
       setBackupBusy(false);
     }
@@ -336,7 +411,7 @@ const SettingsManagement: React.FC = () => {
       // The main process asks for confirmation and restarts the app.
       await window.api.restoreBackup();
     } catch (error) {
-      alert(errorMessage(error, 'Restore failed.'));
+      alert(errorMessage(error, tr("Restore failed.")));
     } finally {
       setBackupBusy(false);
     }
@@ -356,7 +431,7 @@ const SettingsManagement: React.FC = () => {
     } catch (error) {
       console.error('Failed to update market prices:', error);
       setMarketStatus('error');
-      setMarketStatusMessage('Failed to update market prices.');
+      setMarketStatusMessage(tr("Failed to update market prices."));
       setTimeout(() => setMarketStatus('idle'), 3000);
     }
   };
@@ -394,7 +469,7 @@ const SettingsManagement: React.FC = () => {
       setTimeout(() => setSaveStatus('idle'), 2000);
     } catch (error) {
       console.error('Error saving settings:', error);
-      alert(errorMessage(error, 'Could not save settings.'));
+      alert(errorMessage(error, tr("Could not save settings.")));
       setSaveStatus('error');
       setTimeout(() => setSaveStatus('idle'), 3000);
     }
@@ -405,22 +480,22 @@ const SettingsManagement: React.FC = () => {
     try {
       await window.api.saveAppSettings({ printer: printerSettings });
       await window.api.testPrint();
-      alert('Test page sent to the printer.');
+      alert(tr("Test page sent to the printer."));
     } catch (error) {
       console.error('Printer test failed:', error);
-      alert(errorMessage(error, 'Printer test failed. Please check your settings.'));
+      alert(errorMessage(error, tr("Printer test failed. Please check your settings.")));
     }
   };
 
   const testPayment = async (provider: string) => {
     try {
       alert(
-        `${provider} is not connected to checkout yet. Card payments are not processed by this app.`,
+        tr("{0} is not connected to checkout yet. Card payments are not processed by this app.", { 0: provider }),
       );
     } catch (error) {
       console.error(`${provider} test failed:`, error);
       alert(
-        `${provider} connection test failed. Please check your credentials.`,
+        tr("{0} connection test failed. Please check your credentials.", { 0: provider }),
       );
     }
   };
@@ -469,21 +544,24 @@ const SettingsManagement: React.FC = () => {
         if (importedSettings.marketPrices)
           setMarketPrices(importedSettings.marketPrices);
 
-        alert('Settings imported successfully!');
+        alert(tr("Settings imported successfully!"));
       } catch (error) {
-        alert('Failed to import settings. Please check the file format.');
+        alert(tr("Failed to import settings. Please check the file format."));
       }
     };
     reader.readAsText(file);
   };
 
   const tabs = [
-    { id: 'store', name: 'Store Info', icon: CogIcon },
-    { id: 'payment', name: 'Payments', icon: CreditCardIcon },
-    { id: 'printer', name: 'Printer', icon: PrinterIcon },
-    { id: 'sync', name: 'Sync & Backup', icon: CloudIcon },
-    { id: 'notifications', name: 'Notifications', icon: BellIcon },
-    { id: 'market', name: 'Market Prices', icon: CurrencyDollarIcon },
+    { id: 'store', name: tr("Store Info"), icon: CogIcon },
+    { id: 'display', name: tr("Display"), icon: AdjustmentsHorizontalIcon },
+    { id: 'voucher', name: tr("Voucher"), icon: DocumentTextIcon },
+    { id: 'payment', name: tr("Payments"), icon: CreditCardIcon },
+    { id: 'printer', name: tr("Printer"), icon: PrinterIcon },
+    { id: 'sync', name: tr("Sync & Backup"), icon: CloudIcon },
+    { id: 'computers', name: tr("License & Computers"), icon: ComputerDesktopIcon },
+    { id: 'notifications', name: tr("Notifications"), icon: BellIcon },
+    { id: 'market', name: tr("Market Prices"), icon: CurrencyDollarIcon },
   ];
 
   return (
@@ -492,9 +570,9 @@ const SettingsManagement: React.FC = () => {
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
+            <h1 className="text-3xl font-bold text-gray-900">{tr("Settings")}</h1>
             <p className="text-gray-600">
-              Configure your POS system preferences
+              {tr("Configure your POS system preferences")}
             </p>
           </div>
           <div className="flex gap-2">
@@ -509,13 +587,13 @@ const SettingsManagement: React.FC = () => {
               htmlFor="import-settings"
               className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 cursor-pointer"
             >
-              Import Settings
+              {tr("Import Settings")}
             </label>
             <button
               onClick={exportSettings}
               className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
             >
-              Export Settings
+              {tr("Export Settings")}
             </button>
             <button
               onClick={saveSettings}
@@ -531,10 +609,10 @@ const SettingsManagement: React.FC = () => {
               )}
               {saveStatus === 'saved' && <CheckIcon className="w-4 h-4 mr-2" />}
               {saveStatus === 'saving'
-                ? 'Saving...'
+                ? tr("Saving...")
                 : saveStatus === 'saved'
-                  ? 'Saved!'
-                  : 'Save Settings'}
+                  ? tr("Saved!")
+                  : tr("Save Settings")}
             </button>
           </div>
         </div>
@@ -572,13 +650,13 @@ const SettingsManagement: React.FC = () => {
               <div>
                 <h2 className="text-xl font-semibold mb-6 flex items-center">
                   <CogIcon className="w-6 h-6 mr-2" />
-                  Store Information
+                  {tr("Store Information")}
                 </h2>
                 <div className="space-y-6">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Store Name *
+                        {tr("Store Name *")}
                       </label>
                       <input
                         type="text"
@@ -594,7 +672,7 @@ const SettingsManagement: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Phone
+                        {tr("Phone")}
                       </label>
                       <input
                         type="tel"
@@ -612,7 +690,7 @@ const SettingsManagement: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Address
+                      {tr("Address")}
                     </label>
                     <textarea
                       value={storeSettings.address}
@@ -630,7 +708,7 @@ const SettingsManagement: React.FC = () => {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Email
+                        {tr("Email")}
                       </label>
                       <input
                         type="email"
@@ -646,7 +724,7 @@ const SettingsManagement: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Website
+                        {tr("Website")}
                       </label>
                       <input
                         type="url"
@@ -665,7 +743,7 @@ const SettingsManagement: React.FC = () => {
                   <div className="grid grid-cols-3 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Tax Rate (%)
+                        {tr("Tax Rate (%)")}
                       </label>
                       <input
                         type="number"
@@ -682,7 +760,7 @@ const SettingsManagement: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Currency
+                        {tr("Currency")}
                       </label>
                       <select
                         value={storeSettings.currency}
@@ -694,12 +772,12 @@ const SettingsManagement: React.FC = () => {
                         }
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       >
-                        <option value="MMK">MMK (Kyat)</option>
+                        <option value="MMK">{tr("MMK (Kyat)")}</option>
                       </select>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Timezone
+                        {tr("Timezone")}
                       </label>
                       <select
                         value={storeSettings.timezone}
@@ -711,11 +789,11 @@ const SettingsManagement: React.FC = () => {
                         }
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       >
-                        <option value="America/New_York">Eastern Time</option>
-                        <option value="America/Chicago">Central Time</option>
-                        <option value="America/Denver">Mountain Time</option>
+                        <option value="America/New_York">{tr("Eastern Time")}</option>
+                        <option value="America/Chicago">{tr("Central Time")}</option>
+                        <option value="America/Denver">{tr("Mountain Time")}</option>
                         <option value="America/Los_Angeles">
-                          Pacific Time
+                          {tr("Pacific Time")}
                         </option>
                       </select>
                     </div>
@@ -724,7 +802,7 @@ const SettingsManagement: React.FC = () => {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Receipt Header
+                        {tr("Receipt Header")}
                       </label>
                       <input
                         type="text"
@@ -740,7 +818,7 @@ const SettingsManagement: React.FC = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Receipt Footer
+                        {tr("Receipt Footer")}
                       </label>
                       <input
                         type="text"
@@ -764,7 +842,7 @@ const SettingsManagement: React.FC = () => {
               <div>
                 <h2 className="text-xl font-semibold mb-6 flex items-center">
                   <CreditCardIcon className="w-6 h-6 mr-2" />
-                  Payment Methods
+                  {tr("Payment Methods")}
                 </h2>
                 <div className="space-y-8">
                   {/* Cash */}
@@ -775,9 +853,9 @@ const SettingsManagement: React.FC = () => {
                           💵
                         </div>
                         <div>
-                          <h3 className="font-medium">Cash Payments</h3>
+                          <h3 className="font-medium">{tr("Cash Payments")}</h3>
                           <p className="text-sm text-gray-600">
-                            Accept cash payments
+                            {tr("Accept cash payments")}
                           </p>
                         </div>
                       </div>
@@ -806,9 +884,9 @@ const SettingsManagement: React.FC = () => {
                           💳
                         </div>
                         <div>
-                          <h3 className="font-medium">Stripe</h3>
+                          <h3 className="font-medium">{tr("Stripe")}</h3>
                           <p className="text-sm text-gray-600">
-                            Accept credit and debit cards
+                            {tr("Accept credit and debit cards")}
                           </p>
                         </div>
                       </div>
@@ -832,7 +910,7 @@ const SettingsManagement: React.FC = () => {
                       <div className="space-y-4 mt-4">
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Publishable Key
+                            {tr("Publishable Key")}
                           </label>
                           <input
                             type="text"
@@ -849,7 +927,7 @@ const SettingsManagement: React.FC = () => {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Secret Key
+                            {tr("Secret Key")}
                           </label>
                           <input
                             type="password"
@@ -868,7 +946,7 @@ const SettingsManagement: React.FC = () => {
                           onClick={() => testPayment('Stripe')}
                           className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
                         >
-                          Test Connection
+                          {tr("Test Connection")}
                         </button>
                       </div>
                     )}
@@ -882,9 +960,9 @@ const SettingsManagement: React.FC = () => {
                           ⬜
                         </div>
                         <div>
-                          <h3 className="font-medium">Square</h3>
+                          <h3 className="font-medium">{tr("Square")}</h3>
                           <p className="text-sm text-gray-600">
-                            Square payment processing
+                            {tr("Square payment processing")}
                           </p>
                         </div>
                       </div>
@@ -908,7 +986,7 @@ const SettingsManagement: React.FC = () => {
                       <div className="space-y-4 mt-4">
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Application ID
+                            {tr("Application ID")}
                           </label>
                           <input
                             type="text"
@@ -924,7 +1002,7 @@ const SettingsManagement: React.FC = () => {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Access Token
+                            {tr("Access Token")}
                           </label>
                           <input
                             type="password"
@@ -942,7 +1020,7 @@ const SettingsManagement: React.FC = () => {
                           onClick={() => testPayment('Square')}
                           className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                         >
-                          Test Connection
+                          {tr("Test Connection")}
                         </button>
                       </div>
                     )}
@@ -956,14 +1034,14 @@ const SettingsManagement: React.FC = () => {
               <div>
                 <h2 className="text-xl font-semibold mb-6 flex items-center">
                   <PrinterIcon className="w-6 h-6 mr-2" />
-                  Printer Configuration
+                  {tr("Printer Configuration")}
                 </h2>
                 <div className="space-y-6">
                   <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                     <div>
-                      <h3 className="font-medium">Thermal Printer</h3>
+                      <h3 className="font-medium">{tr("Thermal Printer")}</h3>
                       <p className="text-sm text-gray-600">
-                        Enable thermal receipt printing
+                        {tr("Enable thermal receipt printing")}
                       </p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -987,7 +1065,7 @@ const SettingsManagement: React.FC = () => {
                       <div className="grid grid-cols-2 gap-4">
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Printer IP Address
+                            {tr("Printer IP Address")}
                           </label>
                           <input
                             type="text"
@@ -1004,7 +1082,7 @@ const SettingsManagement: React.FC = () => {
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Port
+                            {tr("Port")}
                           </label>
                           <input
                             type="text"
@@ -1023,7 +1101,7 @@ const SettingsManagement: React.FC = () => {
 
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Paper Width (mm)
+                          {tr("Paper Width (mm)")}
                         </label>
                         <select
                           value={printerSettings.paperWidth}
@@ -1058,7 +1136,7 @@ const SettingsManagement: React.FC = () => {
                             htmlFor="printLogo"
                             className="ml-2 block text-sm text-gray-900"
                           >
-                            Print store logo on receipts
+                            {tr("Print store logo on receipts")}
                           </label>
                         </div>
 
@@ -1079,7 +1157,7 @@ const SettingsManagement: React.FC = () => {
                             htmlFor="autoOpenDrawer"
                             className="ml-2 block text-sm text-gray-900"
                           >
-                            Automatically open cash drawer
+                            {tr("Automatically open cash drawer")}
                           </label>
                         </div>
 
@@ -1100,7 +1178,7 @@ const SettingsManagement: React.FC = () => {
                             htmlFor="printDuplicates"
                             className="ml-2 block text-sm text-gray-900"
                           >
-                            Print duplicate receipts (customer + merchant copy)
+                            {tr("Print duplicate receipts (customer + merchant copy)")}
                           </label>
                         </div>
                       </div>
@@ -1109,7 +1187,7 @@ const SettingsManagement: React.FC = () => {
                         onClick={testPrinter}
                         className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
                       >
-                        Test Printer
+                        {tr("Test Printer")}
                       </button>
                     </div>
                   )}
@@ -1117,11 +1195,9 @@ const SettingsManagement: React.FC = () => {
                   {!printerSettings.thermalPrinterEnabled && (
                     <div className="p-4 border border-gray-200 rounded-lg space-y-4">
                       <div>
-                        <h3 className="font-medium">System printer</h3>
+                        <h3 className="font-medium">{tr("System printer")}</h3>
                         <p className="text-sm text-gray-600">
-                          Used when the network thermal printer is off. Works
-                          with USB receipt printers installed in the
-                          operating system.
+                          {tr("Used when the network thermal printer is off. Works with USB receipt printers installed in the operating system.")}
                         </p>
                       </div>
                       <select
@@ -1134,7 +1210,7 @@ const SettingsManagement: React.FC = () => {
                         }
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                       >
-                        <option value="">Default printer</option>
+                        <option value="">{tr("Default printer")}</option>
                         {printers.map((pr) => (
                           <option key={pr.name} value={pr.name}>
                             {pr.displayName || pr.name}
@@ -1143,7 +1219,7 @@ const SettingsManagement: React.FC = () => {
                       </select>
                       <div className="grid grid-cols-2 gap-4">
                         <label className="text-sm text-gray-700">
-                          Paper width
+                          {tr("Paper width")}
                           <select
                             value={printerSettings.paperWidth}
                             onChange={(e) =>
@@ -1170,7 +1246,7 @@ const SettingsManagement: React.FC = () => {
                             }
                             className="h-4 w-4 mr-2"
                           />
-                          Print without dialog
+                          {tr("Print without dialog")}
                         </label>
                       </div>
                       <button
@@ -1178,7 +1254,7 @@ const SettingsManagement: React.FC = () => {
                         onClick={testPrinter}
                         className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
                       >
-                        Test Printer
+                        {tr("Test Printer")}
                       </button>
                     </div>
                   )}
@@ -1186,27 +1262,40 @@ const SettingsManagement: React.FC = () => {
               </div>
             )}
 
+            {activeTab === 'computers' && (
+              <ComputersPanel
+                status={licenseStatus}
+                data={devices}
+                error={devicesError}
+                busy={devicesBusy}
+                onLoad={loadComputers}
+                onSetRemoved={setRemoved}
+                newKey={newKey}
+                setNewKey={setNewKey}
+                keyMsg={keyMsg}
+                onActivate={activateNewKey}
+              />
+            )}
+
             {/* Sync Settings */}
             {activeTab === 'sync' && (
               <div>
                 <h2 className="text-xl font-semibold mb-6 flex items-center">
                   <CloudIcon className="w-6 h-6 mr-2" />
-                  Sync & Backup Settings
+                  {tr("Sync & Backup Settings")}
                 </h2>
                 <div className="space-y-6">
                   <div className="p-4 border border-gray-200 rounded-lg space-y-3">
                     <div>
-                      <h3 className="font-medium">Cloud database (MongoDB Atlas)</h3>
+                      <h3 className="font-medium">{tr("Cloud database (MongoDB Atlas)")}</h3>
                       <p className="text-sm text-gray-600">
                         {cloud?.configured
-                          ? `Connected to ${cloud.host} / ${cloud.dbName}${
-                              cloud.source === 'env' ? ' (from .env file)' : ''
-                            }`
-                          : 'Not set up. Sales still work offline; data stays on this computer.'}
+                          ? tr("Connected to {0} / {1}{2}", { 0: cloud.host, 1: cloud.dbName, 2: cloud.source === 'env' ? ' (from .env file)' : '' })
+                          : tr("Not set up. Sales still work offline; data stays on this computer.")}
                       </p>
                     </div>
                     <label className="block text-sm text-gray-700">
-                      Connection string
+                      {tr("Connection string")}
                       <input
                         type="password"
                         autoComplete="off"
@@ -1214,14 +1303,14 @@ const SettingsManagement: React.FC = () => {
                         onChange={(e) => setCloudUri(e.target.value)}
                         placeholder={
                           cloud?.configured
-                            ? 'Saved (enter a new one to replace it)'
+                            ? tr("Saved (enter a new one to replace it)")
                             : 'mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/'
                         }
                         className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg font-mono text-xs"
                       />
                     </label>
                     <label className="block text-sm text-gray-700">
-                      Database name
+                      {tr("Database name")}
                       <input
                         type="text"
                         value={cloudDb}
@@ -1230,9 +1319,7 @@ const SettingsManagement: React.FC = () => {
                       />
                     </label>
                     <p className="text-xs text-gray-500">
-                      Use a database user with read/write access to this
-                      database only. The connection string is stored
-                      encrypted on this computer.
+                      {tr("Use a database user with read/write access to this database only. The connection string is stored encrypted on this computer.")}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <button
@@ -1241,7 +1328,7 @@ const SettingsManagement: React.FC = () => {
                         disabled={cloudBusy}
                         className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
                       >
-                        Test connection
+                        {tr("Test connection")}
                       </button>
                       <button
                         type="button"
@@ -1249,7 +1336,7 @@ const SettingsManagement: React.FC = () => {
                         disabled={cloudBusy}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
                       >
-                        Save connection
+                        {tr("Save connection")}
                       </button>
                       <button
                         type="button"
@@ -1257,7 +1344,7 @@ const SettingsManagement: React.FC = () => {
                         disabled={cloudBusy || !cloud?.configured}
                         className="px-4 py-2 border border-orange-300 text-orange-700 rounded-lg hover:bg-orange-50 disabled:opacity-50"
                       >
-                        Restore everything from cloud
+                        {tr("Restore everything from cloud")}
                       </button>
                     </div>
                     {cloudMsg && (
@@ -1275,9 +1362,9 @@ const SettingsManagement: React.FC = () => {
 
                   <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                     <div>
-                      <h3 className="font-medium">Auto Sync</h3>
+                      <h3 className="font-medium">{tr("Auto Sync")}</h3>
                       <p className="text-sm text-gray-600">
-                        Automatically sync data with cloud
+                        {tr("Automatically sync data with cloud")}
                       </p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -1299,7 +1386,7 @@ const SettingsManagement: React.FC = () => {
                   {syncSettings.autoSync && (
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Sync Interval (minutes)
+                        {tr("Sync Interval (minutes)")}
                       </label>
                       <select
                         value={syncSettings.syncInterval}
@@ -1311,11 +1398,11 @@ const SettingsManagement: React.FC = () => {
                         }
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       >
-                        <option value={1}>Every minute</option>
-                        <option value={5}>Every 5 minutes</option>
-                        <option value={15}>Every 15 minutes</option>
-                        <option value={30}>Every 30 minutes</option>
-                        <option value={60}>Every hour</option>
+                        <option value={1}>{tr("Every minute")}</option>
+                        <option value={5}>{tr("Every 5 minutes")}</option>
+                        <option value={15}>{tr("Every 15 minutes")}</option>
+                        <option value={30}>{tr("Every 30 minutes")}</option>
+                        <option value={60}>{tr("Every hour")}</option>
                       </select>
                     </div>
                   )}
@@ -1323,10 +1410,9 @@ const SettingsManagement: React.FC = () => {
                   <div className="p-4 border border-gray-200 rounded-lg space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="font-medium">Local backup</h3>
+                        <h3 className="font-medium">{tr("Local backup")}</h3>
                         <p className="text-sm text-gray-600">
-                          Automatic daily copy of the database on this
-                          computer, plus manual backup and restore.
+                          {tr("Automatic daily copy of the database on this computer, plus manual backup and restore.")}
                         </p>
                       </div>
                       <label className="flex items-center text-sm">
@@ -1341,11 +1427,11 @@ const SettingsManagement: React.FC = () => {
                           }
                           className="h-4 w-4 mr-2"
                         />
-                        Daily auto backup
+                        {tr("Daily auto backup")}
                       </label>
                     </div>
                     <label className="block text-sm text-gray-700">
-                      Keep automatic backups for (days)
+                      {tr("Keep automatic backups for (days)")}
                       <input
                         type="number"
                         min={1}
@@ -1366,7 +1452,7 @@ const SettingsManagement: React.FC = () => {
                         disabled={backupBusy}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
                       >
-                        Back up now...
+                        {tr("Back up now...")}
                       </button>
                       <button
                         type="button"
@@ -1374,23 +1460,23 @@ const SettingsManagement: React.FC = () => {
                         disabled={backupBusy}
                         className="px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 disabled:opacity-50"
                       >
-                        Restore from backup...
+                        {tr("Restore from backup...")}
                       </button>
                     </div>
                     {backups.length > 0 && (
                       <div className="text-xs text-gray-600">
-                        Latest automatic backup:{' '}
+                        {tr("Latest automatic backup:")}{' '}
                         {new Date(backups[0].createdAt).toLocaleString()} (
-                        {backups.length} kept)
+                        {backups.length} {tr("kept)")}
                       </div>
                     )}
                   </div>
 
                   <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                     <div>
-                      <h3 className="font-medium">Offline Mode</h3>
+                      <h3 className="font-medium">{tr("Offline Mode")}</h3>
                       <p className="text-sm text-gray-600">
-                        Work offline only (turns automatic cloud sync off)
+                        {tr("Work offline only (turns automatic cloud sync off)")}
                       </p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -1411,16 +1497,15 @@ const SettingsManagement: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Conflict Resolution
+                      {tr("Conflict Resolution")}
                     </label>
                     <p className="text-sm text-gray-600 mb-3">
-                      Sync currently keeps the most recently changed copy of
-                      each record (last change wins).
+                      {tr("Sync currently keeps the most recently changed copy of each record (last change wins).")}
                     </p>
                   </div>
 
                   <div className="border-t border-gray-200 pt-4">
-                    <h3 className="font-medium mb-3">Sync Status</h3>
+                    <h3 className="font-medium mb-3">{tr("Sync Status")}</h3>
                     <div
                       className={`border rounded-lg p-3 ${
                         syncStatusType === 'error'
@@ -1443,7 +1528,7 @@ const SettingsManagement: React.FC = () => {
                               : 'text-green-800'
                           }`}
                         >
-                          {syncStatusMessage || 'Sync status ready'}
+                          {syncStatusMessage || tr("Sync status ready")}
                         </span>
                       </div>
                     </div>
@@ -1452,21 +1537,21 @@ const SettingsManagement: React.FC = () => {
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                         onClick={async () => {
                           try {
-                            setSyncStatusMessage('Syncing now...');
+                            setSyncStatusMessage(tr("Syncing now..."));
                             setSyncStatusType('idle');
                             await window.api.syncNow();
                             setSyncStatusMessage(
-                              'Sync completed successfully.',
+                              tr("Sync completed successfully."),
                             );
                             setSyncStatusType('success');
                           } catch (error) {
                             console.error('Sync now failed:', error);
-                            setSyncStatusMessage('Sync failed. Check logs.');
+                            setSyncStatusMessage(tr("Sync failed. Check logs."));
                             setSyncStatusType('error');
                           }
                         }}
                       >
-                        Sync Now
+                        {tr("Sync Now")}
                       </button>
                       <button
                         className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
@@ -1477,18 +1562,18 @@ const SettingsManagement: React.FC = () => {
                             setShowSyncLogs(true);
                           } catch (error) {
                             console.error('Failed to load sync logs:', error);
-                            setSyncStatusMessage('Failed to load sync logs.');
+                            setSyncStatusMessage(tr("Failed to load sync logs."));
                             setSyncStatusType('error');
                           }
                         }}
                       >
-                        View Sync Log
+                        {tr("View Sync Log")}
                       </button>
                     </div>
                     {showSyncLogs && (
                       <div className="mt-4 border rounded-lg bg-white">
                         <div className="flex items-center justify-between px-4 py-2 border-b">
-                          <h4 className="font-medium">Sync Logs</h4>
+                          <h4 className="font-medium">{tr("Sync Logs")}</h4>
                           <div className="flex gap-2">
                             <button
                               className="text-sm text-red-500 hover:text-red-700"
@@ -1497,33 +1582,33 @@ const SettingsManagement: React.FC = () => {
                                 setSyncLogs([]);
                               }}
                             >
-                              Clear
+                              {tr("Clear")}
                             </button>
                             <button
                               className="text-sm text-gray-500 hover:text-gray-700"
                               onClick={() => setShowSyncLogs(false)}
                             >
-                              Close
+                              {tr("Close")}
                             </button>
                           </div>
                         </div>
                         <div className="max-h-64 overflow-auto">
                           {syncLogs.length === 0 ? (
                             <div className="px-4 py-3 text-sm text-gray-500">
-                              No sync logs yet.
+                              {tr("No sync logs yet.")}
                             </div>
                           ) : (
                             <table className="min-w-full text-sm">
                               <thead className="bg-gray-50">
                                 <tr>
                                   <th className="text-left px-4 py-2">
-                                    Time
+                                    {tr("Time")}
                                   </th>
                                   <th className="text-left px-4 py-2">
-                                    Status
+                                    {tr("Status")}
                                   </th>
                                   <th className="text-left px-4 py-2">
-                                    Error
+                                    {tr("Error")}
                                   </th>
                                 </tr>
                               </thead>
@@ -1541,11 +1626,11 @@ const SettingsManagement: React.FC = () => {
                                     <td className="px-4 py-2">
                                       {log.success ? (
                                         <span className="text-green-600">
-                                          Success
+                                          {tr("Success")}
                                         </span>
                                       ) : (
                                         <span className="text-red-600">
-                                          Failed
+                                          {tr("Failed")}
                                         </span>
                                       )}
                                     </td>
@@ -1565,19 +1650,47 @@ const SettingsManagement: React.FC = () => {
               </div>
             )}
 
+            {/* Display: language and text size (this computer only) */}
+            {activeTab === 'display' && <DisplayPanel />}
+
+            {/* A5 sale voucher: heading and receipt format */}
+            {activeTab === 'voucher' && (
+              <VoucherPanel
+                store={storeSettings}
+                onStoreChange={(patch) => setStoreSettings((prev) => ({ ...prev, ...patch }))}
+                receiptFormat={
+                  printerSettings.receiptFormat === 'thermal' ||
+                  (!printerSettings.receiptFormat &&
+                    printerSettings.thermalPrinterEnabled &&
+                    printerSettings.printerIpAddress)
+                    ? 'thermal'
+                    : 'voucher'
+                }
+                onReceiptFormatChange={(receiptFormat) =>
+                  setPrinterSettings((prev) => ({ ...prev, receiptFormat }))
+                }
+                onSaveFirst={async () => {
+                  await window.api.saveAppSettings({
+                    store: { ...storeSettings, taxRate: Number(storeSettings.taxRate) || 0 },
+                    printer: printerSettings,
+                  });
+                }}
+              />
+            )}
+
             {/* Notifications Settings */}
             {activeTab === 'notifications' && (
               <div>
                 <h2 className="text-xl font-semibold mb-6 flex items-center">
                   <BellIcon className="w-6 h-6 mr-2" />
-                  Notification Settings
+                  {tr("Notification Settings")}
                 </h2>
                 <div className="space-y-6">
                   <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                     <div>
-                      <h3 className="font-medium">Low Stock Alerts</h3>
+                      <h3 className="font-medium">{tr("Low Stock Alerts")}</h3>
                       <p className="text-sm text-gray-600">
-                        Get notified when products are running low
+                        {tr("Get notified when products are running low")}
                       </p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -1599,7 +1712,7 @@ const SettingsManagement: React.FC = () => {
                   {notificationSettings.lowStockAlerts && (
                     <div className="ml-4">
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Alert Threshold (units)
+                        {tr("Alert Threshold (units)")}
                       </label>
                       <input
                         type="number"
@@ -1613,16 +1726,16 @@ const SettingsManagement: React.FC = () => {
                         className="w-32 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                       <p className="text-sm text-gray-500 mt-1">
-                        Alert when stock falls below this number
+                        {tr("Alert when stock falls below this number")}
                       </p>
                     </div>
                   )}
 
                   <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                     <div>
-                      <h3 className="font-medium">Daily Reports</h3>
+                      <h3 className="font-medium">{tr("Daily Reports")}</h3>
                       <p className="text-sm text-gray-600">
-                        Receive daily sales and inventory reports
+                        {tr("Receive daily sales and inventory reports")}
                       </p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -1643,9 +1756,9 @@ const SettingsManagement: React.FC = () => {
 
                   <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                     <div>
-                      <h3 className="font-medium">Error Notifications</h3>
+                      <h3 className="font-medium">{tr("Error Notifications")}</h3>
                       <p className="text-sm text-gray-600">
-                        Get alerted about system errors and issues
+                        {tr("Get alerted about system errors and issues")}
                       </p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -1666,9 +1779,9 @@ const SettingsManagement: React.FC = () => {
 
                   <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                     <div>
-                      <h3 className="font-medium">Customer Birthdays</h3>
+                      <h3 className="font-medium">{tr("Customer Birthdays")}</h3>
                       <p className="text-sm text-gray-600">
-                        Get reminders about customer birthdays
+                        {tr("Get reminders about customer birthdays")}
                       </p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -1689,9 +1802,9 @@ const SettingsManagement: React.FC = () => {
 
                   <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                     <div>
-                      <h3 className="font-medium">Sales Targets</h3>
+                      <h3 className="font-medium">{tr("Sales Targets")}</h3>
                       <p className="text-sm text-gray-600">
-                        Track progress towards daily/monthly sales goals
+                        {tr("Track progress towards daily/monthly sales goals")}
                       </p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -1719,7 +1832,7 @@ const SettingsManagement: React.FC = () => {
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-xl font-semibold flex items-center">
                     <CurrencyDollarIcon className="w-6 h-6 mr-2" />
-                    Market Prices
+                    {tr("Market Prices")}
                   </h2>
                   <button
                     onClick={saveMarketPrices}
@@ -1737,10 +1850,10 @@ const SettingsManagement: React.FC = () => {
                       <CheckIcon className="w-4 h-4 mr-2" />
                     )}
                     {marketStatus === 'saving'
-                      ? 'Saving...'
+                      ? tr("Saving...")
                       : marketStatus === 'saved'
-                        ? 'Saved!'
-                        : 'Save Market Prices'}
+                        ? tr("Saved!")
+                        : tr("Save Market Prices")}
                   </button>
                 </div>
 
@@ -1752,25 +1865,25 @@ const SettingsManagement: React.FC = () => {
 
                 {marketStatus === 'loading' && (
                   <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-                    Loading market prices...
+                    {tr("Loading market prices...")}
                   </div>
                 )}
 
                 {marketPricesUpdatedAt && (
                   <div className="mb-4 text-sm text-gray-600">
-                    Last updated: {marketPricesUpdatedAt.toLocaleString()}
+                    {tr("Last updated:")} {marketPricesUpdatedAt.toLocaleString()}
                   </div>
                 )}
 
                 <div className="space-y-6">
                   <div className="border border-gray-200 rounded-lg p-4">
                     <h3 className="font-medium text-gray-900 mb-3">
-                      Hen Eggs (per dozen)
+                      {tr("Hen Eggs (per dozen)")}
                     </h3>
                     <div className="grid grid-cols-4 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Small
+                          {tr("Small")}
                         </label>
                         <input
                           type="number"
@@ -1791,7 +1904,7 @@ const SettingsManagement: React.FC = () => {
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Medium
+                          {tr("Medium")}
                         </label>
                         <input
                           type="number"
@@ -1812,7 +1925,7 @@ const SettingsManagement: React.FC = () => {
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Large
+                          {tr("Large")}
                         </label>
                         <input
                           type="number"
@@ -1833,7 +1946,7 @@ const SettingsManagement: React.FC = () => {
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Extra Large
+                          {tr("Extra Large")}
                         </label>
                         <input
                           type="number"
@@ -1857,12 +1970,12 @@ const SettingsManagement: React.FC = () => {
 
                   <div className="border border-gray-200 rounded-lg p-4">
                     <h3 className="font-medium text-gray-900 mb-3">
-                      Duck Eggs (per dozen)
+                      {tr("Duck Eggs (per dozen)")}
                     </h3>
                     <div className="grid grid-cols-3 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Small
+                          {tr("Small")}
                         </label>
                         <input
                           type="number"
@@ -1883,7 +1996,7 @@ const SettingsManagement: React.FC = () => {
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Medium
+                          {tr("Medium")}
                         </label>
                         <input
                           type="number"
@@ -1904,7 +2017,7 @@ const SettingsManagement: React.FC = () => {
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Large
+                          {tr("Large")}
                         </label>
                         <input
                           type="number"
@@ -1929,6 +2042,149 @@ const SettingsManagement: React.FC = () => {
               </div>
             )}
           </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+const fmtDate = (d: any) => (d ? new Date(d).toLocaleString() : '-');
+
+// Settings > License & Computers: this computer's license and, for a shop
+// license, every computer of the shop with a Remove / Add back button.
+const ComputersPanel: React.FC<{
+  status: any;
+  data: { shop: any; devices: any[] } | null;
+  error: string;
+  busy: boolean;
+  onLoad: () => void;
+  onSetRemoved: (device: any, removed: boolean) => void;
+  newKey: string;
+  setNewKey: (v: string) => void;
+  keyMsg: { ok: boolean; text: string } | null;
+  onActivate: () => void;
+}> = ({ status, data, error, busy, onLoad, onSetRemoved, newKey, setNewKey, keyMsg, onActivate }) => {
+  useEffect(() => {
+    onLoad();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const inUse = data ? data.devices.filter((d) => !d.removed).length : 0;
+  let summary = tr("Loading...");
+  if (status) {
+    const until = status.expiresAt
+      ? tr("until {0}", { 0: new Date(status.expiresAt).toLocaleDateString() })
+      : tr("no end date");
+    if (status.shop) {
+      summary = tr("Shop license for {0}: {1} computers, {2}.", {
+        0: status.shop.name,
+        1: status.shop.seats,
+        2: until,
+      });
+    } else if (status.activated) {
+      summary = status.licensedTo
+        ? tr("Single-computer license for {0}, {1}.", { 0: status.licensedTo, 1: until })
+        : tr("Single-computer license, {0}.", { 0: until });
+    } else {
+      summary = tr("Trial: {0} days left.", { 0: status.trialDaysRemaining });
+    }
+  }
+  return (
+    <div>
+      <h2 className="text-xl font-semibold mb-6 flex items-center">
+        <ComputerDesktopIcon className="w-6 h-6 mr-2" />
+        {tr("License & Computers")}
+      </h2>
+      <div className="space-y-6">
+        <div className="p-4 border border-gray-200 rounded-lg">
+          <p className="font-medium">{summary}</p>
+          {status?.message && <p className="text-sm text-orange-700 mt-1">{trMessage(status.message)}</p>}
+          <p className="text-sm text-gray-600 mt-1">
+            {tr("This computer's Device ID:")} <span className="font-mono">{status?.machineCode}</span>
+          </p>
+        </div>
+
+        {status?.shop && (
+          <div className="p-4 border border-gray-200 rounded-lg">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-medium">
+                {tr("Computers ({0} of {1} in use)", { 0: inUse, 1: status.shop.seats })}
+              </h3>
+              <button
+                type="button"
+                onClick={onLoad}
+                disabled={busy}
+                className="text-sm text-blue-600 hover:text-blue-800"
+              >
+                {tr("Refresh")}
+              </button>
+            </div>
+            {error && <div className="mb-3 text-sm text-red-700 bg-red-50 p-2 rounded">{error}</div>}
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-gray-600 border-b">
+                  <th className="py-2">{tr("Computer")}</th>
+                  <th>{tr("Device ID")}</th>
+                  <th>{tr("Last seen")}</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {(data?.devices || []).map((d) => (
+                  <tr key={d.id} className={`border-b ${d.removed ? 'text-gray-400' : ''}`}>
+                    <td className="py-2">
+                      {d.name || '-'}
+                      {d.thisComputer && <span className="ml-2 text-xs text-green-700">{tr("(this computer)")}</span>}
+                      {d.removed && <span className="ml-2 text-xs">{tr("(removed)")}</span>}
+                    </td>
+                    <td className="font-mono text-xs">{d.id}</td>
+                    <td>{fmtDate(d.lastSeen)}</td>
+                    <td className="text-right">
+                      {!d.thisComputer && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => onSetRemoved(d, !d.removed)}
+                          className={`text-sm ${d.removed ? 'text-blue-600' : 'text-red-600'} hover:underline disabled:opacity-50`}
+                        >
+                          {d.removed ? tr("Add back") : tr("Remove")}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-xs text-gray-500 mt-3">
+              {tr("A removed computer stops working at its next sync, and its place becomes free for another computer.")}
+            </p>
+          </div>
+        )}
+
+        <div className="p-4 border border-gray-200 rounded-lg space-y-3">
+          <h3 className="font-medium">{tr("Enter a new license key")}</h3>
+          <p className="text-sm text-gray-600">
+            {tr("For a renewal or more computers. A shop key entered here reaches the shop's other computers at their next sync.")}
+          </p>
+          <input
+            value={newKey}
+            onChange={(e) => setNewKey(e.target.value)}
+            placeholder="IPOSS1... or IPOS1..."
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono text-xs"
+          />
+          {keyMsg && (
+            <div className={`text-sm p-2 rounded ${keyMsg.ok ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'}`}>
+              {keyMsg.text}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={onActivate}
+            disabled={busy || !newKey.trim()}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
+          >
+            {tr("Activate")}
+          </button>
         </div>
       </div>
     </div>
